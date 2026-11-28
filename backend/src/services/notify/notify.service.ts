@@ -15,8 +15,16 @@ import { fromDb, notifyStore, toDb, type NotifyClient, type NotifyMessage } from
 export interface NotifySender {
   /** Sends to the administrator's WhatsApp; returns the id of the sent message (to recognize a reaction to it). */
   send(text: string, imageUrl?: string): Promise<string | null>;
+  /** Sends to another number (digits with country code), behind the anti-ban guard; throws NotifyHttpError(429) when blocked. */
+  sendTo(digits: string, text: string): Promise<string | null>;
 }
-let sender: NotifySender = { send: async () => null };
+/** An error with its own HTTP status (403 recipients not allowed, 429 send-guard blocked). */
+export class NotifyHttpError extends AccessError {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
+let sender: NotifySender = { send: async () => null, sendTo: async () => null };
 export const setNotifySender = (s: NotifySender) => {
   sender = s;
 };
@@ -53,7 +61,7 @@ function cleanWebhook(url: string | undefined): string {
 // ---------- clients (admin) ----------
 
 export function clientView(c: NotifyClient) {
-  return { id: c.id, name: c.name, keyPrefix: c.key_prefix, webhookUrl: c.webhook_url, enabled: !!c.enabled, lastUsedAt: fromDb(c.last_used_at), pending: notifyStore.pendingCount(c.id), createdAt: fromDb(c.created_at) };
+  return { id: c.id, name: c.name, keyPrefix: c.key_prefix, webhookUrl: c.webhook_url, enabled: !!c.enabled, allowRecipients: !!c.allow_recipients, lastUsedAt: fromDb(c.last_used_at), pending: notifyStore.pendingCount(c.id), createdAt: fromDb(c.created_at) };
 }
 
 export function createClient(name: string, webhookUrl?: string) {
@@ -72,9 +80,9 @@ function load(id: number): NotifyClient {
   return c;
 }
 
-export function updateClient(id: number, input: { webhookUrl?: string; enabled?: boolean }) {
+export function updateClient(id: number, input: { webhookUrl?: string; enabled?: boolean; allowRecipients?: boolean }) {
   load(id);
-  notifyStore.updateClient(id, { webhookUrl: input.webhookUrl === undefined ? undefined : cleanWebhook(input.webhookUrl), enabled: input.enabled });
+  notifyStore.updateClient(id, { webhookUrl: input.webhookUrl === undefined ? undefined : cleanWebhook(input.webhookUrl), enabled: input.enabled, allowRecipients: input.allowRecipients });
   return clientView(load(id));
 }
 
@@ -148,12 +156,34 @@ async function deliver(c: NotifyClient, id: number, message: string, imageUrl: s
   }
 }
 
-export async function sendMessage(c: NotifyClient, input: { text?: unknown; title?: unknown; imageUrl?: unknown }) {
+/** `to`: digits with country code (8-15), or '' when absent. */
+export function recipientOf(v: unknown): string {
+  if (v === undefined || v === null || v === '') return '';
+  const to = String(v).trim();
+  if (!/^\d{8,15}$/.test(to)) throw new AccessError('El campo "to" debe tener solo dígitos con indicativo del país (8 a 15), sin + ni espacios.');
+  return to;
+}
+
+export async function sendMessage(c: NotifyClient, input: { text?: unknown; title?: unknown; imageUrl?: unknown; to?: unknown }) {
   const body = text(input.text, 1500);
   if (!body) throw new AccessError('Falta el texto del mensaje.');
   const title = text(input.title, 120);
+  const to = recipientOf(input.to);
+  if (to && !c.allow_recipients) throw new NotifyHttpError('Este proyecto no tiene permiso para enviar a otros números ("to"). Pídele al administrador que lo active.', 403);
   const imageUrl = imageOf(input.imageUrl);
   const id = notifyStore.createMessage({ clientId: c.id, kind: 'message', title, body, imageUrl, ref: '', status: 'sent' });
+  if (to) {
+    try {
+      const waId = await sender.sendTo(to, `${title ? `*${title}*\n` : ''}${body}`);
+      notifyStore.setSent(id, waId);
+      return { id, status: 'sent' as const };
+    } catch (err) {
+      notifyStore.setFailed(id, (err as Error).message);
+      if (err instanceof NotifyHttpError) throw err;
+      console.log('[NOTIFY] %s: could not send #%d to a recipient: %s', c.name, id, (err as Error).message);
+      throw new AccessError('No se pudo enviar por WhatsApp. Inténtalo de nuevo.');
+    }
+  }
   const waId = await deliver(c, id, `🔔 *${c.name}*${title ? `\n*${title}*` : ''}\n${body}`, imageUrl);
   notifyStore.setSent(id, waId);
   return { id, status: 'sent' as const };

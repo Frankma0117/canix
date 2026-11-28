@@ -1,6 +1,6 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { rateLimit } from '../middleware/security.middleware.js';
-import { answerByLink, authenticate, createApproval, createClient, deleteClient, getApproval, pageFor, recentMessages, rotateKey, rotateSecret, sendMessage, updateClient, clientView, type PageState } from '../../services/notify/notify.service.js';
+import { NotifyHttpError, answerByLink, authenticate, createApproval, createClient, deleteClient, getApproval, pageFor, recentMessages, rotateKey, rotateSecret, sendMessage, updateClient, clientView, type PageState } from '../../services/notify/notify.service.js';
 import { notifyStore } from '../../services/notify/notify.store.js';
 import { h, str } from '../http-helpers.js';
 
@@ -43,7 +43,14 @@ export function registerNotifyPublicRoutes(app: Express): void {
     next();
   };
 
-  app.post('/api/v1/messages', limit, auth, h(async (req, res) => res.status(201).json(await sendMessage(req.notifyClient!, { text: req.body?.text, title: req.body?.title, imageUrl: req.body?.imageUrl }))));
+  app.post('/api/v1/messages', limit, auth, h(async (req, res) => {
+    try {
+      res.status(201).json(await sendMessage(req.notifyClient!, { text: req.body?.text, title: req.body?.title, imageUrl: req.body?.imageUrl, to: req.body?.to }));
+    } catch (err) {
+      if (err instanceof NotifyHttpError) return void res.status(err.status).json({ error: err.message });
+      throw err;
+    }
+  }));
   app.post('/api/v1/approvals', limit, auth, h(async (req, res) => res.status(201).json(await createApproval(req.notifyClient!, req.body ?? {}))));
   app.get('/api/v1/approvals/:id', limit, auth, h((req, res) => res.json(getApproval(req.notifyClient!, Number(req.params.id)))));
 
@@ -63,7 +70,7 @@ export function registerNotifyPublicRoutes(app: Express): void {
 export function registerNotifyAdminRoutes(app: Express): void {
   app.get('/api/admin/notify', h((_req, res) => res.json({ clients: notifyStore.listClients().map(clientView), messages: recentMessages() })));
   app.post('/api/admin/notify/clients', h((req, res) => res.json(createClient(str(req.body?.name, 40) ?? '', str(req.body?.webhookUrl, 300)))));
-  app.put('/api/admin/notify/clients/:id', h((req, res) => res.json(updateClient(Number(req.params.id), { webhookUrl: str(req.body?.webhookUrl, 300), enabled: typeof req.body?.enabled === 'boolean' ? req.body.enabled : undefined }))));
+  app.put('/api/admin/notify/clients/:id', h((req, res) => res.json(updateClient(Number(req.params.id), { webhookUrl: str(req.body?.webhookUrl, 300), enabled: typeof req.body?.enabled === 'boolean' ? req.body.enabled : undefined, allowRecipients: typeof req.body?.allowRecipients === 'boolean' ? req.body.allowRecipients : undefined }))));
   app.post('/api/admin/notify/clients/:id/rotate-key', h((req, res) => res.json(rotateKey(Number(req.params.id)))));
   app.post('/api/admin/notify/clients/:id/rotate-secret', h((req, res) => res.json(rotateSecret(Number(req.params.id)))));
   app.delete('/api/admin/notify/clients/:id', h((req, res) => (deleteClient(Number(req.params.id)), res.json({ ok: true }))));

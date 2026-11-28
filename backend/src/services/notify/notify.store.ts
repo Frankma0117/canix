@@ -8,6 +8,7 @@ export interface NotifyClient {
   webhook_url: string;
   webhook_secret_enc: string;
   enabled: number;
+  allow_recipients: number;
   created_at: string;
   last_used_at: string | null;
 }
@@ -55,7 +56,8 @@ export const notifyStore = {
       db.prepare('INSERT INTO notify_clients (name, key_hash, key_prefix, webhook_url, webhook_secret_enc) VALUES (?, ?, ?, ?, ?)').run(c.name, c.keyHash, c.keyPrefix, c.webhookUrl, c.webhookSecretEnc).lastInsertRowid,
     );
   },
-  updateClient(id: number, c: { webhookUrl?: string; enabled?: boolean }): void {
+  updateClient(id: number, c: { webhookUrl?: string; enabled?: boolean; allowRecipients?: boolean }): void {
+    if (c.allowRecipients !== undefined) db.prepare('UPDATE notify_clients SET allow_recipients = ? WHERE id = ?').run(c.allowRecipients ? 1 : 0, id);
     if (c.webhookUrl !== undefined) db.prepare('UPDATE notify_clients SET webhook_url = ? WHERE id = ?').run(c.webhookUrl, id);
     if (c.enabled !== undefined) db.prepare('UPDATE notify_clients SET enabled = ? WHERE id = ?').run(c.enabled ? 1 : 0, id);
   },

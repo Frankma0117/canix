@@ -19,6 +19,10 @@ Límite: 30 solicitudes por minuto por llave; máximo 25 aprobaciones sin respon
 ```
 → `201 { "id": 12, "status": "sent" }`. `text` es obligatorio (máx. 1500); `title` e `imageUrl` (https) son opcionales.
 
+**Enviar a otro número** — mismo `POST /api/v1/messages` con `"to": "573001234567"` (solo dígitos con indicativo, 8 a 15, sin `+`). El mensaje va a ese número en vez de al administrador, con el título en negrita y el texto (sin el prefijo «🔔 proyecto»; `imageUrl` se ignora). Respuesta `201` igual.
+- Requiere que el proyecto tenga activado `allowRecipients` (por defecto apagado). Activarlo: `PUT /api/admin/notify/clients/:id` con `{ "allowRecipients": true }`, o por SQL: `UPDATE notify_clients SET allow_recipients = 1 WHERE name = '…';`.
+- Errores: `400` si `to` no es válido · `403` si el proyecto no tiene el permiso · `429` si la guardia anti-bloqueo de WhatsApp frena el envío (tope diario de números nuevos o demasiado seguido; los destinatarios que ya usan Canix no cuentan como nuevos).
+
 **Pedir una aprobación** — `POST /api/v1/approvals`
 ```json
 { "title": "Publicar la promo del viernes", "text": "2x1 en cervezas", "imageUrl": "https://…/promo.jpg", "ref": "post-42", "expiresInMinutes": 1440 }

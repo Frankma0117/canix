@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { ensureColumn } from '../schema-helpers.js';
 
 /**
  * Canix as the messenger of the administrator's other projects (see services/notify/): each
@@ -44,4 +45,6 @@ export function initNotifySchema(db: Database.Database): void {
     CREATE INDEX IF NOT EXISTS idx_notify_messages_wa ON notify_messages(wa_message_id);
     CREATE INDEX IF NOT EXISTS idx_notify_messages_open ON notify_messages(status, expires_at);
   `);
+  // allow_recipients = 1: the project may send to a number of its own («to») instead of the administrator.
+  ensureColumn(db, 'notify_clients', 'allow_recipients', 'allow_recipients INTEGER NOT NULL DEFAULT 0');
 }
