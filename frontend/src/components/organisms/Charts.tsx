@@ -94,7 +94,7 @@ export function ColumnChart({ data, valueLabel, height = 220 }: { data: Point[];
       </svg>
       {hovered && (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-xl border border-gray-medium/70 bg-white px-3 py-2 text-xs shadow-lift dark:border-white/10 dark:bg-[#1a1f45]"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-xl border border-gray-medium/70 bg-white px-3 py-2 text-xs shadow-lift dark:border-white/10 dark:bg-[#241d14]"
           style={{ left: `${Math.min(Math.max(tipLeft, 12), 88)}%` }}
         >
           <p className="font-display text-base font-black text-ink dark:text-white">{fmt(hovered.value)}</p>
@@ -166,7 +166,7 @@ export function DataTable({ columns, rows }: { columns: string[]; rows: (string 
   return (
     <div className="max-h-72 overflow-auto rounded-xl border border-gray-medium/70 dark:border-white/10">
       <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-gray-light dark:bg-[#121636]">
+        <thead className="sticky top-0 bg-gray-light dark:bg-[#1a1510]">
           <tr>
             {columns.map((c) => (
               <th key={c} className="px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-gray-dark">

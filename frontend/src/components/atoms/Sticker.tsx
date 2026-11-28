@@ -37,7 +37,7 @@ export function Sticker({ name, size = 120, float, className = '' }: { name: Sti
       height={size}
       loading="lazy"
       draggable={false}
-      className={`select-none drop-shadow-[0_12px_20px_rgba(27,33,96,0.18)] ${float ? 'animate-float' : ''} ${className}`}
+      className={`select-none drop-shadow-[0_12px_20px_rgba(26,21,16,0.18)] ${float ? 'animate-float' : ''} ${className}`}
       style={{ width: size, height: size }}
     />
   );

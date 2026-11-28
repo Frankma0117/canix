@@ -12,7 +12,7 @@ import { BrandMark } from './components/atoms/Logo.tsx';
 
 function Splash() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-gray-light dark:bg-[#0b0e24]">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-gray-light dark:bg-[#14100b]">
       <BrandMark size={64} className="animate-float" />
       <p className="text-sm font-semibold text-gray-dark">Cargando tu espacio…</p>
     </div>
@@ -94,7 +94,7 @@ function Shell() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-light dark:bg-[#0b0e24]">
+    <div className="flex min-h-screen bg-gray-light dark:bg-[#14100b]">
       <Sidebar
         sections={sections}
         modules={modules}

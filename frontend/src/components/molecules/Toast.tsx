@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border bg-white px-4 py-3 text-sm shadow-lift animate-pop-in dark:bg-[#1a1f45] ${
+            className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border bg-white px-4 py-3 text-sm shadow-lift animate-pop-in dark:bg-[#241d14] ${
               t.tone === 'success' ? 'border-success/30' : 'border-error/30'
             }`}
           >

@@ -310,7 +310,7 @@ function AccessTab({ user, catalog, packages, onChanged }: { user: AdminUser; ca
   return (
     <div>
       <AccessEditor catalog={catalog} packages={packages} pkgIds={pkgIds} onPkgIds={setPkgIds} overrides={overrides} onOverrides={setOverrides} />
-      <div className="sticky bottom-0 -mx-6 -mb-5 mt-6 border-t border-gray-medium/70 bg-white/95 px-6 py-4 backdrop-blur dark:border-white/10 dark:bg-[#151a3a]/95">
+      <div className="sticky bottom-0 -mx-6 -mb-5 mt-6 border-t border-gray-medium/70 bg-white/95 px-6 py-4 backdrop-blur dark:border-white/10 dark:bg-[#1f1912]/95">
         <div className="mb-3 flex flex-wrap gap-1.5 text-xs">
           <span className="font-semibold text-ink dark:text-white">{effective.length} funciones activas.</span>
           {gained.map((p) => (

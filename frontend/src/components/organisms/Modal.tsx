@@ -27,7 +27,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`max-h-[94vh] w-full ${SIZES[size]} overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl shadow-navy/20 animate-pop-in sm:rounded-3xl dark:bg-[#1a1f45]`}
+        className={`max-h-[94vh] w-full ${SIZES[size]} overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl shadow-navy/20 animate-pop-in sm:rounded-3xl dark:bg-[#241d14]`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-start justify-between gap-3">

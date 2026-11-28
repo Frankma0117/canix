@@ -11,13 +11,13 @@ export function BrandMark({ size = 40, className = '' }: { size?: number; classN
     <svg width={size} height={size} viewBox="0 0 100 100" className={className} role="img" aria-label="Canix">
       <defs>
         <linearGradient id={`hex-${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2f8bff" />
-          <stop offset="0.55" stopColor="#5b4cf5" />
-          <stop offset="1" stopColor="#8b3fe4" />
+          <stop offset="0" stopColor="#e8532a" />
+          <stop offset="0.55" stopColor="#d9431a" />
+          <stop offset="1" stopColor="#a93212" />
         </linearGradient>
         <linearGradient id={`helmet-${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#e4e9fb" />
+          <stop offset="1" stopColor="#efe6d2" />
         </linearGradient>
         <radialGradient id={`glow-${id}`} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#5ff0ff" stopOpacity="0.55" />
@@ -51,7 +51,7 @@ export function BrandMark({ size = 40, className = '' }: { size?: number; classN
 export function Logo({ size = 40, subtitle }: { size?: number; subtitle?: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <BrandMark size={size} className="drop-shadow-[0_6px_14px_rgba(91,76,245,0.35)]" />
+      <BrandMark size={size} className="drop-shadow-[0_6px_14px_rgba(217,67,26,0.35)]" />
       <div className="min-w-0 leading-none">
         <p className="font-display text-xl font-black tracking-tight text-navy dark:text-white">
           Can<span className="text-gradient">ix</span>

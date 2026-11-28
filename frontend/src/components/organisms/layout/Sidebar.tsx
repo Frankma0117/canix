@@ -95,7 +95,7 @@ export function Sidebar({
                 >
                   <m.icon size={16} strokeWidth={2.2} />
                   {m.label}
-                  {count > 0 && <span className="absolute right-1.5 top-1 h-2 w-2 rounded-full bg-error ring-2 ring-gray-light dark:ring-[#10143a]" aria-label="Pendientes" />}
+                  {count > 0 && <span className="absolute right-1.5 top-1 h-2 w-2 rounded-full bg-error ring-2 ring-gray-light dark:ring-[#14100b]" aria-label="Pendientes" />}
                 </button>
               );
             })}
@@ -142,7 +142,7 @@ export function Sidebar({
                           {isActive && <span className="brand-gradient absolute inset-y-1.5 left-0 w-1 rounded-full" />}
                           <span
                             className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
-                              isActive ? 'brand-gradient text-white shadow-md shadow-primary/30' : 'bg-gray-light text-gray-dark group-hover:text-primary dark:bg-white/5'
+                              isActive ? 'brand-gradient text-white' : 'bg-gray-light text-gray-dark group-hover:text-primary dark:bg-white/5'
                             }`}
                           >
                             <Icon size={16} strokeWidth={2.2} />

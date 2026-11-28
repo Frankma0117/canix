@@ -31,9 +31,7 @@ export function HomePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-8 sm:pt-8 animate-fade-in">
       {/* Hero */}
-      <div className="brand-gradient relative mb-8 overflow-hidden rounded-[2rem] px-6 py-7 text-white shadow-lift sm:px-10 sm:py-9">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:20px_20px]" />
-        <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-cyan/30 blur-3xl" />
+      <div className="brand-gradient relative mb-8 overflow-hidden rounded-2xl border-2 border-navy px-6 py-7 text-white shadow-lift dark:border-accent sm:px-10 sm:py-9">
         <div className="relative flex flex-wrap items-center gap-6">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-white/80">{new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
@@ -64,7 +62,7 @@ export function HomePage() {
               )}
             </div>
           </div>
-          <Sticker name={sticker} size={170} float className="hidden drop-shadow-[0_24px_30px_rgba(10,12,50,0.4)] sm:block" />
+          <Sticker name={sticker} size={170} float className="hidden drop-shadow-[0_24px_30px_rgba(26,21,16,0.4)] sm:block" />
         </div>
       </div>
 

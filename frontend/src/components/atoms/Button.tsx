@@ -6,7 +6,7 @@ type Size = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
-    'brand-gradient text-white shadow-[0_8px_20px_-8px_rgba(75,92,246,0.7)] hover:brightness-110 hover:shadow-[0_10px_26px_-8px_rgba(91,76,245,0.8)] disabled:opacity-50',
+    'brand-gradient text-white shadow-[0_8px_20px_-8px_rgba(217,67,26,0.7)] hover:brightness-110 hover:shadow-[0_10px_26px_-8px_rgba(217,67,26,0.8)] disabled:opacity-50',
   secondary:
     'bg-white text-ink border border-gray-medium hover:border-primary/50 hover:text-primary-dark hover:bg-secondary/60 disabled:opacity-50 dark:bg-white/5 dark:text-white dark:border-white/10 dark:hover:bg-white/10',
   ghost: 'bg-transparent text-gray-dark hover:bg-gray-medium/60 hover:text-ink disabled:opacity-50 dark:hover:bg-white/10 dark:hover:text-white',

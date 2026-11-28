@@ -106,14 +106,14 @@ export function AccessMatrixPage() {
             <table className="w-max min-w-full border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>
-                  <th className="sticky left-0 top-0 z-30 border-b border-r border-gray-medium/70 bg-white px-4 py-2 text-left dark:border-white/10 dark:bg-[#151a3a]" rowSpan={2}>
+                  <th className="sticky left-0 top-0 z-30 border-b border-r border-gray-medium/70 bg-white px-4 py-2 text-left dark:border-white/10 dark:bg-[#1f1912]" rowSpan={2}>
                     <span className="font-display text-sm font-extrabold text-ink dark:text-white">Persona</span>
                   </th>
                   {columns.map(([m, ps]) => (
                     <th
                       key={m}
                       colSpan={ps.length}
-                      className="sticky top-0 z-20 border-b border-l border-gray-medium/70 bg-gray-light px-2 py-1.5 text-center text-[11px] font-bold uppercase tracking-[0.1em] text-gray-dark dark:border-white/10 dark:bg-[#121636]"
+                      className="sticky top-0 z-20 border-b border-l border-gray-medium/70 bg-gray-light px-2 py-1.5 text-center text-[11px] font-bold uppercase tracking-[0.1em] text-gray-dark dark:border-white/10 dark:bg-[#1a1510]"
                     >
                       {m}
                     </th>
@@ -128,7 +128,7 @@ export function AccessMatrixPage() {
                           <th
                             key={p.key}
                             title={p.description}
-                            className={`sticky top-[29px] z-20 w-24 border-b border-gray-medium/70 bg-white px-1.5 py-2 align-bottom dark:border-white/10 dark:bg-[#151a3a] ${i === 0 ? 'border-l' : ''}`}
+                            className={`sticky top-[29px] z-20 w-24 border-b border-gray-medium/70 bg-white px-1.5 py-2 align-bottom dark:border-white/10 dark:bg-[#1f1912] ${i === 0 ? 'border-l' : ''}`}
                           >
                             <span className="line-clamp-2 block text-center text-[11px] font-bold leading-tight text-ink dark:text-white">
                               {p.billable && <Sparkles size={10} className="mr-0.5 inline text-amber-500" />}
@@ -147,7 +147,7 @@ export function AccessMatrixPage() {
               <tbody>
                 {rows.map((u) => (
                   <tr key={u.id} className="group">
-                    <td className="sticky left-0 z-10 border-b border-r border-gray-medium/60 bg-white px-3 py-2 group-hover:bg-secondary/60 dark:border-white/10 dark:bg-[#151a3a] dark:group-hover:bg-[#1c2250]">
+                    <td className="sticky left-0 z-10 border-b border-r border-gray-medium/60 bg-white px-3 py-2 group-hover:bg-secondary/60 dark:border-white/10 dark:bg-[#1f1912] dark:group-hover:bg-[#1c2250]">
                       <button className="flex items-center gap-2.5 text-left" onClick={() => setOpenId(u.id)}>
                         <Avatar name={u.name} seed={u.id} size={32} />
                         <span className="min-w-0">

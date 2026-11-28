@@ -110,7 +110,7 @@ export function BusinessPicker({ stores, selectedId, onSelect, onManage }: { sto
       {open && (
         <div
           onKeyDown={onKey}
-          className="absolute inset-x-0 top-full z-20 mt-1.5 origin-top animate-pop overflow-hidden rounded-2xl border border-gray-medium/70 bg-white shadow-xl dark:border-white/10 dark:bg-[#171b46]"
+          className="absolute inset-x-0 top-full z-20 mt-1.5 origin-top animate-pop overflow-hidden rounded-2xl border border-gray-medium/70 bg-white shadow-xl dark:border-white/10 dark:bg-[#251e15]"
         >
           {searchable && (
             <label className="flex items-center gap-2 border-b border-gray-medium/60 px-3 py-2 dark:border-white/10">
