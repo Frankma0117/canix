@@ -63,7 +63,7 @@ export function CreateUser({ packages, onClose, onCreated }: { packages: Permiss
         })}
       </div>
       <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-ink dark:text-white/85">
-        <input type="checkbox" className="h-4 w-4 accent-[#d9431a]" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> Saludarla por WhatsApp para avisarle
+        <input type="checkbox" className="h-4 w-4 accent-[#4b5cf6]" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> Saludarla por WhatsApp para avisarle
       </label>
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>

@@ -4,13 +4,13 @@ import { WEEKDAY_SHORT, minutesOfDay, nowWall, time12, todayISO, weekday } from 
 
 /** How each kind of event looks on the calendar (and in its legend). */
 export const EVENT_KIND_STYLE: Record<CalendarEventKind, { label: string; emoji: string; className: string; dot: string }> = {
-  routine: { label: 'Rutinas', emoji: '🔁', className: 'border-amber-500/60 bg-amber-400/15 text-amber-950 dark:text-amber-100', dot: 'bg-amber-500' },
+  routine: { label: 'Rutinas', emoji: '🔁', className: 'border-violet-400/60 bg-violet-500/12 text-violet-900 dark:text-violet-100', dot: 'bg-violet-500' },
   reminder: { label: 'Recordatorios', emoji: '⏰', className: 'border-sky-400/60 bg-sky-500/12 text-sky-900 dark:text-sky-100', dot: 'bg-sky-500' },
   todo: { label: 'Tareas', emoji: '✅', className: 'border-emerald-400/60 bg-emerald-500/12 text-emerald-900 dark:text-emerald-100', dot: 'bg-emerald-500' },
   call: { label: 'Llamadas', emoji: '📞', className: 'border-rose-400/60 bg-rose-500/12 text-rose-900 dark:text-rose-100', dot: 'bg-rose-500' },
   meal: { label: 'Comidas', emoji: '🍽️', className: 'border-amber-400/60 bg-amber-500/14 text-amber-900 dark:text-amber-100', dot: 'bg-amber-500' },
   medication: { label: 'Medicamentos y belleza', emoji: '💊', className: 'border-pink-400/60 bg-pink-500/12 text-pink-900 dark:text-pink-100', dot: 'bg-pink-500' },
-  appointment: { label: 'Citas', emoji: '🗓️', className: 'border-orange-500/60 bg-orange-500/12 text-orange-950 dark:text-orange-100', dot: 'bg-orange-500' },
+  appointment: { label: 'Citas', emoji: '🗓️', className: 'border-indigo-400/60 bg-indigo-500/12 text-indigo-900 dark:text-indigo-100', dot: 'bg-indigo-500' },
 };
 
 const HOUR_PX = 52;

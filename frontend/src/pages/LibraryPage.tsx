@@ -158,7 +158,7 @@ export function LibraryPage() {
           {i.summary && <p className="mt-0.5 line-clamp-2 text-xs text-ink/70 dark:text-white/60">{i.summary}</p>}
           {i.notes && <p className="mt-0.5 text-xs text-ink/70 dark:text-white/60">📝 {i.notes}</p>}
           {i.related_notes.map((n) => (
-            <p key={n.id} className="mt-0.5 line-clamp-1 text-xs text-primary-dark dark:text-orange-200">
+            <p key={n.id} className="mt-0.5 line-clamp-1 text-xs text-primary-dark dark:text-indigo-200">
               💡 {n.title ? `${n.title}: ` : ''}
               {n.content}
             </p>

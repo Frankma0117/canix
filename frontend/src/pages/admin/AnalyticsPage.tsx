@@ -196,7 +196,7 @@ export function AnalyticsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-gray-light text-left text-xs font-bold uppercase tracking-wide text-gray-dark dark:bg-[#1a1510]">
+                <thead className="bg-gray-light text-left text-xs font-bold uppercase tracking-wide text-gray-dark dark:bg-[#121636]">
                   <tr>
                     <th className="px-4 py-2.5">Nombre</th>
                     <th className="px-4 py-2.5">Interés</th>

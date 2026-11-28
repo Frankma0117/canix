@@ -52,7 +52,7 @@ export function Topbar({ current, onMenu }: { current?: SectionDef; onMenu: () =
   return (
     <div className="sticky top-0 z-30">
       <TestModeBanner />
-      <header className="flex items-center gap-3 border-b border-gray-medium/60 bg-white/80 px-4 py-2.5 backdrop-blur-xl sm:px-8 dark:border-white/10 dark:bg-[#14100b]/80">
+      <header className="flex items-center gap-3 border-b border-gray-medium/60 bg-white/80 px-4 py-2.5 backdrop-blur-xl sm:px-8 dark:border-white/10 dark:bg-[#0b0e24]/80">
         <button onClick={onMenu} className="rounded-xl p-2 text-ink hover:bg-gray-medium/60 lg:hidden dark:text-white dark:hover:bg-white/10" aria-label="Abrir menú">
           <Menu size={20} />
         </button>

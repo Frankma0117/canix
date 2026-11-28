@@ -1,8 +1,8 @@
 const AVATAR_GRADIENTS = [
-  'from-[#d9431a] to-[#a93212]',
-  'from-[#f5b800] to-[#e09b00]',
+  'from-[#2f8bff] to-[#5b4cf5]',
+  'from-[#7c5cff] to-[#b04cf0]',
   'from-[#1fc8e3] to-[#2f8bff]',
-  'from-[#19c9de] to-[#0e8fa0]',
+  'from-[#ff7ab6] to-[#8b5cf6]',
   'from-[#19c58f] to-[#12a4b8]',
   'from-[#ffb020] to-[#ff5f6d]',
 ];

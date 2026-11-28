@@ -82,7 +82,7 @@ export function StagePreview({ stage, format, texts, audio, original, sound }: {
   }, [key]);
 
   return (
-    <div className="mx-auto overflow-hidden rounded-xl bg-[#1a1510]" style={{ width: shown, height: h * scale }}>
+    <div className="mx-auto overflow-hidden rounded-xl bg-[#0b0e24]" style={{ width: shown, height: h * scale }}>
       <iframe ref={frame} key={key} title="Vista previa" src="/promo/stage.html" scrolling="no" style={{ width: w, height: h, border: 0, transform: `scale(${scale})`, transformOrigin: '0 0' }} />
     </div>
   );

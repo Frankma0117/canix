@@ -63,7 +63,7 @@ function useStoreForm<T extends object>(store: Store, initial: T, toBody: (draft
 
 function SaveBar({ dirty, saving }: { dirty: boolean; saving: boolean }) {
   return (
-    <div className="sticky bottom-0 -mx-1 mt-2 flex items-center gap-3 border-t border-gray-medium/60 bg-gray-light/95 px-1 py-3 dark:border-white/10 dark:bg-[#14100b]/95">
+    <div className="sticky bottom-0 -mx-1 mt-2 flex items-center gap-3 border-t border-gray-medium/60 bg-gray-light/95 px-1 py-3 dark:border-white/10 dark:bg-[#0b0e24]/95">
       <Button type="submit" loading={saving} disabled={!dirty}>
         Guardar cambios
       </Button>

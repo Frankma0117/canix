@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 const STAT_TONES = {
-  brand: 'from-[#d9431a] to-[#a93212]',
-  violet: 'from-[#f5b800] to-[#e09b00]',
+  brand: 'from-[#2f8bff] to-[#5b4cf5]',
+  violet: 'from-[#7c5cff] to-[#b04cf0]',
   cyan: 'from-[#1fc8e3] to-[#2f8bff]',
   amber: 'from-[#ffb020] to-[#ff7a1a]',
   green: 'from-[#19c58f] to-[#12a4b8]',

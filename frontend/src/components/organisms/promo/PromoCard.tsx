@@ -94,7 +94,7 @@ export function PromoCard({ api, item, voices, defaultVoice, onChange }: { api: 
               ))}
             </div>
           )}
-          <div className="overflow-hidden rounded-xl bg-[#1a1510]">
+          <div className="overflow-hidden rounded-xl bg-[#0b0e24]">
             {item.media === 'video' ? (
               <video key={file.url} className={`mx-auto block ${fmt === 'vertical' ? 'max-h-[560px]' : 'w-full'}`} src={file.url} poster={file.poster} controls preload="metadata" playsInline />
             ) : (

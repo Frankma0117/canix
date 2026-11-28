@@ -1,34 +1,34 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Nunito = the same rounded, heavy lettering as the sticker pack ("¡HECHO!", "QUEDÓ AGENDADO"). */
-  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Nunito', ui-rounded, ui-sans-serif, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* Palette sampled from the mascot stickers: navy lettering, royal-blue -> violet gradient
      (chest hexagon, words), cyan LED eyes. --color-primary is the flat mid-tone for buttons/links. */
-  --color-primary: #d9431a;
-  --color-primary-dark: #a93212;
-  --color-secondary: #fde6d3;
-  --color-accent: #f5b800;
-  --color-cyan: #19c9de;
-  --color-navy: #1a1510;
-  --color-ink: #2b241b;
+  --color-primary: #4b5cf6;
+  --color-primary-dark: #3a3ccf;
+  --color-secondary: #eef1ff;
+  --color-accent: #8b5cf6;
+  --color-cyan: #22d3ee;
+  --color-navy: #1b2160;
+  --color-ink: #141a45;
 
-  --color-gray-light: #f4ecdc;
-  --color-gray-medium: #d8cdb6;
-  --color-gray-dark: #6b6050;
+  --color-gray-light: #f4f6fc;
+  --color-gray-medium: #e2e7f3;
+  --color-gray-dark: #69718f;
 
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
   --color-info: #3b82f6;
 
-  --shadow-soft: 2px 2px 0 0 rgb(26 21 16 / 0.85);
-  --shadow-lift: 4px 4px 0 0 rgb(26 21 16 / 0.85);
+  --shadow-soft: 0 1px 2px rgb(20 26 69 / 0.04), 0 8px 24px -12px rgb(20 26 69 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(20 26 69 / 0.05), 0 18px 40px -16px rgb(75 92 246 / 0.35);
 
   --animate-fade-in: fade-in 0.25s ease-out both;
   --animate-pop: pop 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -60,25 +60,20 @@
 
 :root {
   color-scheme: light;
-  --gradient-brand: #d9431a;
-  --gradient-soft: #fde6d3;
+  --gradient-brand: linear-gradient(135deg, #2f8bff 0%, #5b4cf5 55%, #8b3fe4 100%);
+  --gradient-soft: linear-gradient(135deg, #eaf3ff 0%, #f1edff 100%);
   --surface: #ffffff;
   /* Single-series chart color - validated against each surface (dataviz validate_palette). */
-  --chart-1: #d9431a;
-  --chart-grid: #e6dcc6;
+  --chart-1: #4b5cf6;
+  --chart-grid: #e8ecf5;
 }
 
 html.dark {
   color-scheme: dark;
-  --gradient-soft: #2a2118;
-  --color-primary: #ff7a4d;
-  --color-primary-dark: #ff9b78;
-  --gradient-brand: #ff7a4d;
-  --shadow-soft: 2px 2px 0 0 rgb(245 184 0 / 0.5);
-  --shadow-lift: 4px 4px 0 0 rgb(245 184 0 / 0.55);
-  --surface: #1f1912;
-  --chart-1: #ff7a4d;
-  --chart-grid: #3a3022;
+  --gradient-soft: linear-gradient(135deg, #18204a 0%, #22184a 100%);
+  --surface: #151a3a;
+  --chart-1: #7a86ff;
+  --chart-grid: #252b55;
 }
 
 .brand-gradient {
@@ -88,17 +83,19 @@ html.dark {
   background: var(--gradient-soft);
 }
 .text-gradient {
-  background: linear-gradient(transparent 62%, var(--color-accent) 62% 92%, transparent 92%);
-  color: inherit;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Dotted "blueprint" texture used behind hero areas - subtle, theme aware. */
 .dot-grid {
-  background-image: none;
+  background-image: radial-gradient(rgb(75 92 246 / 0.14) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 html.dark .dot-grid {
-  background-image: none;
+  background-image: radial-gradient(rgb(139 92 246 / 0.18) 1px, transparent 1px);
 }
 
 body {
@@ -109,8 +106,8 @@ body {
 }
 
 html.dark body {
-  background-color: #14100b;
-  color: #f6efe0;
+  background-color: #0b0e24;
+  color: #eef0ff;
 }
 
 h1,
@@ -122,7 +119,7 @@ h3,
 }
 
 ::selection {
-  background: rgb(217 67 26 / 0.22);
+  background: rgb(75 92 246 / 0.22);
 }
 
 ::-webkit-scrollbar {
@@ -134,7 +131,7 @@ h3,
   border-radius: 999px;
 }
 html.dark ::-webkit-scrollbar-thumb {
-  background-color: #3a3022;
+  background-color: #2a2f5a;
 }
 
 @media (prefers-reduced-motion: reduce) {
