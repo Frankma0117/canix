@@ -5,6 +5,9 @@ import { issueTemporaryPassword } from '../auth/web-auth.service.js';
 import { phoneToJid } from '../../shared/utils/jid.js';
 import { StoreError } from './store-orders.service.js';
 import type { Store, User } from '../../entities/index.js';
+import type { StoreKind } from '../../entities/store.entity.js';
+import { assertStoreGenericWithinLimit } from '../permissions/store-plan.service.js';
+import { defaultLicenseForKind, KIND_LABELS, licenseAllowsKind, licenseDef } from '../permissions/licenses.js';
 
 /**
  * Who manages which business.
@@ -22,6 +25,24 @@ export function canManageStore(user: Pick<User, 'id' | 'role'>, storeId: number)
   return user.role === 'admin' || storesModel.isMember(storeId, user.id);
 }
 
+/** A person can only run businesses of the kinds their license allows (a NULL license is not migrated yet: no check). */
+function assertUserLicenseAllowsKind(user: Pick<User, 'name' | 'license'>, kind: StoreKind): void {
+  if (!user.license) return;
+  if (!licenseAllowsKind(user.license, kind)) {
+    throw new StoreError(
+      `${user.name ?? 'Esa persona'} tiene la licencia "${licenseDef(user.license).label}", que no permite negocios de ${KIND_LABELS[kind]}. Cámbiale la licencia primero.`,
+    );
+  }
+}
+
+/** Before changing a store's kind: every current member's license must allow the new kind. */
+export function assertMembersAllowKind(storeId: number, kind: StoreKind): void {
+  for (const m of storesModel.members(storeId)) {
+    const user = usersModel.getById(m.id);
+    if (user) assertUserLicenseAllowsKind(user, kind);
+  }
+}
+
 export interface AddedMember {
   user: User;
   /** Set when the person had no portal password: shown once to the administrator. */
@@ -37,8 +58,13 @@ export async function addStoreMember(storeId: number, input: { phone: string; na
   const digits = input.phone.replace(/\D/g, '');
   if (digits.length < 7 || digits.length > 15) throw new StoreError('Escribe el número de WhatsApp con indicativo, por ejemplo 573001234567.');
   const jid = phoneToJid(digits);
+  const store = storesModel.get(storeId);
+  if (!store) throw new StoreError('Ese negocio no existe.');
   const existing = usersModel.getByJidOrLid(jid);
-  const user = existing ?? usersModel.create({ jid, name: input.name?.trim() || null });
+  if (existing) assertUserLicenseAllowsKind(existing, store.kind);
+  // Plan cap on the team (the first member holds the plan, so an empty business is never blocked).
+  if (!existing || !storesModel.isMember(storeId, existing.id)) assertStoreGenericWithinLimit(storeId, 'members');
+  const user = existing ?? usersModel.create({ jid, name: input.name?.trim() || null, license: defaultLicenseForKind(store.kind) });
   if (!existing) usersModel.ensurePanelToken(user.id);
 
   if (user.role !== 'admin') {

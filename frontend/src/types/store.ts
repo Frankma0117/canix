@@ -9,8 +9,8 @@ export interface StoreConnection {
   phone: string | null;
 }
 
-/** 'sales' = productos y pedidos; 'services' = servicios y citas. Son negocios distintos. */
-export type StoreKind = 'sales' | 'services';
+/** 'sales' = productos y pedidos; 'services' = servicios y citas; 'delivery' = empresa de domicilios (aliados + repartidores). Son negocios distintos. */
+export type StoreKind = 'sales' | 'services' | 'delivery';
 
 export interface Store {
   id: number;
@@ -19,6 +19,7 @@ export interface Store {
   appointmentsToday: number;
   servicesCount: number;
   staffCount: number;
+  partners: number;
   business_type: string | null;
   description: string | null;
   instructions: string | null;
@@ -27,21 +28,36 @@ export interface Store {
   hours_text: string | null;
   address: string | null;
   payment_info: string | null;
+  /** JSON: [{bank, holder, number}]. */
+  payment_accounts?: string | null;
+  approve_emoji?: string;
+  reject_emoji?: string;
+  courier_accept_emoji?: string;
+  courier_reject_emoji?: string;
+  pendingReceipts?: number;
   accepts_transfer: number;
   accepts_cash: number;
   allows_pickup: number;
   delivery_fee: number;
+  /** Extra por km (empresas de domicilios): del aliado más lejano al cliente. */
+  delivery_per_km?: number;
   free_delivery_from: number | null;
   min_order: number;
   delivery_zones: string | null;
   bot_enabled: number;
   active: number;
   is_demo: number;
+  demo_world_id?: number | null;
   connection: StoreConnection;
   pendingOrders: number;
   humanChats: number;
   products: number;
+  /** Public link of the menu (carta); null for services businesses. */
+  menu_url: string | null;
 }
+
+export const FLAVOR_KEYS = ['sweet', 'sour', 'salty', 'spicy', 'bitter', 'umami'] as const;
+export type FlavorKey = (typeof FLAVOR_KEYS)[number];
 
 export interface StoresResponse {
   stores: Store[];
@@ -59,6 +75,7 @@ export interface StoreCategory {
 export interface StoreProduct {
   id: number;
   category_id: number | null;
+  partner_id?: number | null;
   name: string;
   description: string | null;
   details: string | null;
@@ -68,6 +85,14 @@ export interface StoreProduct {
   image_url: string | null;
   available: number;
   featured: number;
+  /** JSON {sweet,sour,salty,spicy,bitter,umami}, each 0-5. */
+  flavor_profile: string | null;
+  flavor_notes: string | null;
+  ingredients: string | null;
+  allergens: string | null;
+  shelf_life_min: number | null;
+  needs_cold: number;
+  image_ai: number;
 }
 
 export interface StorePromotion {
@@ -118,6 +143,29 @@ export interface ProofReading {
   amountMatches: boolean | null;
 }
 
+export interface Partner {
+  id: number;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  lat: number | null;
+  lng: number | null;
+  prep_time_min: number;
+  active: number;
+  commission_pct: number | null;
+}
+
+export interface Pickup {
+  id: number;
+  order_id: number;
+  partner_id: number;
+  status: 'pending' | 'ready' | 'picked_up';
+  ready_at: string | null;
+  picked_up_at: string | null;
+  partner_name: string;
+  partner_address: string | null;
+}
+
 export interface Order {
   id: number;
   label: string;
@@ -125,6 +173,8 @@ export interface Order {
   subtotal: number;
   delivery_fee: number;
   total: number;
+  /** Recogidas por aliado (solo empresas de domicilios). */
+  pickups?: Pickup[];
   delivery_type: 'delivery' | 'pickup' | null;
   recipient_name: string | null;
   phone: string | null;
@@ -243,4 +293,58 @@ export interface KnowledgeEntry {
   id: number;
   title: string;
   content: string;
+}
+
+export interface ReceiptFlag {
+  code: string;
+  severity: 'info' | 'warn' | 'block';
+  text: string;
+}
+
+export interface Receipt {
+  id: number;
+  order_id: number;
+  order_label: string;
+  customer_name: string | null;
+  expected_total: number | null;
+  image_url: string | null;
+  bank: string | null;
+  bank_label: string | null;
+  amount: number | null;
+  reference: string | null;
+  payer_name: string | null;
+  payer_hint: string | null;
+  receiver_name: string | null;
+  receiver_hint: string | null;
+  paid_at: string | null;
+  confidence: number | null;
+  flags: ReceiptFlag[];
+  verdict: 'ok' | 'revisar' | 'sospechoso';
+  status: 'pending' | 'approved' | 'rejected';
+  decided_by: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export interface ReceiptsResponse {
+  receipts: Receipt[];
+  pending: number;
+  monthlyCap: number;
+  remaining: number;
+}
+
+export interface NotificationSetting {
+  event: string;
+  label: string;
+  when: string;
+  enabled: boolean;
+  body: string;
+  defaultBody: string;
+  custom: boolean;
+  delayMin: number | null;
+}
+
+export interface NotificationsResponse {
+  events: NotificationSetting[];
+  variables: { key: string; label: string; example: string }[];
 }

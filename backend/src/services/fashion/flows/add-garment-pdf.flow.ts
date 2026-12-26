@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { limitBlock } from '../../permissions/plan.service.js';
 import { env } from '../../../config/env.js';
 import { fashionSessionsModel } from '../../../models/fashion-sessions.model.js';
 import { garmentsModel } from '../../../models/garments.model.js';
@@ -142,11 +143,14 @@ export async function handlePdfReview(ctx: FashionRouterContext): Promise<Fashio
     let saved = 0;
     let skipped = 0;
     let asked = 0;
+    let capNote: string | null = null;
     for (const draft of queue) {
       if (!draft.type || !draft.category) {
         skipped++;
         continue;
       }
+      capNote = limitBlock(ctx.userId, 'garments');
+      if (capNote) break;
       const id = garmentsModel.create(ctx.userId, draftToCreateFields(draft as GarmentDraft & { type: string; category: string }));
       saveDraftQuestions(ctx.userId, id, draft);
       asked += draft.doubts?.length ? 1 : 0;
@@ -156,7 +160,8 @@ export async function handlePdfReview(ctx: FashionRouterContext): Promise<Fashio
     fashionSessionsModel.setState(ctx.userId, 'FASHION_HOME', {});
     const skipNote = skipped > 0 ? `\n${skipped} no se pudieron clasificar automáticamente - mándalas como foto suelta para agregarlas.` : '';
     const askNote = asked > 0 ? `\nEn ${asked} tengo dudas: te las pregunto en el portal, en *Mi armario → Por revisar*.` : '';
-    return { consumed: true, reply: `✅ Guardé ${saved} prenda(s) en tu armario.${skipNote}${askNote}\n\n${HOME_MENU}` };
+    const planNote = capNote ? `\n${capNote}` : '';
+    return { consumed: true, reply: `✅ Guardé ${saved} prenda(s) en tu armario.${skipNote}${askNote}${planNote}\n\n${HOME_MENU}` };
   }
 
   const choice = Number(text);

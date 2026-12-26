@@ -41,3 +41,4 @@ npm-debug.log*
 data/backups/
 data/*.log
 data/promo/
+data/publisher.key

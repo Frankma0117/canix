@@ -254,5 +254,76 @@ servicios y conocimiento) is in `frontend/src/pages/store/StoreBookingPage.tsx`.
 - Remotion videos with message callouts (numbered boxes over the screenshots) and the full-body mascot, driven by a JSON `VideoSpec` (`backend/src/services/video-studio/spec.ts`, same contract as `taller/src/lib/spec.ts` on the server).
 - The admin edits scenes, callouts (click the preview to place them), mascot pose/side and formats (9:16, 16:9, 1:1); "Generar" renders in `/opt/videos/taller` (one at a time, nice/ionice, 1 thread); "Aprobar" uploads the mp4 to Spaces and deletes it from the server.
 - API (admin): `/api/admin/video-studio` GET/POST, PUT/DELETE `/:id`, POST `/:id/render`, POST `/:id/review {approve}`, GET `/:id/file`, GET `/asset/*`.
+- Trend videos (tab "Tendencias"): trends loaded by hand (`video_trends`), vertical 9:16 only, 8-20 s, `trendTemplate()`; songs carry no audio (add it in TikTok/Instagram); approved video can go to a Publicador draft, never auto-published. See skill `video-novedades`.
 - Server setup: run once `sudo deploy/ubuntu-11-setup-video-studio.sh` (ACL for user `canix` on `/opt/videos` + `VIDEO_TALLER_DIR` in `.env`).
 - Other projects (Brindix, cania-web, maniksero-web, aula-interactiva): copy `spec.ts`, the service, routes, schema and `VideoStudio.tsx`, and point `VIDEO_TALLER_DIR` to the same taller; each project uses its own `brand` and `public/proyectos/<project>/` assets.
+
+## Licencias de modo
+- Cada persona (el administrador incluido) tiene UNA licencia en `users.license`; define qué permisos y qué tipos de negocio puede tener. Catálogo en `backend/src/services/permissions/licenses.ts`: `personal`, `personal_store`, `personal_services`, `store_services`, `sales`, `services`, `delivery`, `fashion`. Otras combinaciones no existen (p. ej. personal + Fashion).
+- Los permisos efectivos son la intersección entre lo asignado (paquetes y permisos sueltos) y la licencia. El administrador ya no recibe "todo": recibe su licencia más el panel de administración (por rol). `scheduling.client` es compartido y entra en todas las licencias (los profesionales lo comparten con sus clientes).
+- Rechazan con error claro lo que no cabe: `setUserAccess`, `addPackageToUser`, `setOverride`, `addStoreMember`, crear negocio con dueño y cambiar el tipo de un negocio (`ventas`/`servicios`/`domicilios`). Un paquete solo se rechaza si nada de él cabe; lo que no cabe simplemente no se aplica.
+- Migración de arranque (`migrateUserLicenses`): deduce la licencia de lo que cada cliente ya tiene (paquetes, permisos y negocios); si mezcla modos no permitidos, elige la que cubre más, avisa en consola (`[LICENSE]`) y no borra datos. El administrador parte en `personal`.
+- API admin: `GET /api/admin/licenses`; `PATCH /api/admin/users/:id/license {license}` quita lo incompatible (permisos sueltos, paquetes, negocios) y devuelve `removed`. `POST /api/admin/users` acepta `license`. Herramientas del agente `grant_access` y `set_user_permissions` aceptan `license`.
+- Panel: tarjeta "Licencia" en la ficha de cada persona y selector al crear acceso.
+
+## Planes (Free / Basic / Premium)
+- Capa encima de la licencia: cada persona (el administrador incluido) tiene UN plan en `users.plan`. Cubre cinco familias (`personal`, `sales`, `services`, `delivery`, `fashion`); las licencias combinadas (personal_store, personal_services) heredan de su familia y `store_services` se rige por el `kind` de cada negocio. NULL = sin restricción.
+- Datos puros en `backend/src/services/permissions/plans.ts`; el administrador puede sobrescribir topes y precio en `plan_settings` (precio NULL = "a cotizar", no hay precios fijos). Lógica en `plan.service.ts`; migración idempotente en `database/migrations/plan-upgrades.ts` (usuarios existentes y administrador: premium; nuevos: free salvo que el administrador elija otro).
+- Permisos efectivos = asignado ∩ licencia ∩ plan. Los extras facturables (`reminders.calls`, `voice.premium`, `store.image_ai`) nunca vienen de un plan.
+- Los topes se aplican solo al crear (herramientas del agente y rutas del portal); editar y borrar nunca se bloquea. El agente avisa del plan y, al toparse con un límite, ofrece subir de plan.
+
+| | Free | Basic | Premium |
+|---|---|---|---|
+| Módulos | recordatorios, tareas, notas, enlaces, portal | Free + rutinas, medicamentos, ejercicios, biblioteca, comidas y recetas, resúmenes, contactos y envío de mensajes | todo el asistente personal, con recompensas |
+| Recordatorios activos | 10 | 50 | sin tope |
+| Tareas abiertas | 5 | 30 | sin tope |
+| Notas / enlaces | 30 / 30 | 200 / 200 | sin tope |
+| Rutinas / medicamentos | no incluido | 10 / 10 | sin tope |
+| Contactos | no incluido | 20 | sin tope |
+| Mensajes enviados al mes | no incluido | 50 | sin tope |
+
+- API admin: `GET /api/admin/plans`, `PATCH /api/admin/plans/:plan {family?, limits?, price_cop?}`, `PATCH /api/admin/users/:id/plan {plan}`; `POST /api/admin/users` acepta `plan`. Portal: `GET /api/me/plan` (plan, topes, uso, enlace de WhatsApp para mejorar).
+- Panel: sección "Planes" (editar topes y precio), tarjeta "Plan" en la ficha y selector al crear acceso; tarjeta "Mi plan" con barras de uso en "Mi cuenta".
+- Prueba: `DB_PATH=<temp>/test-plans.db npx tsx scripts/plans-test.ts` (BD temporal).
+
+### Planes por modo de negocio
+- Quien tiene el plan de un negocio es su primer miembro (`store_members` más antiguo); la familia sale de `stores.kind`. Lógica en `permissions/store-plan.service.ts`; los contadores mensuales extra viven en `store_plan_usage`. Quedan exentos: negocios demo (`is_demo=1`), dueños de un mundo demo y negocios cuyo dueño no tiene plan (NULL).
+- Topes (Free / Basic / Premium sin tope). Ventas: productos 30/200, pedidos al mes 30/300, clientes 50/500, miembros 1/3, comprobantes leídos con IA al mes 0/100, avisos personalizados 0/6, importaciones de catálogo al mes 0/5. Servicios: profesionales 1/5, servicios 5/30, citas al mes 30/300, clientes 50/500, miembros 1/3. Domicilios: aliados 3/15, repartidores 2/10, recogidas al mes 50/500, miembros 1/3. Moda: prendas 30/150, outfits al mes 10/60. Personal (añadido): listas 3/20, biblioteca 0/100, recetas 0/50, ejercicios Basic 150, comidas Basic 60. El administrador los edita en "Planes" (selector de familia).
+- Al crear (rutas del portal y herramientas del agente) el aviso en español sugiere el plan siguiente e incluye `https://wa.me/CONTACT_WHATSAPP`. Clientes nuevos por encima del tope reciben una respuesta cortés y no se registran; pedidos y citas por encima del tope fallan con aviso a una persona; la importación de catálogo es todo o nada.
+- Portal: `GET /api/stores/:id/plan` (uso y tope) alimenta la tarjeta "Plan del negocio" en Resumen; "Mi plan" lista además los negocios de la persona. Las herramientas `grant_access` y `set_user_permissions` aceptan `plan`.
+- Prueba: `DB_PATH=<temp>/test-plans-modes.db npx tsx scripts/plans-modes-test.ts`.
+
+## Empresas de domicilios (`stores.kind = 'delivery'`)
+Una empresa sube la carta de uno o varios negocios aliados y opera todo el reparto con sus repartidores. Reutiliza pedidos, lotes y repartidores de ventas; no mezcla citas.
+- **Aliados** (`delivery_partners`): nombre, WhatsApp, dirección, ubicación, minutos de preparación, comisión. Productos y categorías llevan `partner_id` (el del producto manda sobre el de la categoría). La carta de cada aliado se sube desde "Aliados" (`catalog/import/confirm` con `partner_id`).
+- **Recogidas** (`store_order_pickups`): al confirmar un pedido se crea una por aliado y se le avisa por WhatsApp. El aliado confirma con 👍 al aviso o escribiendo "listo" (o "listo #n" si tiene varias); el panel tiene "Marcar listo". Un pedido no sale mientras falte un aliado.
+- **Lotes y repartidor**: paradas = entregas + aliados distintos; la ruta muestra "Recoger en X" antes de "Entregar a Y". La vida útil de lo perecedero cuenta desde el `ready_at` de la recogida. Con un solo aliado o ninguno se comporta como ventas. El pedido pasa a "enviado" cuando se recogieron todas sus recogidas.
+- **Costo**: `delivery_fee` base + `delivery_per_km` × km (haversine, del aliado más lejano al pin del cliente), redondeado a 100. Sin pin o sin coordenadas de aliados se usa la zona / tarifa fija. Se muestra un tiempo estimado.
+- **Asistente propio**: `delivery-agent-prompt.ts` (carta agrupada por aliado, sin herramientas de citas).
+- **Licencia** `delivery`: solo ve su modo (Aliados, Pedidos, Domicilios, Catálogo, Clientes, Promociones, Ajustes). El administrador cambia el tipo de un negocio desde Admin > Negocios.
+
+## Avisos al cliente (ventas y domicilios)
+- Tabla `store_notification_templates` (por negocio y evento) y bitácora `store_notification_log` para no repetir avisos. Eventos: pedido recibido, pago recibido, pago aprobado, pago rechazado, preparando, listo, repartidor asignado, en camino, entregado, agradecimiento (X min después de entregar, `delay_min`, por defecto 30) y cancelado.
+- Variables: `{cliente} {pedido} {total} {negocio} {tiempo} {repartidor} {enlace_carta} {motivo}`. Texto vacío = el predeterminado (`store-notifications-defaults.ts`).
+- `notifyCustomer(storeId, orderId, event)` (`store-notifications.service.ts`): idempotente, nunca lanza, envía con `sendToCustomer`. Donde ya existía un mensaje fijo se usa `notifyOrLegacy`: si el aviso está activo manda la plantilla; si está apagado se conserva el mensaje anterior.
+- Negocios nuevos: todo activo. Negocios existentes: todo apagado (migración única, marca en `store_notification_init`).
+- Panel: Asistente > "Mensajes al cliente" (interruptor por evento, variables que se insertan con un toque, "Restaurar texto" y vista previa). API: `GET/PUT /api/stores/:id/notifications`, `POST .../notifications/preview`.
+
+## Comprobantes de pago (ventas y domicilios)
+- El cliente envía la foto: `receipt-reader.ts` la lee con visión (JSON estricto, montos en formato colombiano) y `receipt-checks.ts` calcula banderas y un veredicto (ok / revisar / sospechoso). La IA nunca aprueba un pago: decide una persona.
+- Se guarda en `store_receipts` (solo la pista de cuenta: últimos 4 dígitos). El cliente recibe el aviso "pago recibido"; quienes validan (`store_receipt_validators`; vacío = miembros con avisos) reciben la imagen y un resumen por WhatsApp.
+- Se decide reaccionando al resumen o desde el panel; las decisiones son idempotentes y pasan por `reviewPayment`. Solo los validadores deciden por reacción.
+- Reacciones configurables por negocio: `approve_emoji` / `reject_emoji` (por defecto 👍/👎) y, en domicilios, `courier_accept_emoji` / `courier_reject_emoji`. Un solo emoji válido cada uno, distintos entre sí (variantes de tono y FE0F cuentan como el mismo).
+- Cuentas del negocio: `payment_info` y `payment_accounts` (banco, titular, número) para comprobar quién recibió el pago.
+- Tope mensual de lecturas: `STORE_RECEIPT_AI_MONTHLY_CAP` (300), contado en `store_ai_usage` con `kind = 'receipt'`. Pasado el tope o sin visión, el comprobante queda con la bandera "sin lectura" para revisión manual.
+- Panel: tarjeta del comprobante en el pedido y lista "Comprobantes" con contador de pendientes. API: `GET /api/stores/:id/receipts?status=`, `GET .../receipts/:rid`, `POST .../receipts/:rid/decide {approve}`, `GET/PUT .../receipt-validators`. La imagen se sirve autenticada.
+
+## Datos de ejemplo (demo)
+- "Mundos demo": datos inventados y personalizables para videos, capturas, la landing y pruebas. Tablas `demo_worlds` (tipo personal|sales|services|delivery|fashion, marca, parametros, semilla), `demo_world_items` (filas ligadas) y `demo_outbox` (cola simulada). Codigo en `backend/src/services/demo-worlds/`.
+- Aislados: el dueño demo (`demo-<id>-owner@simulator`, `users.demo_world_id`) no cuenta en uso/facturacion ni en limites de plan; los negocios demo (`stores.is_demo=1`, ligados por `demo_worlds.store_id`) ignoran topes de plan y respetan la licencia de su tipo. Nunca se envia WhatsApp real: `wa-manager` y los avisos a miembros/repartidores/validadores registran en `demo_outbox`.
+- Personalizacion: nombre, ciudad, colores/logo, multiplicador de precios, cantidades (topes 60 productos, 200 clientes, 500 pedidos) y semilla (misma semilla = mismos datos). Las fotos son las del repo y comprobantes/insignias "EJEMPLO" generados localmente; no se usa fal.ai.
+- `generateWorld`, `regenerateWorld(id)` (conserva el id, sin duplicar) y `deleteWorld(id)` (borra solo lo demo, nunca datos reales).
+- API admin `/api/admin/demo-worlds`: GET lista, GET `/templates`, POST `{kind, overrides, seed}`, PUT `/:id`, POST `/:id/regenerate`, DELETE `/:id`, GET `/:id/outbox`, POST `/:id/access` (clave temporal para mundos personal/fashion), GET `/:id/screens`.
+- `/:id/screens` devuelve `{world, kind, storeId, scenes:[{scene, route, data}]}`: la ruta (id de seccion del portal) y los datos clave de cada escena para que una automatizacion de capturas las recorra (no hay automatizacion incluida).
+- Panel: Administracion > Datos de ejemplo (crear, regenerar, eliminar, abrir en el portal, usar en un video). En Videos y publicidad, el selector "Fuente de capturas" elige el mundo.
+- Prueba: `DB_PATH=data/test-demo.db npx tsx scripts/demo-worlds-test.ts` (BD temporal).

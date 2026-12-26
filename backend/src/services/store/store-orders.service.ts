@@ -1,8 +1,13 @@
 import { db } from '../../database/connection.js';
 import { storeCustomersModel, storeOrdersModel, storesModel, type OrderListRow } from '../../models/store.model.js';
 import { nowLocal } from '../../shared/utils/datetime.js';
-import { deliveryFeeFor, money, pricedProduct } from './store-pricing.js';
+import { pinAddress, storeAddressesModel, touchAddress, useAddress, validCoords } from './store-addresses.service.js';
+import { money, pricedProduct } from './store-pricing.js';
+import { storeLimitBlock } from '../permissions/store-plan.service.js';
+import { createPickupsAndNotify, etaLine, orderDeliveryFee } from './store-partners.service.js';
 import { internalNote, notifyMembers, sendToCustomer } from './store-outbox.js';
+import { notifyCustomer, notifyOrLegacy } from './store-notifications.service.js';
+import { dispatchPendingReceipts, settleReceiptsOfOrder } from './store-receipts.service.js';
 import type { DeliveryType, PaymentMethod, PaymentProofReading, Store, StoreCustomer, StoreOrder, StoreOrderItem } from '../../entities/index.js';
 
 /**
@@ -65,7 +70,7 @@ function refreshDraft(store: Store, order: StoreOrder): string[] {
     }
   }
   const subtotal = storeOrdersModel.items(order.id).reduce((sum, i) => sum + i.unit_price * i.quantity, 0);
-  const fee = order.delivery_type === 'delivery' && subtotal > 0 ? deliveryFeeFor(store, subtotal) : 0;
+  const fee = order.delivery_type === 'delivery' && subtotal > 0 ? orderDeliveryFee(store, order, subtotal) : 0;
   storeOrdersModel.update(order.id, { subtotal, delivery_fee: fee, total: subtotal + fee });
   return dropped;
 }
@@ -151,20 +156,46 @@ export interface DeliveryInput {
   address?: string;
   addressReference?: string;
   notes?: string;
+  /** Reuse one of the customer's saved addresses ("la misma de siempre"). */
+  savedAddressId?: number;
+  /** Pin shared on WhatsApp (location message). */
+  lat?: number;
+  lng?: number;
+  /** Name for the address when saved (Casa, Oficina...). */
+  addressLabel?: string;
 }
 
 export function setDelivery(store: Store, customer: StoreCustomer, input: DeliveryInput): void {
   const draft = draftFor(store, customer);
   if (input.deliveryType === 'pickup' && !store.allows_pickup) throw new StoreError('Este negocio solo entrega a domicilio, no tiene recogida en el local.');
   const clean = (v: string | undefined, max: number) => (v === undefined ? undefined : v.trim().slice(0, max) || null);
+  let saved = input.savedAddressId ? storeAddressesModel.get(store.id, input.savedAddressId) : undefined;
+  if (saved && saved.customer_id !== customer.id) saved = undefined;
+  if (input.savedAddressId && !saved) throw new StoreError('Esa dirección guardada no existe para este cliente.');
+  const newAddress = saved ? saved.address : clean(input.address, 200);
+  const newReference = saved ? (saved.reference ?? undefined) : clean(input.addressReference, 200);
+  const hasPin = validCoords(input.lat, input.lng);
+  const changedAddress = newAddress !== undefined && newAddress !== draft.address;
   storeOrdersModel.update(draft.id, {
     delivery_type: input.deliveryType,
     recipient_name: clean(input.recipientName, 80),
     phone: clean(input.phone, 30),
-    address: clean(input.address, 200),
-    address_reference: clean(input.addressReference, 200),
+    address: newAddress,
+    address_reference: newReference,
     notes: clean(input.notes, 400),
+    // An older pin or saved address no longer applies to a different address.
+    ...(changedAddress && !saved ? { address_id: null, lat: null, lng: null } : {}),
+    ...(saved ? { address_id: saved.id, lat: saved.lat, lng: saved.lng } : {}),
+    ...(hasPin ? { lat: input.lat!, lng: input.lng! } : {}),
   });
+  // Remember it for next time: an existing saved address is reused, otherwise a new one is created.
+  const order = storeOrdersModel.get(store.id, draft.id)!;
+  if (order.delivery_type === 'delivery' && order.address) {
+    const address = useAddress(store.id, customer.id, { address: order.address, reference: order.address_reference, label: input.addressLabel, lat: order.lat, lng: order.lng });
+    storeOrdersModel.update(order.id, { address_id: address.id, lat: address.lat, lng: address.lng });
+  } else if (hasPin && order.address_id) {
+    pinAddress(store.id, order.address_id, input.lat!, input.lng!);
+  }
   refreshDraft(store, storeOrdersModel.get(store.id, draft.id)!);
 }
 
@@ -203,6 +234,8 @@ export function orderSummaryText(store: Store, order: OrderView): string {
   if (order.delivery_fee > 0) lines.push(`Subtotal: ${money(order.subtotal)}`, `Domicilio: ${money(order.delivery_fee)}`);
   else if (order.delivery_type === 'delivery') lines.push('Domicilio: gratis');
   lines.push(`*Total: ${money(order.total)}*`, '', deliveryText(store, order));
+  const eta = etaLine(store, order);
+  if (eta) lines.push(eta.trim());
   if (order.recipient_name) lines.push(`👤 ${order.recipient_name}${order.phone ? ` · ${order.phone}` : ''}`);
   lines.push(`💳 ${paymentText(order)}`);
   if (order.notes) lines.push(`📝 ${order.notes}`);
@@ -226,6 +259,14 @@ export async function placeOrder(store: Store, customer: StoreCustomer): Promise
   if (cart.dropped.length) throw new StoreError(`Ya no hay disponibilidad de: ${cart.dropped.join(', ')}. Se quitaron del pedido; revísalo con el cliente antes de confirmar.`);
   if (cart.missing.length) throw new StoreError(`Todavía falta: ${cart.missing.join('; ')}.`);
 
+  // Plan cap: orders per month (sales) or pickups per month (delivery companies).
+  const planBlock = storeLimitBlock(store.id, store.kind === 'delivery' ? 'pickups' : 'orders');
+  if (planBlock) {
+    throw new StoreError(
+      `${planBlock} Pídele disculpas al cliente: por ahora este negocio no puede recibir más pedidos este mes. Usa request_human para que una persona lo atienda.`,
+    );
+  }
+
   const draft = cart.order;
   const now = nowLocal();
   db.transaction(() => {
@@ -236,6 +277,7 @@ export async function placeOrder(store: Store, customer: StoreCustomer): Promise
       payment_status: draft.payment_method === 'cash' ? 'on_delivery' : draft.proof_media ? 'proof_received' : 'pending',
     });
     storeOrdersModel.addEvent(draft.id, 'placed', 'El cliente confirmó el pedido con el asistente.');
+    touchAddress(draft.address_id);
     // Remembered for the next order: "¿a la misma dirección?"
     storeCustomersModel.update(customer.id, {
       name: draft.recipient_name ?? undefined,
@@ -247,6 +289,10 @@ export async function placeOrder(store: Store, customer: StoreCustomer): Promise
   const order = orderView(storeOrdersModel.get(store.id, draft.id)!);
   console.log('[STORE] Order %s placed in store #%d (%s).', orderLabel(order), store.id, money(order.total));
   await notifyMembers(store, adminOrderNotice(store, order, customer, `🛎️ *Nuevo pedido ${orderLabel(order)}*`, REACT_CONFIRM), { order_id: order.id, action: 'confirm' });
+  await notifyCustomer(store.id, order.id, 'order_received');
+  // A receipt sent while it was still a cart: the customer is told and the validators get it now.
+  if (order.proof_media) await notifyCustomer(store.id, order.id, 'payment_received', { variant: order.proof_media });
+  await dispatchPendingReceipts(store.id, order.id);
   return order;
 }
 
@@ -260,7 +306,8 @@ export function orderAwaitingProof(store: Store, customer: StoreCustomer): Store
   return cart && cart.order.items.length && cart.order.payment_method !== 'cash' ? cart.order : undefined;
 }
 
-export async function attachPaymentProof(store: Store, customer: StoreCustomer, order: StoreOrder, media: string, reading: PaymentProofReading): Promise<OrderView> {
+/** `skipNotice`: the validators already got the receipt summary, so the older notice to the members is not sent. */
+export async function attachPaymentProof(store: Store, customer: StoreCustomer, order: StoreOrder, media: string, reading: PaymentProofReading, opts: { skipNotice?: boolean } = {}): Promise<OrderView> {
   storeOrdersModel.update(order.id, {
     proof_media: media,
     proof_data: JSON.stringify(reading),
@@ -269,6 +316,8 @@ export async function attachPaymentProof(store: Store, customer: StoreCustomer, 
   });
   storeOrdersModel.addEvent(order.id, 'proof_received', reading.amount ? `Comprobante por ${money(reading.amount)}${reading.bank ? ` (${reading.bank})` : ''}.` : 'Comprobante recibido.');
   const updated = orderView(storeOrdersModel.get(store.id, order.id)!);
+  if (updated.status !== 'draft') await notifyCustomer(store.id, order.id, 'payment_received', { variant: media });
+  if (opts.skipNotice) return updated;
   if (updated.status === 'pending') {
     await notifyMembers(store, adminOrderNotice(store, updated, customer, `💳 *Comprobante recibido · pedido ${orderLabel(updated)}*`, REACT_CONFIRM), { order_id: updated.id, action: 'confirm' });
   } else if (updated.status === 'confirmed') {
@@ -299,16 +348,23 @@ function requireOrder(storeId: number, orderId: number): { store: Store; order: 
 const STATUS_WORD: Record<string, string> = { pending: 'por confirmar', confirmed: 'confirmado', shipped: 'enviado', delivered: 'entregado', rejected: 'rechazado', cancelled: 'cancelado' };
 
 export async function confirmOrder(storeId: number, orderId: number, actorId: number | null): Promise<OrderListRow> {
-  const { order, customer } = requireOrder(storeId, orderId);
+  const { store, order, customer } = requireOrder(storeId, orderId);
   if (order.status !== 'pending') throw new StoreError(`El pedido ${orderLabel(order)} ya está ${STATUS_WORD[order.status]}.`);
   // Confirming with the receipt in front is the business accepting that payment.
   const paymentStatus = order.payment_status === 'proof_received' ? 'verified' : order.payment_status;
   storeOrdersModel.update(order.id, { status: 'confirmed', confirmed_at: nowLocal(), payment_status: paymentStatus });
   storeOrdersModel.addEvent(order.id, 'confirmed', null, actorId);
+  // Delivery companies: one pickup per partner, each told by WhatsApp (no-op for orders without partners).
+  if (store.kind === 'delivery') await createPickupsAndNotify(store, { ...order, status: 'confirmed' });
 
   const next = order.delivery_type === 'pickup' ? 'Te avisamos apenas esté listo para que pases por él.' : 'Ya lo estamos preparando y te avisamos apenas salga para tu dirección.';
   const pay = order.payment_method === 'transfer' && paymentStatus === 'pending' ? '\n\nPara despacharlo necesitamos el comprobante de la transferencia: envíanos la foto por aquí. 🙏' : '';
-  await sendToCustomer(customer, { role: 'system', text: `✅ *¡Tu pedido ${orderLabel(order)} ha sido confirmado!*\n${next}${pay}` });
+  if (paymentStatus === 'verified' && order.payment_status === 'proof_received') {
+    settleReceiptsOfOrder(order.id, 'approved', actorId);
+    await notifyCustomer(storeId, order.id, 'payment_approved', { variant: order.proof_media ?? 'confirm' });
+  }
+  const sent = await notifyCustomer(storeId, order.id, 'preparing', { append: pay.trim() });
+  if (sent === 'disabled') await sendToCustomer(customer, { role: 'system', text: `✅ *¡Tu pedido ${orderLabel(order)} ha sido confirmado!*\n${next}${pay}` });
   return storeOrdersModel.getRow(storeId, orderId)!;
 }
 
@@ -317,10 +373,12 @@ export async function rejectOrder(storeId: number, orderId: number, actorId: num
   if (order.status !== 'pending') throw new StoreError(`El pedido ${orderLabel(order)} ya está ${STATUS_WORD[order.status]}.`);
   storeOrdersModel.update(order.id, { status: 'rejected', status_reason: reason, closed_at: nowLocal() });
   storeOrdersModel.addEvent(order.id, 'rejected', reason, actorId);
-  await sendToCustomer(customer, {
-    role: 'system',
-    text: `😔 Lo sentimos, no pudimos tomar tu pedido ${orderLabel(order)}.${reason ? `\nMotivo: ${reason}` : ''}\n\nSi quieres, escríbenos y lo ajustamos.`,
-  });
+  await notifyOrLegacy(storeId, order.id, 'cancelled', { reason }, () =>
+    sendToCustomer(customer, {
+      role: 'system',
+      text: `😔 Lo sentimos, no pudimos tomar tu pedido ${orderLabel(order)}.${reason ? `\nMotivo: ${reason}` : ''}\n\nSi quieres, escríbenos y lo ajustamos.`,
+    }),
+  );
   return storeOrdersModel.getRow(storeId, orderId)!;
 }
 
@@ -334,7 +392,8 @@ export async function shipOrder(storeId: number, orderId: number, actorId: numbe
     order.delivery_type === 'pickup'
       ? `🛍️ *¡Tu pedido ${orderLabel(order)} está listo para recoger!*${store.address ? `\nTe esperamos en ${store.address}.` : ''}${cash}`
       : `🛵 *¡Tu pedido ${orderLabel(order)} ha sido enviado!*\nVa en camino a ${order.address}.${cash}`;
-  await sendToCustomer(customer, { role: 'system', text });
+  const cashLine = cash.trim();
+  await notifyOrLegacy(storeId, order.id, order.delivery_type === 'pickup' ? 'ready' : 'on_the_way', { append: cashLine }, () => sendToCustomer(customer, { role: 'system', text }));
   return storeOrdersModel.getRow(storeId, orderId)!;
 }
 
@@ -350,7 +409,7 @@ export async function deliverOrder(storeId: number, orderId: number, actorId: nu
     payment_status: order.payment_status === 'on_delivery' ? 'verified' : order.payment_status,
   });
   storeOrdersModel.addEvent(order.id, 'delivered', null, actorId);
-  await sendToCustomer(customer, { role: 'system', text: `🎉 Pedido ${orderLabel(order)} entregado. ¡Gracias por comprar en ${store.name}!` });
+  await notifyOrLegacy(storeId, order.id, 'delivered', {}, () => sendToCustomer(customer, { role: 'system', text: `🎉 Pedido ${orderLabel(order)} entregado. ¡Gracias por comprar en ${store.name}!` }));
   return storeOrdersModel.getRow(storeId, orderId)!;
 }
 
@@ -359,7 +418,9 @@ export async function cancelOrder(storeId: number, orderId: number, actorId: num
   if (order.status !== 'confirmed' && order.status !== 'shipped' && order.status !== 'pending') throw new StoreError(`El pedido ${orderLabel(order)} ya está ${STATUS_WORD[order.status]}.`);
   storeOrdersModel.update(order.id, { status: 'cancelled', status_reason: reason, closed_at: nowLocal() });
   storeOrdersModel.addEvent(order.id, 'cancelled', reason, actorId);
-  await sendToCustomer(customer, { role: 'system', text: `❌ Tu pedido ${orderLabel(order)} fue cancelado.${reason ? `\nMotivo: ${reason}` : ''}\n\nCualquier duda, escríbenos por aquí.` });
+  await notifyOrLegacy(storeId, order.id, 'cancelled', { reason }, () =>
+    sendToCustomer(customer, { role: 'system', text: `❌ Tu pedido ${orderLabel(order)} fue cancelado.${reason ? `\nMotivo: ${reason}` : ''}\n\nCualquier duda, escríbenos por aquí.` }),
+  );
   return storeOrdersModel.getRow(storeId, orderId)!;
 }
 
@@ -369,13 +430,18 @@ export async function reviewPayment(storeId: number, orderId: number, actorId: n
   if (order.payment_method !== 'transfer') throw new StoreError('Este pedido no se paga por transferencia.');
   storeOrdersModel.update(order.id, { payment_status: verdict });
   storeOrdersModel.addEvent(order.id, verdict === 'verified' ? 'payment_verified' : 'payment_rejected', reason, actorId);
+  settleReceiptsOfOrder(order.id, verdict === 'verified' ? 'approved' : 'rejected', actorId);
+  const variant = order.proof_media ?? 'review';
   if (verdict === 'rejected') {
-    await sendToCustomer(customer, {
-      role: 'system',
-      text: `⚠️ No pudimos validar el comprobante de tu pedido ${orderLabel(order)}.${reason ? `\n${reason}` : ''}\n\n¿Nos envías de nuevo la foto del comprobante de la transferencia?`,
-    });
+    await notifyOrLegacy(storeId, order.id, 'payment_rejected', { reason, variant }, () =>
+      sendToCustomer(customer, {
+        role: 'system',
+        text: `⚠️ No pudimos validar el comprobante de tu pedido ${orderLabel(order)}.${reason ? `\n${reason}` : ''}\n\n¿Nos envías de nuevo la foto del comprobante de la transferencia?`,
+      }),
+    );
   } else {
     internalNote(customer, `Pago del pedido ${orderLabel(order)} verificado.`);
+    await notifyCustomer(storeId, order.id, 'payment_approved', { variant });
   }
   return storeOrdersModel.getRow(storeId, orderId)!;
 }

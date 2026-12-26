@@ -27,6 +27,8 @@ interface SitePage {
 const SITE_PAGES: SitePage[] = [
   { path: '/', dir: '', changefreq: 'weekly', priority: 1.0 },
   { path: '/agenda-de-citas-por-whatsapp', dir: 'agenda-de-citas-por-whatsapp', changefreq: 'monthly', priority: 0.9 },
+  { path: '/tienda-y-pedidos-por-whatsapp', dir: 'tienda-y-pedidos-por-whatsapp', changefreq: 'monthly', priority: 0.9 },
+  { path: '/domicilios-por-whatsapp', dir: 'domicilios-por-whatsapp', changefreq: 'monthly', priority: 0.9 },
   { path: '/recordatorios-por-whatsapp', dir: 'recordatorios-por-whatsapp', changefreq: 'monthly', priority: 0.9 },
   { path: '/rutinas-y-habitos', dir: 'rutinas-y-habitos', changefreq: 'monthly', priority: 0.8 },
   { path: '/privacidad', dir: 'privacidad', changefreq: 'yearly', priority: 0.3 },
@@ -201,13 +203,16 @@ function llmsTxt(): string {
 - [Recordatorios por WhatsApp](${u('/recordatorios-por-whatsapp')}): recordatorios únicos, recurrentes, flexibles, temporizadores, fechas importantes y llamadas telefónicas.
 - [Rutinas y hábitos](${u('/rutinas-y-habitos')}): seguimiento de hábitos con chequeo diario, rachas, historial, ejercicios, premios y resumen semanal.
 - [Agenda de citas por WhatsApp](${u('/agenda-de-citas-por-whatsapp')}): para psicólogos, médicos, odontólogos, estéticas, coaches y entrenadores; los clientes piden cita por WhatsApp y ambos reciben recordatorios.
+- [Tienda y pedidos por WhatsApp](${u('/tienda-y-pedidos-por-whatsapp')}): carta con foto, sabores, ingredientes y alérgenos; sugerencias según el gusto del cliente; pedidos con efectivo o transferencia.
+- [Domicilios por WhatsApp](${u('/domicilios-por-whatsapp')}): pedidos agrupados por cercanía, repartidores que reciben el lote por WhatsApp y empresas de domicilios con varios aliados.
 - [Política de privacidad](${u('/privacidad')})
 - [Términos y condiciones](${u('/terminos')})
 
 ## Datos clave
 - Funciona en: WhatsApp (sin instalar apps) y portal web.
 - Idioma: español.
-- Planes: Personal, Profesional y Familias/Equipos; se cotizan por WhatsApp. Extras opcionales: llamadas telefónicas y voz natural.
+- Modos: cada cuenta usa un solo modo (personal, tienda, agenda, empresa de domicilios o moda); solo se combinan personal+tienda, personal+agenda y tienda+agenda.
+- Planes: Personal, Profesional y Familias/Equipos, además de modos para tiendas y domicilios; se cotizan por WhatsApp. Extras opcionales: llamadas telefónicas y voz natural.
 - Contacto: ${contactUrl()}
 `;
 }

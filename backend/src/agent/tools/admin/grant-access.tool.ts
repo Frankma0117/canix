@@ -1,6 +1,9 @@
 import type { Tool } from '../../tool-registry.js';
+import { PLAN_KEYS, isPlanKey, planDef } from '../../../services/permissions/plans.js';
+import { setUserPlan } from '../../../services/permissions/plan.service.js';
 import { usersModel } from '../../../models/users.model.js';
-import { permissionsModel } from '../../../models/permissions.model.js';
+import { permissionsModel, AccessError } from '../../../models/permissions.model.js';
+import { LICENSE_KEYS, inferLicense, isLicenseKey, licenseDef } from '../../../services/permissions/licenses.js';
 import { phoneToJid } from '../../../shared/utils/jid.js';
 import { ensureWeeklyReportReminder } from '../../../services/agenda/weekly-report.service.js';
 import { ensureDailyResetReminder } from '../../../services/conversation/daily-reset.service.js';
@@ -24,6 +27,16 @@ export const grantAccessTool: Tool = {
       package: {
         type: 'string',
         description: 'Paquete que el ADMINISTRADOR dijo explícitamente (clave o nombre), o "ninguno". Omítelo si no lo dijo: no adivines.',
+      },
+      license: {
+        type: 'string',
+        enum: LICENSE_KEYS,
+        description: 'Licencia de modo (opcional; si no la dices se deduce del paquete): ' + LICENSE_KEYS.map((k) => `${k} = ${licenseDef(k).label}`).join('; ') + '.',
+      },
+      plan: {
+        type: 'string',
+        enum: PLAN_KEYS,
+        description: 'Plan (free, basic o premium): cuánto puede usar dentro de su licencia. Si no lo dices, la persona nueva queda en free. Los extras de pago (llamadas, voz, imágenes con IA) nunca vienen con un plan.',
       },
       username: { type: 'string', description: 'Su @username público de WhatsApp, si lo saben (opcional, solo etiqueta de referencia).' },
     },
@@ -60,15 +73,27 @@ export const grantAccessTool: Tool = {
 
     const jid = phoneToJid(phone);
     const existed = !!usersModel.getByJidOrLid(jid);
-    const user = usersModel.create({ jid, name, role: 'user', username });
-    if (pkg) permissionsModel.addPackageToUser(ctx.userId, user.id, pkg.id);
-    else permissionsModel.recordAudit(ctx.userId, user.id, 'access.granted_without_permissions');
+    // License: the one the admin named, else the one that fits the package (none = personal).
+    const licenseRef = String(args.license ?? '').trim();
+    if (licenseRef && !isLicenseKey(licenseRef)) return `No existe la licencia "${licenseRef}". Opciones: ${LICENSE_KEYS.join(', ')}.`;
+    const license = licenseRef || inferLicense({ permissions: pkg?.permissions ?? [], kinds: [] }).license;
+    const planRef = String(args.plan ?? '').trim().toLowerCase();
+    if (planRef && !isPlanKey(planRef)) return `No existe el plan "${planRef}". Opciones: ${PLAN_KEYS.join(', ')}.`;
+    const user = usersModel.create({ jid, name, role: 'user', username, license, ...(planRef && isPlanKey(planRef) ? { plan: planRef } : {}) });
+    if (planRef && isPlanKey(planRef) && existed) setUserPlan(ctx.userId, user.id, planRef);
+    try {
+      if (pkg) permissionsModel.addPackageToUser(ctx.userId, user.id, pkg.id);
+      else permissionsModel.recordAudit(ctx.userId, user.id, 'access.granted_without_permissions');
+    } catch (err) {
+      if (err instanceof AccessError) return `${err.message} (la persona quedó con acceso pero sin ese paquete).`;
+      throw err;
+    }
     ensureWeeklyReportReminder(user.id, user.jid);
     ensureDailyResetReminder(user.id, user.jid);
     ensureDailyDedupReminder(user.id, user.jid);
 
     const perms = effectivePermissions(user);
-    const accessSummary = describePermissions(perms);
+    const accessSummary = describePermissions(perms) + ` (plan ${planDef(usersModel.getById(user.id)?.plan)?.label ?? 'sin plan'})`;
     if (existed) {
       return pkg
         ? `"${user.name}" ya tenía acceso; le sumé el paquete "${pkg.name}". Ahora puede usar: ${accessSummary}.`

@@ -1,4 +1,5 @@
 import type { Express } from 'express';
+import { assertWithinLimit } from '../../services/permissions/plan.service.js';
 import { recipesModel } from '../../models/recipes.model.js';
 import { requirePermission } from '../middleware/auth.middleware.js';
 import { h, userId, str } from '../http-helpers.js';
@@ -12,6 +13,7 @@ export function registerRecipeRoutes(app: Express): void {
     h((req, res) => {
       const title = str(req.body?.title, 200);
       if (!title) return void res.status(400).json({ error: 'La receta necesita un título.' });
+      assertWithinLimit(userId(req), 'recipes');
       res.status(201).json({
         id: recipesModel.create(userId(req), {
           title,

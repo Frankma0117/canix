@@ -1,3 +1,4 @@
+import { sweepThanks } from './store-notifications.service.js';
 import { db } from '../../database/connection.js';
 import { addMinutes, nowLocal } from '../../shared/utils/datetime.js';
 import { formatWhen } from '../scheduling/slots.js';
@@ -45,7 +46,10 @@ async function remindCustomers(): Promise<void> {
 
 /** Every minute. Started once from index.ts. */
 export function startStoreBookingJob(): void {
-  const tick = () => void remindCustomers().catch((err) => console.error('[STORE-BOOKING] Job error:', (err as Error).message));
+  const tick = () => {
+    void remindCustomers().catch((err) => console.error('[STORE-BOOKING] Job error:', (err as Error).message));
+    void sweepThanks().catch((err) => console.error('[STORE-THANKS] Job error:', (err as Error).message));
+  };
   setTimeout(tick, 20_000).unref();
   setInterval(tick, 60_000).unref();
 }

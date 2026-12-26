@@ -1,4 +1,5 @@
-import { listKindOf, normalizeListKind } from '../../shared/utils/list-kinds.js';
+import { isMediaKind, listKindOf, normalizeListKind } from '../../shared/utils/list-kinds.js';
+import { assertWithinLimit } from '../../services/permissions/plan.service.js';
 import type { Express } from 'express';
 import { checklistsModel, checklistItemsModel } from '../../models/checklists.model.js';
 import { requirePermission } from '../middleware/auth.middleware.js';
@@ -16,7 +17,9 @@ export function registerListRoutes(app: Express): void {
     h((req, res) => {
       const name = str(req.body?.name, 120);
       if (!name) return void res.status(400).json({ error: 'La lista necesita un nombre.' });
-      res.status(201).json({ id: checklistsModel.create(userId(req), name, normalizeListKind(req.body?.kind)) });
+      const kind = normalizeListKind(req.body?.kind);
+      if (!isMediaKind(kind)) assertWithinLimit(userId(req), 'lists');
+      res.status(201).json({ id: checklistsModel.create(userId(req), name, kind) });
     }),
   );
   app.put(

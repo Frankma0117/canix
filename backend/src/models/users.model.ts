@@ -44,11 +44,32 @@ export const usersModel = {
   },
 
   /** Grants access. Idempotent: re-granting an already-registered jid just returns the existing user. */
-  create(fields: { jid: string; name: string | null; role?: UserRole; username?: string | null }): User {
+  create(fields: { jid: string; name: string | null; role?: UserRole; username?: string | null; license?: string; plan?: string }): User {
+    const role = fields.role ?? 'user';
+    // Plan: whatever was chosen; else the administrator is Premium and everyone new starts on Free.
+    const plan = fields.plan ?? (role === 'admin' ? 'premium' : 'free');
     db.prepare(
-      `INSERT INTO users (jid, name, role, username) VALUES (?, ?, ?, ?) ON CONFLICT(jid) DO NOTHING`,
-    ).run(fields.jid, fields.name, fields.role ?? 'user', fields.username ?? null);
+      `INSERT INTO users (jid, name, role, username, license, plan) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(jid) DO NOTHING`,
+    ).run(fields.jid, fields.name, role, fields.username ?? null, fields.license ?? 'personal', plan);
     return this.getByJidOrLid(fields.jid)!;
+  },
+
+  /** The user's plan key (null = not migrated yet, which restricts nothing). */
+  planOf(id: number): string | null {
+    return (db.prepare('SELECT plan FROM users WHERE id = ?').get(id) as { plan: string | null } | undefined)?.plan ?? null;
+  },
+
+  setPlan(id: number, plan: string): void {
+    db.prepare('UPDATE users SET plan = ? WHERE id = ?').run(plan, id);
+  },
+
+  /** The user's license key (null = not set yet, which counts as the default). */
+  licenseOf(id: number): string | null {
+    return (db.prepare('SELECT license FROM users WHERE id = ?').get(id) as { license: string | null } | undefined)?.license ?? null;
+  },
+
+  setLicense(id: number, license: string): void {
+    db.prepare('UPDATE users SET license = ? WHERE id = ?').run(license, id);
   },
 
   /**

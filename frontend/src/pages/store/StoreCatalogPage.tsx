@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ImageOff, Pencil, Plus, Search, Star, Tag, Trash2 } from 'lucide-react';
+import { Images, ImageOff, Link2, Pencil, Plus, Search, Sparkles, Star, Tag, Trash2, Upload } from 'lucide-react';
 import { errMsg, useApi } from '../../services/api.ts';
-import type { CatalogResponse, Store, StoreCategory, StoreProduct, StorePromotion } from '../../types/store.ts';
+import type { CatalogResponse, Partner, Store, StoreCategory, StoreProduct, StorePromotion } from '../../types/store.ts';
 import { WEEKDAY_SHORT } from '../../utils/dates.ts';
 import { money } from '../../utils/store.ts';
 import { hashParam } from '../../utils/navigation.ts';
 import { StoreFrame } from '../../components/organisms/store/StoreFrame.tsx';
 import { ConfirmDialog } from '../../components/organisms/store/ConfirmDialog.tsx';
-import { ProductForm, PromotionForm, productDraftOf, promotionDraftOf, type ProductDraft, type PromotionDraft } from '../../components/organisms/store/CatalogForms.tsx';
+import { ProductForm, PromotionForm, productDraftOf, promotionDraftOf, tasteBodyOf, type ProductDraft, type PromotionDraft } from '../../components/organisms/store/CatalogForms.tsx';
+import { AiPhotosDialog, BulkPhotosDialog, ImportMenuDialog, type AiStatus } from '../../components/organisms/store/CatalogTools.tsx';
 import { Notice } from '../../components/molecules/Notice.tsx';
 import { Tabs } from '../../components/molecules/Tabs.tsx';
 import { EmptyState } from '../../components/molecules/EmptyState.tsx';
@@ -45,6 +46,15 @@ function Catalog({ store, view }: { store: Store; view?: 'products' | 'promotion
   const [promotion, setPromotion] = useState<PromotionDraft | null>(null);
   const [doomed, setDoomed] = useState<Doomed | null>(null);
   const [newCategory, setNewCategory] = useState('');
+  const [tool, setTool] = useState<'import' | 'photos' | 'ai' | null>(null);
+  const [ai, setAi] = useState<AiStatus | null>(null);
+  const [generating, setGenerating] = useState<number | null>(null);
+  const sales = store.kind !== 'services';
+  const [partners, setPartners] = useState<Partner[]>([]);
+  useEffect(() => {
+    if (store.kind !== 'delivery') return;
+    api.get<{ partners: Partner[] }>(`/api/stores/${store.id}/partners`).then((r) => setPartners(r.partners.filter((k) => k.active))).catch(() => undefined);
+  }, [api, store.id, store.kind]);
 
   const load = useCallback(async () => {
     try {
@@ -54,6 +64,22 @@ function Catalog({ store, view }: { store: Store; view?: 'products' | 'promotion
     }
   }, [api, base]);
   useEffect(() => void load(), [load]);
+  const loadAi = useCallback(async () => {
+    if (!sales) return;
+    try {
+      setAi(await api.get<AiStatus>(`${base}/image-ai`));
+    } catch {
+      setAi(null);
+    }
+  }, [api, base, sales]);
+  useEffect(() => void loadAi(), [loadAi]);
+
+  async function generatePhoto(p: StoreProduct) {
+    setGenerating(p.id);
+    await run(() => api.post(`${base}/products/${p.id}/image/generate`), `Foto de ${p.name} generada con IA.`);
+    setGenerating(null);
+    void loadAi();
+  }
 
   async function run(action: () => Promise<unknown>, done?: string): Promise<boolean> {
     setError(null);
@@ -69,7 +95,7 @@ function Catalog({ store, view }: { store: Store; view?: 'products' | 'promotion
   }
 
   async function saveProduct(draft: ProductDraft) {
-    const body = { name: draft.name, price: Number(draft.price), category_id: draft.category_id || null, description: draft.description, details: draft.details, available: draft.available, featured: draft.featured };
+    const body = { name: draft.name, price: Number(draft.price), category_id: draft.category_id || null, ...(partners.length ? { partner_id: draft.partner_id || null } : {}), description: draft.description, details: draft.details, available: draft.available, featured: draft.featured, ...tasteBodyOf(draft) };
     const ok = await run(async () => {
       const id = draft.id ?? (await api.post<{ id: number }>(`${base}/products`, body)).id;
       if (draft.id) await api.patch(`${base}/products/${id}`, body);
@@ -111,11 +137,49 @@ function Catalog({ store, view }: { store: Store; view?: 'products' | 'promotion
       .filter((g) => g.rows.length > 0);
   }, [data, products]);
 
+  const withoutPhoto = (data?.products ?? []).filter((p) => !p.image_url).length;
+  const menuUrl = store.menu_url ? (store.menu_url.startsWith('/') ? `${window.location.origin}${store.menu_url}` : store.menu_url) : null;
+
   if (!data) return error ? <Notice tone="error">{error}</Notice> : <Skeleton className="h-72" />;
 
   return (
     <>
       {error && <Notice tone="error">{error}</Notice>}
+      {menuUrl && tab !== 'categories' && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-gray-medium/70 bg-white px-4 py-3 shadow-soft dark:border-white/10 dark:bg-[var(--surface)]">
+          <div className="min-w-0 flex-1 basis-60">
+            <p className="text-sm font-bold text-ink dark:text-white">Carta pública</p>
+            <p className="truncate text-sm text-gray-dark">{menuUrl}</p>
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => void navigator.clipboard.writeText(menuUrl).then(() => toast.success('Enlace de la carta copiado.'), () => toast.error('No se pudo copiar: selecciónalo y cópialo a mano.'))}
+          >
+            <Link2 size={14} /> Copiar enlace de la carta
+          </Button>
+        </div>
+      )}
+      {withoutPhoto > 0 && tab === 'products' && (
+        <Notice tone="warning">
+          {withoutPhoto} {withoutPhoto === 1 ? 'producto sin foto' : 'productos sin foto'}. Con foto se venden más y la carta se ve mejor.
+          {sales && (
+            <>
+              {' '}
+              Sube las tuyas (“Subir fotos”)
+              {ai?.available && ai.allowed && (ai.remaining === null || ai.remaining > 0) ? (
+                <>
+                  {' '}o{' '}
+                  <button className="font-semibold underline" onClick={() => setTool('ai')}>
+                    genera las que faltan con IA
+                  </button>
+                </>
+              ) : null}
+              .
+            </>
+          )}
+        </Notice>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-x-4">
         {view === 'promotions' ? (
           <span />
@@ -136,6 +200,16 @@ function Catalog({ store, view }: { store: Store; view?: 'products' | 'promotion
               <div className="w-56">
                 <Input icon={<Search size={16} />} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar producto" aria-label="Buscar producto" />
               </div>
+              {sales && (
+                <>
+                  <Button variant="ghost" onClick={() => setTool('import')}>
+                    <Upload size={16} /> Subir mi carta
+                  </Button>
+                  <Button variant="ghost" onClick={() => setTool('photos')} disabled={data.products.length === 0}>
+                    <Images size={16} /> Subir fotos
+                  </Button>
+                </>
+              )}
               <Button onClick={() => setProduct(productDraftOf(null))}>
                 <Plus size={16} /> Nuevo producto
               </Button>
@@ -173,6 +247,8 @@ function Catalog({ store, view }: { store: Store; view?: 'products' | 'promotion
                       product={p}
                       onEdit={() => setProduct(productDraftOf(p))}
                       onDelete={() => setDoomed({ kind: 'product', id: p.id, name: p.name })}
+                      onGenerate={ai?.available && ai.allowed && sales && (ai.remaining === null || ai.remaining > 0) ? () => void generatePhoto(p) : undefined}
+                      generating={generating === p.id}
                       onToggle={() => void run(() => api.patch(`${base}/products/${p.id}`, { available: !p.available }), p.available ? `${p.name}: agotado. El asistente ya no lo ofrece.` : `${p.name}: disponible de nuevo.`)}
                     />
                   ))}
@@ -231,7 +307,48 @@ function Catalog({ store, view }: { store: Store; view?: 'products' | 'promotion
         </div>
       )}
 
-      {product && <ProductForm initial={product} categories={data.categories} onCancel={() => setProduct(null)} onSave={saveProduct} />}
+      {tool === 'import' && (
+        <ImportMenuDialog
+          base={base}
+          onClose={() => setTool(null)}
+          onDone={(m) => {
+            setTool(null);
+            toast.success(m);
+            void load();
+          }}
+        />
+      )}
+      {tool === 'photos' && (
+        <BulkPhotosDialog
+          base={base}
+          products={data.products}
+          onClose={() => setTool(null)}
+          onDone={(m) => {
+            setTool(null);
+            toast.success(m);
+            void load();
+          }}
+        />
+      )}
+      {tool === 'ai' && ai && (
+        <AiPhotosDialog
+          base={base}
+          products={data.products}
+          status={ai}
+          onClose={() => {
+            setTool(null);
+            void load();
+            void loadAi();
+          }}
+          onDone={(m) => {
+            setTool(null);
+            toast.success(m);
+            void load();
+            void loadAi();
+          }}
+        />
+      )}
+      {product && <ProductForm initial={product} categories={data.categories} partners={partners} onCancel={() => setProduct(null)} onSave={saveProduct} />}
       {promotion && <PromotionForm initial={promotion} products={data.products} onCancel={() => setPromotion(null)} onSave={savePromotion} />}
       {doomed && (
         <ConfirmDialog
@@ -256,7 +373,7 @@ function Catalog({ store, view }: { store: Store; view?: 'products' | 'promotion
   );
 }
 
-function ProductRow({ product: p, onEdit, onDelete, onToggle }: { product: StoreProduct; onEdit: () => void; onDelete: () => void; onToggle: () => void }) {
+function ProductRow({ product: p, onEdit, onDelete, onToggle, onGenerate, generating }: { product: StoreProduct; onEdit: () => void; onDelete: () => void; onToggle: () => void; onGenerate?: () => void; generating?: boolean }) {
   const onPromo = p.current_price < p.price;
   return (
     <li className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-medium/60 px-4 py-3 last:border-b-0 dark:border-white/10 ${p.available ? '' : 'bg-gray-light/60 dark:bg-white/[0.03]'}`}>
@@ -266,6 +383,8 @@ function ProductRow({ product: p, onEdit, onDelete, onToggle }: { product: Store
       <div className="min-w-0 flex-1 basis-56">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-ink dark:text-white">
           {p.name}
+          {!p.image_url && <Badge tone="warning">Sin foto</Badge>}
+          {!!p.image_url && !!p.image_ai && <Badge tone="violet">IA</Badge>}
           {!!p.featured && <Star size={14} className="fill-amber-400 text-amber-500" aria-label="Destacado" />}
           {onPromo && <Badge tone="premium">{p.promo_title}</Badge>}
         </p>
@@ -276,6 +395,11 @@ function ProductRow({ product: p, onEdit, onDelete, onToggle }: { product: Store
         {onPromo && <p className="text-xs text-gray-dark line-through">{money(p.price)}</p>}
       </div>
       <div className="flex items-center gap-1">
+        {!p.image_url && onGenerate && (
+          <Button size="sm" variant="ghost" loading={generating} onClick={onGenerate} title="Genera una foto con IA (tiene costo y cuenta para el tope del mes)">
+            <Sparkles size={14} /> Foto con IA
+          </Button>
+        )}
         <button
           onClick={onToggle}
           aria-pressed={!!p.available}

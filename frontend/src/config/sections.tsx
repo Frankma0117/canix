@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import {
-  CalendarClock, CalendarDays, Clapperboard, CalendarSearch, ListTodo, ListChecks, Repeat, Link2, Tags, Users, Smartphone, Trophy, PhoneCall, StickyNote, UtensilsCrossed, BookOpen, Shirt, CalendarRange, CalendarCheck, ShieldCheck, Package, ScrollText, Building2, UserCog, Home, Grid3x3, BarChart3, LineChart, FlaskConical, Smile, Pill, Megaphone, Send, Plug, Dumbbell, ShoppingBag, MessagesSquare, Bot, Store, LayoutDashboard, Tag, BadgePercent, SlidersHorizontal, Wallet } from 'lucide-react';
+  Bike, Handshake, CalendarClock, CalendarDays, Clapperboard, CalendarSearch, ListTodo, ListChecks, Repeat, Link2, Tags, Users, Smartphone, Trophy, PhoneCall, StickyNote, UtensilsCrossed, BookOpen, Shirt, CalendarRange, CalendarCheck, ShieldCheck, Gauge, Package, ScrollText, Building2, UserCog, Home, Grid3x3, BarChart3, LineChart, FlaskConical, Smile, Pill, Megaphone, Send, Plug, Dumbbell, ShoppingBag, MessagesSquare, Bot, Store, LayoutDashboard, Tag, BadgePercent, SlidersHorizontal, Wallet, ReceiptText, MessageSquareText } from 'lucide-react';
 import type { StickerName } from '../components/atoms/Sticker.tsx';
 import { HomePage } from '../pages/HomePage.tsx';
 import { AccessMatrixPage } from '../pages/admin/AccessMatrixPage.tsx';
@@ -32,17 +32,22 @@ import { ProfessionalAgendaPage } from '../pages/scheduling/ProfessionalAgendaPa
 import { MyAppointmentsPage } from '../pages/scheduling/MyAppointmentsPage.tsx';
 import { UsersPage } from '../pages/admin/UsersPage.tsx';
 import { PackagesPage } from '../pages/admin/PackagesPage.tsx';
+import { PlansPage } from '../pages/admin/PlansPage.tsx';
 import { AuditPage } from '../pages/admin/AuditPage.tsx';
 import { SchedulingAdminPage } from '../pages/admin/SchedulingAdminPage.tsx';
 import { TestModePage } from '../pages/admin/TestModePage.tsx';
 import { StickersPage } from '../pages/admin/StickersPage.tsx';
 import { StoresAdminPage } from '../pages/admin/StoresAdminPage.tsx';
+import { DemoWorldsPage } from '../pages/admin/DemoWorldsPage.tsx';
 import { StoreOrdersPage } from '../pages/store/StoreOrdersPage.tsx';
+import { StorePartnersPage } from '../pages/store/StorePartnersPage.tsx';
+import { StoreDeliveryPage } from '../pages/store/StoreDeliveryPage.tsx';
 import { StoreCatalogPage } from '../pages/store/StoreCatalogPage.tsx';
 import { StoreBookingPage } from '../pages/store/StoreBookingPage.tsx';
 import { StoreChatsPage } from '../pages/store/StoreChatsPage.tsx';
 import { StoreHomePage } from '../pages/store/StoreHomePage.tsx';
 import { StoreBotPage } from '../pages/store/StoreBotPage.tsx';
+import { StoreReceiptsPage } from '../pages/store/StoreReceiptsPage.tsx';
 
 export type ModuleId = 'personal' | 'business' | 'platform';
 
@@ -72,7 +77,7 @@ export interface SectionDef {
   perms?: string[];
   adminOnly?: boolean;
   /** Business module only: shown just for these kinds of business (ventas / servicios). Omitted = both. */
-  kinds?: ('sales' | 'services')[];
+  kinds?: ('sales' | 'services' | 'delivery')[];
   /** One line for the home screen's module tiles. */
   description?: string;
   sticker?: StickerName;
@@ -109,16 +114,20 @@ const SECTIONS: SectionDef[] = [
   // Asistente de pedidos: the business administrator sees only these (plus Mi cuenta).
   // Módulo Negocio: lo que ve el administrador de un negocio (y el administrador de Canix al entrar a soportarlo).
   { id: 'store-home', description: 'Cómo va el negocio hoy y qué falta por configurar.', label: 'Resumen', module: 'business', group: 'Operación', icon: LayoutDashboard, perms: ['store.manage'], render: () => <StoreHomePage /> },
-  { id: 'store-orders', description: 'Pedidos que tus clientes confirmaron por WhatsApp, para confirmar y enviar.', label: 'Pedidos', module: 'business', group: 'Operación', icon: ShoppingBag, perms: ['store.manage'], kinds: ['sales'], render: () => <StoreOrdersPage /> },
+  { id: 'store-orders', description: 'Pedidos que tus clientes confirmaron por WhatsApp, para confirmar y enviar.', label: 'Pedidos', module: 'business', group: 'Operación', icon: ShoppingBag, perms: ['store.manage'], kinds: ['sales', 'delivery'], render: () => <StoreOrdersPage /> },
+  { id: 'store-receipts', description: 'Comprobantes de pago que enviaron tus clientes, para aprobar o rechazar.', label: 'Comprobantes', module: 'business', group: 'Operación', icon: ReceiptText, perms: ['store.manage'], kinds: ['sales', 'delivery'], render: () => <StoreReceiptsPage /> },
+  { id: 'store-delivery', description: 'Agrupa domicilios cercanos y despáchalos sin que se venzan los productos.', label: 'Domicilios', module: 'business', group: 'Operación', icon: Bike, perms: ['store.manage'], kinds: ['sales', 'delivery'], render: () => <StoreDeliveryPage /> },
+  { id: 'store-partners', description: 'Los negocios a los que les recoges pedidos, con su carta y su WhatsApp.', label: 'Aliados', module: 'business', group: 'Catálogo', icon: Handshake, perms: ['store.manage'], kinds: ['delivery'], render: () => <StorePartnersPage /> },
   { id: 'store-agenda', description: 'Las citas que tus clientes agendaron por WhatsApp, para marcar como atendidas o cancelar.', label: 'Agenda', module: 'business', group: 'Operación', icon: CalendarDays, kinds: ['services'], perms: ['store.manage'], render: () => <StoreBookingPage tab="agenda" /> },
   { id: 'store-services', description: 'Lo que se agenda: nombre, precio, duración y descripción.', label: 'Servicios', module: 'business', group: 'Catálogo', icon: Tag, kinds: ['services'], perms: ['store.manage'], render: () => <StoreBookingPage tab="services" /> },
   { id: 'store-staff', description: 'Quién atiende, con su horario semanal y los servicios que hace.', label: 'Profesionales', module: 'business', group: 'Catálogo', icon: Users, kinds: ['services'], perms: ['store.manage'], render: () => <StoreBookingPage tab="team" /> },
   { id: 'store-knowledge', description: 'Lo que el asistente puede responder: políticas, cuidados, preguntas frecuentes.', label: 'Conocimiento', module: 'business', group: 'Asistente', icon: BookOpen, kinds: ['services'], perms: ['store.manage'], render: () => <StoreBookingPage tab="knowledge" /> },
   { id: 'store-chats', description: 'Los chats del WhatsApp del negocio y los clientes que esperan a una persona.', label: 'Conversaciones', module: 'business', group: 'Operación', icon: MessagesSquare, perms: ['store.manage'], render: () => <StoreChatsPage /> },
-  { id: 'store-products', description: 'Productos con precio, foto y categorías.', label: 'Productos', module: 'business', group: 'Catálogo', icon: Tag, perms: ['store.manage'], kinds: ['sales'], render: () => <StoreCatalogPage view="products" /> },
-  { id: 'store-promos', description: 'Promociones del día y por fechas.', label: 'Promociones', module: 'business', group: 'Catálogo', icon: BadgePercent, perms: ['store.manage'], kinds: ['sales'], render: () => <StoreCatalogPage view="promotions" /> },
+  { id: 'store-products', description: 'Productos con precio, foto y categorías.', label: 'Productos', module: 'business', group: 'Catálogo', icon: Tag, perms: ['store.manage'], kinds: ['sales', 'delivery'], render: () => <StoreCatalogPage view="products" /> },
+  { id: 'store-promos', description: 'Promociones del día y por fechas.', label: 'Promociones', module: 'business', group: 'Catálogo', icon: BadgePercent, perms: ['store.manage'], kinds: ['sales', 'delivery'], render: () => <StoreCatalogPage view="promotions" /> },
   { id: 'store-test', description: 'Escríbele como un cliente para ver cómo atiende.', label: 'Probar', module: 'business', group: 'Asistente', icon: Bot, perms: ['store.manage'], render: () => <StoreBotPage tab="test" /> },
   { id: 'store-attention', description: 'Tono, horarios y cuándo pasa a una persona.', label: 'Cómo atiende', module: 'business', group: 'Asistente', icon: SlidersHorizontal, perms: ['store.manage'], render: () => <StoreBotPage tab="attention" /> },
+  { id: 'store-messages', description: 'Los avisos que recibe el cliente en cada paso de su pedido.', label: 'Mensajes al cliente', module: 'business', group: 'Asistente', icon: MessageSquareText, perms: ['store.manage'], kinds: ['sales', 'delivery'], render: () => <StoreBotPage tab="messages" /> },
   { id: 'store-whatsapp', description: 'Vincula el número de WhatsApp del negocio.', label: 'WhatsApp', module: 'business', group: 'Asistente', icon: Smartphone, perms: ['store.manage'], render: () => <StoreBotPage tab="whatsapp" /> },
   { id: 'store-business', description: 'Dirección, pagos y envíos.', label: 'Datos y pagos', module: 'business', group: 'Negocio', icon: Wallet, perms: ['store.manage'], render: () => <StoreBotPage tab="business" /> },
   { id: 'store-team', description: 'Quién administra este negocio.', label: 'Equipo', module: 'business', group: 'Negocio', icon: Users, perms: ['store.manage'], render: () => <StoreBotPage tab="team" /> },
@@ -131,8 +140,10 @@ const SECTIONS: SectionDef[] = [
   { id: 'admin-analytics', label: 'Analítica web', module: 'platform', group: 'Crecimiento', icon: LineChart, adminOnly: true, render: () => <AnalyticsPage /> },
   { id: 'admin-usage', label: 'Uso y costos', module: 'platform', group: 'Crecimiento', icon: BarChart3, adminOnly: true, render: () => <UsagePage /> },
   { id: 'admin-promo', label: 'Videos y publicidad', module: 'platform', group: 'Crecimiento', icon: Megaphone, adminOnly: true, render: () => <PromoPage /> },
+  { id: 'admin-demo-worlds', label: 'Datos de ejemplo', module: 'platform', group: 'Crecimiento', icon: FlaskConical, adminOnly: true, render: () => <DemoWorldsPage /> },
   { id: 'admin-publisher', label: 'Publicador', module: 'platform', group: 'Crecimiento', icon: Send, adminOnly: true, render: () => <PublisherPage /> },
   { id: 'admin-notify', label: 'Proyectos conectados', module: 'platform', group: 'Sistema', icon: Plug, adminOnly: true, render: () => <ConnectedProjectsPage /> },
+  { id: 'admin-plans', label: 'Planes', module: 'platform', group: 'Accesos', icon: Gauge, adminOnly: true, render: () => <PlansPage /> },
   { id: 'admin-packages', label: 'Paquetes', module: 'platform', group: 'Accesos', icon: Package, adminOnly: true, render: () => <PackagesPage /> },
   { id: 'admin-stickers', label: 'Stickers', module: 'platform', group: 'Crecimiento', icon: Smile, adminOnly: true, render: () => <StickersPage /> },
   { id: 'admin-test-mode', label: 'Modo prueba', module: 'platform', group: 'Sistema', icon: FlaskConical, adminOnly: true, render: () => <TestModePage /> },

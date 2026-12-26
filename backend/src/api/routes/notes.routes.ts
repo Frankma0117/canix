@@ -1,5 +1,6 @@
 import type { Express } from 'express';
 import { notesModel } from '../../models/notes.model.js';
+import { assertWithinLimit } from '../../services/permissions/plan.service.js';
 import { requirePermission } from '../middleware/auth.middleware.js';
 import { h, ownCategoryId, userId, str } from '../http-helpers.js';
 
@@ -18,6 +19,7 @@ export function registerNoteRoutes(app: Express): void {
     h((req, res) => {
       const content = str(req.body?.content, 5000);
       if (!content) return void res.status(400).json({ error: 'La nota no puede estar vacía.' });
+      assertWithinLimit(userId(req), 'notes');
       res.status(201).json({ id: notesModel.create(userId(req), { content, title: str(req.body?.title, 120) ?? null, categoryId: ownCategoryId(req, req.body?.category_id) ?? null }) });
     }),
   );

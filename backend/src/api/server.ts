@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import { businessesOf } from '../services/permissions/store-plan.service.js';
 import type { BotManager } from '../channels/whatsapp/bot-manager.js';
 import { registerCallAudioRoute } from '../services/calls/call-audio.service.js';
 import { registerTwilioWebhook } from './routes/twilio-webhook.routes.js';
@@ -7,6 +8,8 @@ import { resolvePanelUser, requirePermission, extractToken } from './middleware/
 import { login, logout, changePassword, setPassword, createSession, AuthError } from '../services/auth/web-auth.service.js';
 import { effectivePermissions, testModeOf } from '../services/permissions/permissions.service.js';
 import { PERMISSIONS } from '../services/permissions/catalog.js';
+import { planSnapshot } from '../services/permissions/plan.service.js';
+import { env } from '../config/env.js';
 import { securityHeaders, rateLimit, requestTimeout, errorHandler } from './middleware/security.middleware.js';
 import { h } from './http-helpers.js';
 import { registerAdminRoutes } from './routes/admin.routes.js';
@@ -37,6 +40,9 @@ import { registerCalendarRoutes } from './routes/calendar.routes.js';
 import { registerStickerRoutes } from './routes/stickers.routes.js';
 import { registerStoreRoutes } from './routes/store.routes.js';
 import { registerStoreBookingRoutes } from './routes/store-booking.routes.js';
+import { registerStoreDeliveryRoutes } from './routes/store-delivery.routes.js';
+import { registerStoreCourierRoutes } from './routes/store-courier.routes.js';
+import { registerStorePartnersRoutes } from './routes/store-partners.routes.js';
 import type { User } from '../entities/index.js';
 import { PUBLIC_DIR } from '../config/paths.js';
 
@@ -94,6 +100,15 @@ export function createServer(bot: BotManager): Express {
   app.use('/api', resolvePanelUser);
 
   app.get('/api/auth/me', h((req, res) => res.json(sessionView(req.panelUser!))));
+
+  // The user's plan, its caps and current usage (portal "Mi plan" card).
+  app.get(
+    '/api/me/plan',
+    h((req, res) => {
+      const text = encodeURIComponent('Hola, quiero mejorar mi plan de Canix.');
+      res.json({ ...planSnapshot(req.panelUser!.id), businesses: businessesOf(req.panelUser!.id), upgradeUrl: env.growth.contactWhatsapp ? `https://wa.me/${env.growth.contactWhatsapp}?text=${text}` : null });
+    }),
+  );
 
   app.post(
     '/api/auth/logout',
@@ -157,6 +172,9 @@ export function createServer(bot: BotManager): Express {
   registerSchedulingRoutes(app);
   registerStoreRoutes(app);
   registerStoreBookingRoutes(app);
+  registerStoreDeliveryRoutes(app);
+  registerStoreCourierRoutes(app);
+  registerStorePartnersRoutes(app);
   registerAdminRoutes(app, bot);
 
   // Unknown API path -> JSON 404 (never the SPA's index.html).

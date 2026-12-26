@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { limitBlock } from '../../permissions/plan.service.js';
 import { fashionSessionsModel } from '../../../models/fashion-sessions.model.js';
 import { garmentsModel } from '../../../models/garments.model.js';
 import { intakeGarmentImage, extensionForMimetype } from '../image/image-intake.js';
@@ -302,6 +303,8 @@ export async function handleConfirmation(ctx: FashionRouterContext): Promise<Fas
   const choice = ctx.text.trim();
 
   if (choice === '1' || /^s(i|í)/i.test(choice)) {
+    const capBlock = limitBlock(ctx.userId, 'garments');
+    if (capBlock) return backToHome(ctx.userId, capBlock);
     const id = garmentsModel.create(ctx.userId, draftToCreateFields(draft as GarmentDraft & { type: string; category: string }));
     saveDraftQuestions(ctx.userId, id, draft, true);
     console.log('[FASHION] Garment #%d saved for user #%d.', id, ctx.userId);

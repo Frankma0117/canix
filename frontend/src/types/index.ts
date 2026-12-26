@@ -131,6 +131,20 @@ export interface PermissionPackage {
   permissions: string[];
 }
 
+export interface LicenseInfo {
+  key: string;
+  label: string;
+  description: string;
+  kinds: string[];
+}
+
+/** What a license change took away from someone. */
+export interface LicenseRemoved {
+  permissions: { key: string; label: string }[];
+  packages: { id: number; name: string }[];
+  stores: { id: number; name: string; kind: string }[];
+}
+
 export interface AdminUser {
   id: number;
   name: string | null;
@@ -142,6 +156,11 @@ export interface AdminUser {
   gender: 'male' | 'female' | null;
   voice_gender: 'male' | 'female' | null;
   role: 'admin' | 'user';
+  /** Mode license (one per person, the administrator included); null until the boot migration runs. */
+  license: string | null;
+  license_label: string | null;
+  /** free / basic / premium (sits on top of the license); null until migrated. */
+  plan: string | null;
   created_at: string;
   paused_until: string | null;
   has_password: boolean;
@@ -543,4 +562,60 @@ export interface StickerPackResponse {
   stickers: PackSticker[];
   /** moment key -> active stickers that fit it */
   coverage: Record<string, number>;
+}
+
+export type PlanKey = 'free' | 'basic' | 'premium';
+
+export interface PlanResourceDef {
+  key: string;
+  family: string;
+  label: string;
+  title: string;
+  monthly?: boolean;
+}
+
+export interface PlanFamilyView {
+  family: string;
+  limits: { permissions: string[]; caps: Record<string, number | null> } | null;
+  overridden: boolean;
+  price_cop: number | null;
+}
+
+export interface PlanAdminView {
+  plans: { key: PlanKey; label: string; description: string; families: PlanFamilyView[] }[];
+  resources: PlanResourceDef[];
+  permissionsByFamily: Record<string, string[]>;
+  familyLabels?: Record<string, string>;
+}
+
+export interface PlanUsageRow {
+  resource: string;
+  title: string;
+  label: string;
+  used: number;
+  cap: number | null;
+}
+
+/** One business whose plan is the person's (GET /api/me/plan > businesses, GET /api/stores/:id/plan). */
+export interface BusinessPlan {
+  storeId: number;
+  name: string;
+  kind: string;
+  family: string;
+  plan: PlanKey | null;
+  limits: PlanUsageRow[];
+  upgradeUrl?: string | null;
+}
+
+/** GET /api/me/plan: the person's plan, caps and current use. */
+export interface MyPlan {
+  plan: PlanKey | null;
+  label: string | null;
+  description: string | null;
+  nextPlan: PlanKey | null;
+  nextLabel: string | null;
+  permissions: string[] | null;
+  limits: PlanUsageRow[];
+  businesses?: BusinessPlan[];
+  upgradeUrl: string | null;
 }

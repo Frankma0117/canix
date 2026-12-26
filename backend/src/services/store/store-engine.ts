@@ -1,10 +1,12 @@
 import { jidNormalizedUser } from 'baileys';
-import type { WaManager, IncomingHandler } from '../../channels/whatsapp/wa-manager.js';
+import type { WaManager, IncomingHandler, IncomingLocation } from '../../channels/whatsapp/wa-manager.js';
 import { storeCustomersModel, storeMessagesModel, storeNoticesModel, storesModel } from '../../models/store.model.js';
 import { addMinutes, nowLocal } from '../../shared/utils/datetime.js';
 import { readingPauseMs, sleep, typingDelayMs } from '../../shared/utils/human-delay.js';
 import { jidToPhone } from '../../shared/utils/jid.js';
 import { saveStoreImage, StoreMediaError } from './store-media.service.js';
+import { processReceiptImage, handleReceiptReaction } from './store-receipts.service.js';
+import { courierReactionKind } from './store-emoji.js';
 import { readPaymentProof } from './payment-proof.service.js';
 import { money } from './store-pricing.js';
 import { internalNote, notifyMembers, sendToCustomer } from './store-outbox.js';
@@ -12,6 +14,12 @@ import { applyNoticeReaction, attachPaymentProof, orderAwaitingProof, orderLabel
 import { cartPreview, runStoreAgent } from './store-agent.js';
 import { appointmentOfNotice, cancelAppointmentByBusiness } from './store-booking.service.js';
 import { setMainSession, setStoreSessionHandlers, storeSession } from './store-sessions.js';
+import { useAddress, validCoords } from './store-addresses.service.js';
+import { receiveCourierMessage } from './courier-agent.js';
+import { assignmentsModel, couriersModel, handleOfferReaction, tell, type Courier } from './courier.service.js';
+import { handlePartnerReaction, partnerOfChat, receivePartnerMessage, tellPartner, type Partner } from './store-partners.service.js';
+import { PlanLimitError } from '../permissions/plan.service.js';
+import { storeLimitBlock, storeResourceFor } from '../permissions/store-plan.service.js';
 import type { PaymentProofReading, Store, StoreCustomer } from '../../entities/index.js';
 
 /**
@@ -146,6 +154,21 @@ async function examineImages(store: Store, customer: StoreCustomer): Promise<voi
   pendingImages.delete(customer.id);
   for (const { media, buffer } of images) {
     const order = orderAwaitingProof(store, customer);
+    if (order && store.kind !== 'services') {
+      // The receipt reader (monthly cap, checks, validators) takes over; a person always decides.
+      const done = await processReceiptImage(store, customer, order, media, buffer).catch((err) => {
+        console.error('[STORE] Receipt processing failed:', (err as Error).message);
+        return null;
+      });
+      if (done?.kind === 'attached') {
+        internalNote(customer, `Comprobante recibido para el pedido ${orderLabel(order)}${done.reached ? ' y enviado a quien lo valida' : ''}${done.capped ? ' (sin lectura automática: se acabó el cupo del mes)' : ''}.`);
+        continue;
+      }
+      if (done?.kind === 'not_receipt') {
+        internalNote(customer, `Imagen recibida, no parece un comprobante de pago${done.reading.status_text ? ` (${done.reading.status_text})` : ''}.`);
+        continue;
+      }
+    }
     const reading = await readPaymentProof(buffer, media, order?.total ?? null);
     if (order && (!reading || reading.isProof)) {
       const attached = reading ?? { isProof: true, amount: null, bank: null, reference: null, date: null, payer: null, recipient: null, seen: null, amountMatches: null };
@@ -263,14 +286,98 @@ async function customerOfChat(storeId: number, wa: WaManager, jid: string, altJi
     if (name && !existing.name) storeCustomersModel.update(existing.id, { name });
     return storeCustomersModel.get(storeId, existing.id)!;
   }
+  // Plan cap on customers: a brand-new chat over the cap is not registered (PlanLimitError).
+  const resource = storeResourceFor(storeId, 'customers');
+  const block = resource ? storeLimitBlock(storeId, resource) : null;
+  if (block) throw new PlanLimitError(block);
   return storeCustomersModel.upsert(storeId, { jid: phoneJid ?? jid, phone, name: name ?? null });
 }
 
-async function onWhatsAppMessage(storeId: number, msg: Parameters<IncomingHandler>[0]): Promise<void> {
+/**
+ * A customer shared a WhatsApp location: it becomes a saved address with a pin and the assistant
+ * is told, so `set_delivery` can use it (saved_address_id) instead of asking for the address again.
+ */
+export async function receiveCustomerLocation(store: Store, customer: StoreCustomer, loc: IncomingLocation, caption: string): Promise<void> {
+  const coords = `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}`;
+  const text = loc.name ?? loc.address ?? null;
+  if (!validCoords(loc.lat, loc.lng)) {
+    return receiveCustomerMessage(store, customer, { text: caption || '[Envió una ubicación que no es válida]' });
+  }
+  const saved = useAddress(store.id, customer.id, {
+    address: [loc.name, loc.address].filter(Boolean).join(' · ') || `Ubicación (${coords})`,
+    label: 'Ubicación',
+    lat: loc.lat,
+    lng: loc.lng,
+  });
+  internalNote(
+    customer,
+    `El cliente envió su ubicación (${coords}${text ? `, "${text}"` : ''}). Quedó guardada como dirección #${saved.id} con pin. Si va a pedir a domicilio, usa set_delivery con saved_address_id=${saved.id} (o latitude/longitude) sin volver a pedirle la dirección; solo confirma con él la referencia (casa, apto, portería) si falta.`,
+  );
+  await receiveCustomerMessage(store, customer, { text: `📍 Ubicación: ${text ?? coords}${caption ? `\n${caption}` : ''}` });
+}
+
+/** The phone behind a chat (digits), when it can be known. */
+async function phoneOfChat(wa: WaManager, jid: string, altJid: string | undefined): Promise<string | null> {
+  let phoneJid: string | null = null;
+  if (jid.endsWith('@s.whatsapp.net')) phoneJid = jidNormalizedUser(jid);
+  else if (altJid?.endsWith('@s.whatsapp.net')) phoneJid = jidNormalizedUser(altJid);
+  else if (jid.endsWith('@lid')) {
+    const resolved = await wa.resolveLidToPhoneJid(jid);
+    if (resolved?.endsWith('@s.whatsapp.net')) phoneJid = jidNormalizedUser(resolved);
+  }
+  return phoneJid ? jidToPhone(phoneJid) : null;
+}
+
+/** An active courier of the store writing from their own phone: never handled as a customer. */
+async function courierOfChat(store: Store, wa: WaManager, jid: string, altJid: string | undefined): Promise<Courier | null> {
+  if (store.kind === 'services') return null;
+  const phone = await phoneOfChat(wa, jid, altJid);
+  if (!phone) return null;
+  const courier = couriersModel.byPhone(store.id, phone);
+  return courier && courier.active ? courier : null;
+}
+
+/** A partner of a delivery company writing from the phone registered for it: never handled as a customer. */
+async function partnerOfMessage(store: Store, wa: WaManager, jid: string, altJid: string | undefined): Promise<Partner | null> {
+  if (store.kind !== 'delivery') return null;
+  const phone = await phoneOfChat(wa, jid, altJid);
+  return phone ? partnerOfChat(store.id, phone) : null;
+}
+
+export async function onWhatsAppMessage(storeId: number, msg: Parameters<IncomingHandler>[0]): Promise<void> {
   const store = storesModel.get(storeId);
   if (!store || !store.active) return;
   const wa = storeSession(storeId);
-  const customer = await customerOfChat(storeId, wa, msg.jid, msg.altJid, msg.name);
+  const courier = await courierOfChat(store, wa, msg.jid, msg.altJid);
+  if (courier) {
+    if (!msg.text && !msg.location) return;
+    console.log('[STORE] #%d message from courier #%d%s', storeId, courier.id, msg.location ? ' (location)' : '');
+    void receiveCourierMessage(store, courier, { text: msg.text, location: msg.location }).catch((err) => console.error('[COURIER] Failed:', (err as Error).message));
+    return;
+  }
+  const partner = await partnerOfMessage(store, wa, msg.jid, msg.altJid);
+  if (partner) {
+    if (!msg.text) return;
+    console.log('[STORE] #%d message from partner #%d', storeId, partner.id);
+    void receivePartnerMessage(store, partner, msg.text)
+      .then((reply) => tellPartner(store, partner, reply))
+      .catch((err) => console.error('[PARTNER] Failed:', (err as Error).message));
+    return;
+  }
+  let customer: StoreCustomer;
+  try {
+    customer = await customerOfChat(storeId, wa, msg.jid, msg.altJid, msg.name);
+  } catch (err) {
+    if (!(err instanceof PlanLimitError)) throw err;
+    console.log('[STORE] #%d new customer ignored: %s', storeId, err.message);
+    await wa.sendText(msg.jid, 'Hola. Por ahora este negocio no puede atender chats nuevos; intenta de nuevo más adelante, gracias.').catch(() => undefined);
+    return;
+  }
+  if (msg.location && store.kind !== 'services') {
+    // Not awaited, like any customer message: Baileys must not wait on an AI turn.
+    void receiveCustomerLocation(store, customer, msg.location, msg.text).catch((err) => console.error('[STORE] Location failed:', (err as Error).message));
+    return;
+  }
 
   let image: Buffer | undefined;
   if (msg.imageMessage) {
@@ -298,7 +405,16 @@ async function onWhatsAppMessage(storeId: number, msg: Parameters<IncomingHandle
 async function onOwnMessage(storeId: number, msg: { jid: string; altJid?: string; text: string }): Promise<void> {
   const store = storesModel.get(storeId);
   if (!store) return;
-  const customer = await customerOfChat(storeId, storeSession(storeId), msg.jid, msg.altJid);
+  // The business writing to one of its couriers is not a customer conversation.
+  if (await courierOfChat(store, storeSession(storeId), msg.jid, msg.altJid)) return;
+  if (await partnerOfMessage(store, storeSession(storeId), msg.jid, msg.altJid)) return;
+  let customer: StoreCustomer;
+  try {
+    customer = await customerOfChat(storeId, storeSession(storeId), msg.jid, msg.altJid);
+  } catch (err) {
+    if (err instanceof PlanLimitError) return; // over the customers cap: nothing to pause
+    throw err;
+  }
   storeMessagesModel.add(customer, { role: 'agent', body: msg.text });
   if (customer.mode !== 'human') {
     storeCustomersModel.setMode(customer.id, 'human', 'Una persona respondió desde el teléfono del negocio.');
@@ -317,6 +433,7 @@ const NEGATIVE = ['👎', '❌', '🚫'];
  * notice went out from (the store's, or Canix's as a fallback). True when it was one of ours.
  */
 export async function handleStoreNoticeReaction(wa: WaManager, jid: string, targetId: string, emoji: string): Promise<boolean> {
+  if (await handleReceiptReaction(wa, jid, targetId, emoji)) return true;
   const notice = storeNoticesModel.byMessageId(targetId);
   if (!notice) {
     const appt = appointmentOfNotice(targetId);
@@ -336,6 +453,20 @@ export async function handleStoreNoticeReaction(wa: WaManager, jid: string, targ
   return true;
 }
 
+/** 👍 / 👎 from a courier on a batch offer. True when the reacted message was an offer. */
+export async function handleCourierReaction(storeId: number, targetId: string, emoji: string): Promise<boolean> {
+  const cfg = storesModel.get(storeId);
+  const kind = cfg ? courierReactionKind(cfg, emoji) : null;
+  if (!kind) return !!assignmentsModel.byOffer(targetId);
+  const positive = kind === 'approve';
+  const offer = assignmentsModel.byOffer(targetId); // read before: declining clears the offer id
+  const courier = offer?.courier_id ? couriersModel.get(storeId, offer.courier_id) : undefined;
+  const result = await handleOfferReaction(storeId, targetId, positive);
+  const store = storesModel.get(storeId);
+  if (result.reply && store && courier) await tell(store, courier, result.reply);
+  return result.handled;
+}
+
 /** Wires the stores' WhatsApp sessions to this engine. Called once at boot. */
 export function initStoreEngine(mainSession: WaManager): void {
   setMainSession(mainSession);
@@ -343,6 +474,9 @@ export function initStoreEngine(mainSession: WaManager): void {
     onMessage: onWhatsAppMessage,
     onOwnMessage,
     onReaction: async (storeId, { jid, targetId, emoji }) => {
+      if (await handleCourierReaction(storeId, targetId, emoji)) return;
+      const own = storesModel.get(storeId);
+      if (own?.kind === 'delivery' && (await handlePartnerReaction(own, targetId, POSITIVE.some((e) => emoji.startsWith(e))))) return;
       await handleStoreNoticeReaction(storeSession(storeId), jid, targetId, emoji);
     },
   });

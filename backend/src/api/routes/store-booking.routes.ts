@@ -1,4 +1,5 @@
 import { type Express, type Request } from 'express';
+import { assertStoreWithinLimit } from '../../services/permissions/store-plan.service.js';
 import { h, int, intArr, str } from '../http-helpers.js';
 import { storesModel } from '../../models/store.model.js';
 import { addDays, todayLocal } from '../../shared/utils/datetime.js';
@@ -66,6 +67,7 @@ export function registerStoreBookingRoutes(app: Express): void {
       const store = storeOf(req);
       const name = str(req.body?.name, 80);
       if (!name) throw new StoreError('Ponle un nombre a la persona.');
+      assertStoreWithinLimit(store.id, 'professionals');
       res.status(201).json({ staff: staffRepo.add(store.id, name, str(req.body?.specialty, 80) || null) });
     }),
   );

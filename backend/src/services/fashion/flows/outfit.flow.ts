@@ -1,4 +1,5 @@
 import { fashionSessionsModel } from '../../../models/fashion-sessions.model.js';
+import { limitBlock } from '../../permissions/plan.service.js';
 import { garmentsModel } from '../../../models/garments.model.js';
 import { outfitsModel } from '../../../models/outfits.model.js';
 import { fashionProfileModel } from '../../../models/fashion-profile.model.js';
@@ -215,6 +216,8 @@ export function saveOutfit(userId: number, draft: OutfitDraft, notify?: { wa: Wa
   // lived in session data (JSON), never trusted blindly.
   const validPicks = draft.picks.filter((p) => garmentsModel.getById(userId, p.garmentId) !== undefined);
   if (validPicks.length === 0) return 'No hay nada que guardar.';
+  const capBlock = limitBlock(userId, 'outfits');
+  if (capBlock) return capBlock;
   const str = (v: unknown) => (typeof v === 'string' ? v : null);
   const id = outfitsModel.create(
     userId,

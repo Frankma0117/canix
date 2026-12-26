@@ -1,3 +1,4 @@
+import { isDemoStore, recordDemoMessage } from '../../channels/whatsapp/demo-sink.js';
 import { db } from '../../database/connection.js';
 import { nowLocal } from '../../shared/utils/datetime.js';
 import { storeMessagesModel, storeNoticesModel, storesModel, type AdminNotice } from '../../models/store.model.js';
@@ -54,6 +55,10 @@ export async function notifyMembers(
   notice?: Pick<AdminNotice, 'order_id' | 'action'>,
   appointmentId?: number,
 ): Promise<void> {
+  if (isDemoStore(store.id)) {
+    recordDemoMessage(`demo-${store.id}-staff@simulator`, text, 'notice', store.id);
+    return;
+  }
   const members = storesModel.members(store.id).filter((m) => m.notify);
   for (const member of members) {
     const user = usersModel.getById(member.id);

@@ -1,4 +1,5 @@
 import type { Express } from 'express';
+import { assertWithinLimit } from '../../services/permissions/plan.service.js';
 import { checklistItemsModel, checklistsModel } from '../../models/checklists.model.js';
 import { listMedia, relatedNotes, resolveMediaList, saveMedia } from '../../services/library/library.service.js';
 import { MEDIA_KINDS, isMediaKind, listKindOf, normalizeListKind } from '../../shared/utils/list-kinds.js';
@@ -53,6 +54,7 @@ export function registerLibraryRoutes(app: Express): void {
       if (!isMediaKind(kind) || !title) return void res.status(400).json({ error: 'Falta el tipo o el título.' });
       const url = req.body?.url ? normalizeHttpUrl(req.body.url) : undefined;
       if (url === null) return void res.status(400).json({ error: 'El link debe empezar por http:// o https://' });
+      assertWithinLimit(userId(req), 'media');
       const result = saveMedia(userId(req), {
         kind,
         title,

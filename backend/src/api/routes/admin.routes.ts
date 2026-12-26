@@ -2,6 +2,10 @@ import type { Express } from 'express';
 import { usersModel } from '../../models/users.model.js';
 import { permissionsModel, AccessError } from '../../models/permissions.model.js';
 import { PERMISSIONS, isPermissionKey } from '../../services/permissions/catalog.js';
+import { DEFAULT_LICENSE, LICENSE_KEYS, isLicenseKey, licenseDef } from '../../services/permissions/licenses.js';
+import { setUserLicense } from '../../services/permissions/license.service.js';
+import { isPlanKey } from '../../services/permissions/plans.js';
+import { adminPlansView, savePlanSettings, setUserPlan } from '../../services/permissions/plan.service.js';
 import { effectivePermissions, testModeOf } from '../../services/permissions/permissions.service.js';
 import { enterTestMode, exitTestMode } from '../../services/permissions/test-mode.service.js';
 import { issueTemporaryPassword, revokeAllSessions } from '../../services/auth/web-auth.service.js';
@@ -16,6 +20,7 @@ import { aiUsageModel } from '../../models/ai-usage.model.js';
 import { requirePanelAdmin } from '../middleware/auth.middleware.js';
 import { registerGrowthAdminRoutes } from './growth.routes.js';
 import { registerPromoRoutes } from './promo.routes.js';
+import { registerDemoWorldsRoutes } from './demo-worlds.routes.js';
 import { registerVideoStudioRoutes } from './video-studio.routes.js';
 import { registerPublisherRoutes } from './publisher.routes.js';
 import { registerNotifyAdminRoutes } from './notify.routes.js';
@@ -36,6 +41,9 @@ function userView(u: User) {
     gender: u.gender,
     voice_gender: u.voice_gender,
     role: u.role,
+    license: u.license,
+    license_label: u.license ? licenseDef(u.license).label : null,
+    plan: u.plan,
     created_at: u.created_at,
     paused_until: u.paused_until,
     has_password: !!u.password_hash,
@@ -69,6 +77,7 @@ export function registerAdminRoutes(app: Express, bot: BotManager): void {
   registerGrowthAdminRoutes(app, userView as never);
   registerPromoRoutes(app);
   registerVideoStudioRoutes(app);
+  registerDemoWorldsRoutes(app);
   registerPublisherRoutes(app);
   registerNotifyAdminRoutes(app);
 
@@ -99,6 +108,57 @@ export function registerAdminRoutes(app: Express, bot: BotManager): void {
 
   app.get('/api/admin/users', h((_req, res) => res.json(usersModel.listAll().map(userView))));
 
+  // One license per person (also the administrator): decides which modes and businesses they can hold.
+  app.get(
+    '/api/admin/licenses',
+    h((_req, res) =>
+      res.json(
+        LICENSE_KEYS.map((key) => {
+          const l = licenseDef(key);
+          return { key: l.key, label: l.label, description: l.description, kinds: l.kinds };
+        }),
+      ),
+    ),
+  );
+  app.patch(
+    '/api/admin/users/:id/license',
+    h((req, res) => {
+      const u = usersModel.getById(Number(req.params.id));
+      if (!u) throw new AccessError('Ese usuario no existe.');
+      const result = setUserLicense(userId(req), u.id, String(req.body?.license ?? ''));
+      if (u.role !== 'admin' && !effectivePermissions(usersModel.getById(u.id)!).has('portal.access')) revokeAllSessions(u.id);
+      res.json({ user: userView(usersModel.getById(u.id)!), removed: result.removed });
+    }),
+  );
+
+  // Plans (free / basic / premium) sit on top of the license: caps and permissions editable here.
+  app.get('/api/admin/plans', h((_req, res) => res.json(adminPlansView())));
+  app.patch(
+    '/api/admin/plans/:plan',
+    h((req, res) => {
+      const plan = String(req.params.plan);
+      if (!isPlanKey(plan)) throw new AccessError('Ese plan no existe.');
+      const family = str(req.body?.family, 20) ?? 'personal';
+      const patch: { limits?: unknown; price_cop?: number | null } = {};
+      if (req.body?.limits !== undefined) patch.limits = req.body.limits;
+      if (req.body?.price_cop !== undefined) {
+        const p = req.body.price_cop;
+        patch.price_cop = p === null || p === '' ? null : Number(p);
+      }
+      savePlanSettings(userId(req), plan, family, patch as never);
+      res.json(adminPlansView());
+    }),
+  );
+  app.patch(
+    '/api/admin/users/:id/plan',
+    h((req, res) => {
+      const u = usersModel.getById(Number(req.params.id));
+      if (!u) throw new AccessError('Ese usuario no existe.');
+      setUserPlan(userId(req), u.id, String(req.body?.plan ?? ''));
+      res.json({ user: userView(usersModel.getById(u.id)!) });
+    }),
+  );
+
   app.post(
     '/api/admin/users',
     h(async (req, res) => {
@@ -107,7 +167,11 @@ export function registerAdminRoutes(app: Express, bot: BotManager): void {
       if (phone.replace(/\D/g, '').length < 7 || !name) throw new AccessError('Necesito un número completo (con indicativo) y un nombre.');
       const jid = phoneToJid(phone);
       if (usersModel.getByJidOrLid(jid)) throw new AccessError('Ese número ya tiene acceso.');
-      const user = usersModel.create({ jid, name, role: 'user' });
+      const license = req.body?.license === undefined ? DEFAULT_LICENSE : String(req.body.license);
+      if (!isLicenseKey(license)) throw new AccessError('Esa licencia no existe.');
+      const plan = req.body?.plan === undefined ? undefined : String(req.body.plan);
+      if (plan !== undefined && !isPlanKey(plan)) throw new AccessError('Ese plan no existe.');
+      const user = usersModel.create({ jid, name, role: 'user', license, plan });
       permissionsModel.setUserAccess(userId(req), user.id, {
         packageIds: intArr(req.body?.packageIds),
         allow: strArr(req.body?.allow),

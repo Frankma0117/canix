@@ -1,5 +1,6 @@
 import { db } from '../database/connection.js';
 import { PERMISSIONS, DEFAULT_PACKAGES, isPermissionKey, isBillable } from '../services/permissions/catalog.js';
+import { licenseDef, licenseAllowsPermission, permissionLabel } from '../services/permissions/licenses.js';
 
 export interface PackageRow {
   id: number;
@@ -46,6 +47,34 @@ function audit(actorId: number | null, targetId: number | null, action: string, 
 function assertKeys(keys: string[]): void {
   const bad = keys.filter((k) => !isPermissionKey(k));
   if (bad.length) throw new AccessError(`Permisos desconocidos: ${bad.join(', ')}`);
+}
+
+/** Rejects permissions the user's license can never hold (see services/permissions/licenses.ts). */
+function assertFitsLicense(userId: number, keys: string[]): void {
+  if (!keys.length) return;
+  const row = db.prepare('SELECT name, license FROM users WHERE id = ?').get(userId) as { name: string | null; license: string | null } | undefined;
+  if (!row?.license) return; // not migrated yet (boot order): nothing to enforce
+  const def = licenseDef(row.license);
+  const outside = [...new Set(keys)].filter((k) => !licenseAllowsPermission(def.key, k));
+  if (outside.length) {
+    throw new AccessError(
+      `${outside.map(permissionLabel).join(', ')}: no entra en la licencia "${def.label}"${row?.name ? ` de ${row.name}` : ''}. Cambia primero su licencia.`,
+    );
+  }
+}
+
+/** A package none of whose permissions fits the license would give nothing: refuse it. (A partly fitting one is accepted; the rest simply never applies.) */
+function assertPackagesFitLicense(userId: number, packageIds: number[]): void {
+  const license = (db.prepare('SELECT license FROM users WHERE id = ?').get(userId) as { license: string | null } | undefined)?.license;
+  if (!license) return; // not migrated yet (boot order): nothing to enforce
+  const def = licenseDef(license);
+  for (const id of new Set(packageIds)) {
+    const perms = (db.prepare('SELECT permission_key FROM package_permissions WHERE package_id = ?').all(id) as { permission_key: string }[]).map((r) => r.permission_key);
+    if (perms.length && !perms.some((k) => licenseAllowsPermission(def.key, k))) {
+      const name = (db.prepare('SELECT name FROM permission_packages WHERE id = ?').get(id) as { name: string } | undefined)?.name ?? `#${id}`;
+      throw new AccessError(`El paquete "${name}" no tiene nada que entre en la licencia "${def.label}". Cambia primero la licencia o elige otro paquete.`);
+    }
+  }
 }
 
 export const permissionsModel = {
@@ -227,6 +256,8 @@ export const permissionsModel = {
     access: { packageIds: number[]; allow: string[]; deny: string[] },
   ): void {
     assertKeys([...access.allow, ...access.deny]);
+    assertFitsLicense(userId, access.allow);
+    assertPackagesFitLicense(userId, access.packageIds);
     const both = access.allow.filter((k) => access.deny.includes(k));
     if (both.length) throw new AccessError(`Un permiso no puede estar permitido y denegado a la vez: ${both.join(', ')}`);
 
@@ -246,6 +277,7 @@ export const permissionsModel = {
   },
 
   addPackageToUser(actorId: number | null, userId: number, packageId: number): void {
+    assertPackagesFitLicense(userId, [packageId]);
     db.transaction(() => {
       db.prepare('INSERT OR IGNORE INTO user_packages (user_id, package_id, granted_by) VALUES (?, ?, ?)').run(userId, packageId, actorId);
       audit(actorId, userId, 'package.assign', { package_id: packageId });
@@ -262,6 +294,7 @@ export const permissionsModel = {
   /** Sets one direct override ('allow'/'deny'), or removes it with effect null. */
   setOverride(actorId: number | null, userId: number, key: string, effect: 'allow' | 'deny' | null): void {
     assertKeys([key]);
+    if (effect === 'allow') assertFitsLicense(userId, [key]);
     db.transaction(() => {
       if (effect === null) db.prepare('DELETE FROM user_permissions WHERE user_id = ? AND permission_key = ?').run(userId, key);
       else

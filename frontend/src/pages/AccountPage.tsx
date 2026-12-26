@@ -3,6 +3,7 @@ import { Card } from '../components/atoms/Card.tsx';
 import { Badge } from '../components/atoms/Badge.tsx';
 import { Page } from '../components/templates/Page.tsx';
 import { PasswordForm } from '../components/organisms/account/PasswordForm.tsx';
+import { MyPlanCard } from '../components/organisms/account/MyPlanCard.tsx';
 import { VoicePicker } from '../components/organisms/account/VoicePicker.tsx';
 
 export function AccountPage() {
@@ -29,6 +30,8 @@ export function AccountPage() {
         </div>
         {user.role !== 'admin' && <p className="mt-3 text-xs text-gray-dark">Los módulos los asigna el administrador.</p>}
       </Card>
+
+      {user.role !== 'admin' && <MyPlanCard />}
 
       {can('voice.premium') && (
         <Card className="mb-5 p-5">

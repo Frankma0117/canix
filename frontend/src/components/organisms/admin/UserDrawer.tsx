@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle, BarChart3, Check, Copy, KeyRound, LogOut, Mic, Phone, Search, ShieldCheck, Trash2, Unlock, UserRound, Sparkles, Send, } from 'lucide-react';
+  AlertTriangle, BarChart3, Check, Copy, KeyRound, LogOut, Mic, Phone, Search, ShieldCheck, Gauge, Trash2, Unlock, UserRound, Sparkles, Send, } from 'lucide-react';
 import { useApi, errMsg } from '../../../services/api.ts';
-import type { AdminUser, PermissionDef, PermissionPackage, UsageRow } from '../../../types/index.ts';
+import type { AdminUser, LicenseRemoved, PermissionDef, PermissionPackage, UsageRow } from '../../../types/index.ts';
 import { identityOf, portalStatus, permissionSource, hasPermission, groupByModule, demoLabel } from '../../../services/admin.ts';
 import { operationInfo, estimateCost, useRates, usd, compact } from '../../../services/usage.ts';
 import { Drawer } from '../Modal.tsx';
@@ -15,6 +15,7 @@ import { Input, Label, Hint } from '../../atoms/Input.tsx';
 import { Card } from '../../atoms/Card.tsx';
 import { EmptyState } from '../../molecules/EmptyState.tsx';
 import { useToast } from '../../molecules/Toast.tsx';
+import { LicensePicker, PlanPicker, useLicenses, usePlans } from './LicensePicker.tsx';
 import { AccessEditor, PaidBadge, type Override } from './PermissionPicker.tsx';
 
 type TabId = 'summary' | 'access' | 'security' | 'usage';
@@ -184,6 +185,9 @@ function SummaryTab({
         </div>
       </Card>
 
+      <LicenseCard user={user} onChanged={onChanged} />
+      <PlanCard user={user} onChanged={onChanged} />
+
       <Card className="p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 font-display text-base font-extrabold text-ink dark:text-white">
@@ -196,7 +200,7 @@ function SummaryTab({
           )}
         </div>
         {user.role === 'admin' ? (
-          <p className="text-sm text-gray-dark">El administrador tiene acceso total a todo, incluidos los extras de pago.</p>
+          <p className="text-sm text-gray-dark">El administrador usa las funciones de su licencia y, además, todo el panel de administración.</p>
         ) : (
           <div className="space-y-3">
             {user.packages.length > 0 && (
@@ -230,6 +234,94 @@ function SummaryTab({
         )}
       </Card>
     </div>
+  );
+}
+
+function PlanCard({ user, onChanged }: { user: AdminUser; onChanged: (u: AdminUser) => void }) {
+  const api = useApi();
+  const toast = useToast();
+  const plans = usePlans();
+  const [saving, setSaving] = useState(false);
+  const picked = plans.find((p) => p.key === user.plan);
+
+  async function change(key: string) {
+    if (key === user.plan) return;
+    setSaving(true);
+    try {
+      const r = await api.patch<{ user: AdminUser }>(`/api/admin/users/${user.id}/plan`, { plan: key });
+      onChanged(r.user);
+      toast.success(`Plan cambiado a ${plans.find((p) => p.key === key)?.label ?? key}.`);
+    } catch (e) {
+      toast.error(errMsg(e));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Card className="p-5">
+      <p className="mb-1 flex items-center gap-2 font-display text-base font-extrabold text-ink dark:text-white">
+        <Gauge size={18} className="text-primary" /> Plan
+      </p>
+      <p className="mb-3 text-sm text-gray-dark">{picked ? picked.description : 'Define los topes de uso de esta persona dentro de su licencia.'}</p>
+      <PlanPicker plans={plans} value={user.plan} onChange={change} disabled={saving} />
+    </Card>
+  );
+}
+
+function LicenseCard({ user, onChanged }: { user: AdminUser; onChanged: (u: AdminUser) => void }) {
+  const api = useApi();
+  const toast = useToast();
+  const licenses = useLicenses();
+  const [saving, setSaving] = useState(false);
+  const [removed, setRemoved] = useState<LicenseRemoved | null>(null);
+  const picked = licenses.find((l) => l.key === user.license);
+
+  async function change(key: string) {
+    if (key === user.license) return;
+    setSaving(true);
+    try {
+      const r = await api.patch<{ user: AdminUser; removed: LicenseRemoved }>(`/api/admin/users/${user.id}/license`, { license: key });
+      onChanged(r.user);
+      setRemoved(r.removed);
+      toast.success(`Licencia cambiada a ${r.user.license_label}.`);
+    } catch (e) {
+      toast.error(errMsg(e));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const items = removed ? [...removed.permissions.map((p) => p.label), ...removed.packages.map((p) => `Paquete ${p.name}`), ...removed.stores.map((s) => `Negocio ${s.name}`)] : [];
+
+  return (
+    <Card className="p-5">
+      <p className="mb-1 flex items-center gap-2 font-display text-base font-extrabold text-ink dark:text-white">
+        <ShieldCheck size={18} className="text-primary" /> Licencia
+      </p>
+      <p className="mb-3 text-sm text-gray-dark">{picked ? picked.description : 'Define qué modos puede tener esta persona. Al cambiarla se quita lo que la nueva no permite.'}</p>
+      <LicensePicker licenses={licenses} value={user.license} onChange={change} disabled={saving} />
+      {removed && (
+        <div className="mt-3">
+          <Notice tone={items.length ? 'warning' : 'success'}>
+            {items.length ? (
+              <>
+                <p className="font-semibold">Se quitó por no entrar en la licencia:</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {items.map((t) => (
+                    <Badge key={t} tone="error">
+                      − {t}
+                    </Badge>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p>No hubo que quitar nada.</p>
+            )}
+          </Notice>
+        </div>
+      )}
+    </Card>
   );
 }
 

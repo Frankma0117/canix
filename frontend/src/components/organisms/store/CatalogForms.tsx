@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
-import type { StoreCategory, StoreProduct, StorePromotion } from '../../../types/store.ts';
+import { FLAVOR_KEYS, type FlavorKey, type Partner, type StoreCategory, type StoreProduct, type StorePromotion } from '../../../types/store.ts';
 import { WEEKDAY_SHORT } from '../../../utils/dates.ts';
 import { money } from '../../../utils/store.ts';
 import { Modal } from '../Modal.tsx';
@@ -12,10 +12,18 @@ export interface ProductDraft {
   name: string;
   price: string;
   category_id: string;
+  partner_id: string;
   description: string;
   details: string;
   available: boolean;
   featured: boolean;
+  /** Intensity 0-5 per flavor (sweet, sour, ...). */
+  flavor: Record<FlavorKey, number>;
+  flavor_notes: string;
+  ingredients: string;
+  allergens: string;
+  shelf_life_min: string;
+  needs_cold: boolean;
   image_url: string | null;
   /** A new photo picked in this form, uploaded after the product is saved. */
   file: File | null;
@@ -28,10 +36,17 @@ export function productDraftOf(p: StoreProduct | null, categoryId?: number | nul
     name: p?.name ?? '',
     price: p ? String(p.price) : '',
     category_id: String(p?.category_id ?? categoryId ?? ''),
+    partner_id: String(p?.partner_id ?? ''),
     description: p?.description ?? '',
     details: p?.details ?? '',
     available: p ? !!p.available : true,
     featured: !!p?.featured,
+    flavor: flavorOf(p?.flavor_profile ?? null),
+    flavor_notes: p?.flavor_notes ?? '',
+    ingredients: p?.ingredients ?? '',
+    allergens: p?.allergens ?? '',
+    shelf_life_min: p?.shelf_life_min ? String(p.shelf_life_min) : '',
+    needs_cold: !!p?.needs_cold,
     image_url: p?.image_url ?? null,
     file: null,
     removeImage: false,
@@ -39,6 +54,32 @@ export function productDraftOf(p: StoreProduct | null, categoryId?: number | nul
 }
 
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 9);
+
+const FLAVOR_LABEL: Record<FlavorKey, string> = { sweet: 'Dulce', sour: 'Ácido', salty: 'Salado', spicy: 'Picante', bitter: 'Amargo', umami: 'Umami' };
+
+function flavorOf(raw: string | null): Record<FlavorKey, number> {
+  const out = { sweet: 0, sour: 0, salty: 0, spicy: 0, bitter: 0, umami: 0 } as Record<FlavorKey, number>;
+  try {
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    for (const k of FLAVOR_KEYS) out[k] = Math.min(5, Math.max(0, Math.trunc(Number(parsed[k]) || 0)));
+  } catch {
+    /* malformed profile: start from zero */
+  }
+  return out;
+}
+
+/** Payload fields of the "Sabor y conservación" section (sent with every product save). */
+export function tasteBodyOf(d: ProductDraft) {
+  const any = FLAVOR_KEYS.some((k) => d.flavor[k] > 0);
+  return {
+    flavor_profile: any ? d.flavor : null,
+    flavor_notes: d.flavor_notes,
+    ingredients: d.ingredients,
+    allergens: d.allergens,
+    shelf_life_min: d.shelf_life_min ? Number(d.shelf_life_min) : null,
+    needs_cold: d.needs_cold,
+  };
+}
 
 function Check({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
@@ -52,7 +93,7 @@ function Check({ checked, onChange, label, hint }: { checked: boolean; onChange:
   );
 }
 
-export function ProductForm({ initial, categories, onCancel, onSave }: { initial: ProductDraft; categories: StoreCategory[]; onCancel: () => void; onSave: (draft: ProductDraft) => Promise<void> }) {
+export function ProductForm({ initial, categories, partners = [], onCancel, onSave }: { initial: ProductDraft; categories: StoreCategory[]; partners?: Partner[]; onCancel: () => void; onSave: (draft: ProductDraft) => Promise<void> }) {
   const [draft, setDraft] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -127,6 +168,17 @@ export function ProductForm({ initial, categories, onCancel, onSave }: { initial
                 </Select>
               </div>
             </div>
+            {partners.length > 0 && (
+              <div>
+                <Label htmlFor="p-partner">Aliado</Label>
+                <Select id="p-partner" value={draft.partner_id} onChange={(e) => set('partner_id', e.target.value)}>
+                  <option value="">Según la categoría</option>
+                  {partners.map((k) => (
+                    <option key={k.id} value={k.id}>{k.name}</option>
+                  ))}
+                </Select>
+              </div>
+            )}
           </div>
         </div>
         <div>
@@ -138,6 +190,51 @@ export function ProductForm({ initial, categories, onCancel, onSave }: { initial
           <Textarea id="p-details" rows={2} value={draft.details} onChange={(e) => set('details', e.target.value)} maxLength={1500} placeholder="Ingredientes, opciones, alérgenos, qué se puede quitar o cambiar." />
           <Hint>El asistente lo usa para responder preguntas; no se envía tal cual.</Hint>
         </div>
+        <fieldset className="space-y-3 rounded-2xl border border-gray-medium p-3 dark:border-white/15">
+          <legend className="px-1 text-sm font-semibold text-ink dark:text-white">Sabor y conservación</legend>
+          <Hint>Opcional. Con esto el asistente recomienda según el gusto del cliente y la carta muestra el sabor. 0 = no aplica.</Hint>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+            {FLAVOR_KEYS.map((k) => (
+              <div key={k}>
+                <Label htmlFor={`p-fl-${k}`}>
+                  {FLAVOR_LABEL[k]} <span className="font-normal text-gray-dark">{draft.flavor[k]}/5</span>
+                </Label>
+                <input
+                  id={`p-fl-${k}`}
+                  type="range"
+                  min={0}
+                  max={5}
+                  step={1}
+                  value={draft.flavor[k]}
+                  onChange={(e) => set('flavor', { ...draft.flavor, [k]: Number(e.target.value) })}
+                  className="h-6 w-full accent-[var(--color-primary)]"
+                />
+              </div>
+            ))}
+          </div>
+          <div>
+            <Label htmlFor="p-fnotes">Notas de sabor</Label>
+            <Input id="p-fnotes" value={draft.flavor_notes} onChange={(e) => set('flavor_notes', e.target.value)} maxLength={200} placeholder="cítrico, cremoso, fresco" />
+          </div>
+          <div>
+            <Label htmlFor="p-ingr">Ingredientes</Label>
+            <Textarea id="p-ingr" rows={2} value={draft.ingredients} onChange={(e) => set('ingredients', e.target.value)} maxLength={600} placeholder="Pan brioche, carne de res, queso cheddar..." />
+          </div>
+          <div>
+            <Label htmlFor="p-allerg">Alérgenos</Label>
+            <Input id="p-allerg" value={draft.allergens} onChange={(e) => set('allergens', e.target.value)} maxLength={200} placeholder="gluten, lácteos, maní" />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="p-shelf">Aguanta en domicilio (min)</Label>
+              <Input id="p-shelf" inputMode="numeric" value={draft.shelf_life_min} onChange={(e) => set('shelf_life_min', e.target.value.replace(/\D/g, '').slice(0, 5))} placeholder="45" />
+              <Hint>Vacío = no se daña en ruta.</Hint>
+            </div>
+            <div className="flex items-end pb-1">
+              <Check checked={draft.needs_cold} onChange={(v) => set('needs_cold', v)} label="Requiere frío" />
+            </div>
+          </div>
+        </fieldset>
         <div className="grid gap-3 sm:grid-cols-2">
           <Check checked={draft.available} onChange={(v) => set('available', v)} label="Disponible" hint="Desmárcalo cuando se agote: no se podrá pedir." />
           <Check checked={draft.featured} onChange={(v) => set('featured', v)} label="Destacado" hint="El asistente lo sugiere primero." />

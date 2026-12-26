@@ -7,6 +7,7 @@ import { hashParam } from '../../utils/navigation.ts';
 import { money, ORDER_STATUS } from '../../utils/store.ts';
 import { StoreFrame } from '../../components/organisms/store/StoreFrame.tsx';
 import { ChatThread } from '../../components/organisms/store/ChatThread.tsx';
+import { StoreMessages } from '../../components/organisms/store/StoreMessages.tsx';
 import { AttentionForm, BusinessForm } from '../../components/organisms/store/StoreSettings.tsx';
 import { StoreWhatsApp } from '../../components/organisms/store/StoreWhatsApp.tsx';
 import { StoreTeam } from '../../components/organisms/store/StoreTeam.tsx';
@@ -14,15 +15,16 @@ import { Notice } from '../../components/molecules/Notice.tsx';
 import { Badge } from '../../components/atoms/Badge.tsx';
 import { Button } from '../../components/atoms/Button.tsx';
 
-export type BotTab = 'test' | 'attention' | 'business' | 'whatsapp' | 'team';
+export type BotTab = 'test' | 'attention' | 'business' | 'whatsapp' | 'team' | 'messages';
 type TabId = BotTab;
-const TABS: TabId[] = ['test', 'attention', 'business', 'whatsapp', 'team'];
+const TABS: TabId[] = ['test', 'attention', 'business', 'whatsapp', 'team', 'messages'];
 
 const PAGES: Record<BotTab, { title: string; description: string }> = {
   test: { title: 'Probar el asistente', description: 'Escríbele como si fueras un cliente. Responde con tu catálogo y tus indicaciones reales; no se envía nada a WhatsApp.' },
   attention: { title: 'Cómo atiende', description: 'El tono, los horarios, cuándo pasa a una persona y qué avisos recibes.' },
   business: { title: 'Datos y pagos', description: 'Dirección, medios de pago, costo de envío y los datos que el asistente da a tus clientes.' },
   whatsapp: { title: 'WhatsApp del negocio', description: 'El número por el que tus clientes te escriben. Vincúlalo escaneando un QR.' },
+  messages: { title: 'Mensajes al cliente', description: 'Lo que el cliente recibe por WhatsApp cuando su pedido avanza: texto, variables y cuáles enviar.' },
   team: { title: 'Equipo', description: 'Las personas que administran este negocio y sus accesos.' },
 };
 
@@ -48,6 +50,7 @@ function Bot({ store, stores, tab }: { store: Store; stores: StoresState; tab: T
       {tab === 'attention' && <AttentionForm store={store} onSaved={stores.reload} />}
       {tab === 'business' && <BusinessForm store={store} onSaved={stores.reload} />}
       {tab === 'whatsapp' && <StoreWhatsApp store={store} />}
+      {tab === 'messages' && <StoreMessages store={store} />}
       {tab === 'team' && <StoreTeam store={store} />}
     </>
   );

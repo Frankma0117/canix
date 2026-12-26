@@ -26,10 +26,16 @@ El asistente se llama **Canix** (nunca Cania); la infraestructura y el dominio s
 - En ese servidor viven otros proyectos (n8n, maniksero, cania-web, panel, aula-interactiva, brindix): no tocarlos.
 
 ## Negocios: ventas y servicios (NO son lo mismo)
-- `stores.kind`: `sales` (productos, pedidos, domicilio, pagos) o `services` (citas, profesionales, agenda). Cada tipo tiene su propio asistente, menú y pantallas; nunca mezclar el flujo de pedidos con el de citas. Detalle en `docs/FEATURES.md`.
+- `stores.kind`: `sales` (productos, pedidos, domicilio, pagos), `services` (citas, profesionales, agenda) o `delivery` (empresa de domicilios: aliados, recogidas y repartidores propios). Cada tipo tiene su propio asistente, menú y pantallas; nunca mezclar los flujos. Detalle en `docs/FEATURES.md`.
+
+## Planes
+- Free/Basic/Premium (`users.plan`) van encima de la licencia y limitan el asistente personal (permisos y topes al crear); extras facturables fuera de los planes. Detalle en `docs/FEATURES.md` > Planes.
+- Los planes cubren también los modos de negocio (sales/services/delivery/fashion): el plan del negocio es el de su primer miembro; demo y plan NULL no se restringen.
+
+- Datos demo: mundos de ejemplo en `backend/src/services/demo-worlds/` (admin > Datos de ejemplo); nunca mezclar con datos reales ni enviar WhatsApp; ver `docs/FEATURES.md`.
 
 ## Reglas del usuario
-- Confirmaciones con reacciones 👍/👎; nunca encuestas.
+- Confirmaciones con reacciones 👍/👎; nunca encuestas. En comprobantes de pago la IA solo lee y avisa: aprueba siempre una persona, con emojis configurables por negocio.
 - Stickers solo del pack del administrador; nunca generar stickers.
 - Código e identificadores en inglés; texto visible en español. Mensajes por WhatsApp y web siempre.
 - Diseño: seguir skills impeccable + taste (landing) + Emil (movimiento). Sin `confirm()/prompt()/alert()`.

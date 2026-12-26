@@ -4,6 +4,7 @@ import { todosModel } from '../../models/todos.model.js';
 import { usersModel } from '../../models/users.model.js';
 import { createRoutineWithReminders, updateRoutineWithReminders, isValidTime } from '../../services/routines/routine-setup.service.js';
 import { todayLocal } from '../../shared/utils/datetime.js';
+import { assertWithinLimit } from '../../services/permissions/plan.service.js';
 import { h, ownCategoryId, userId } from '../http-helpers.js';
 import type { RecurrenceFreq, TodoScope, TodoStatus } from '../../entities/index.js';
 
@@ -47,6 +48,7 @@ export function registerTodoRoutes(app: Express): void {
       if (!title) return res.status(400).json({ error: 'title requerido' });
 
       const uid = userId(req);
+      assertWithinLimit(uid, scope === 'routine' ? 'routines' : 'todos');
 
       if (scope === 'routine') {
         if (!reminder_time || !isValidTime(String(reminder_time)) || !(Number(duration_minutes) > 0)) {

@@ -1,6 +1,8 @@
 import { permissionsModel } from '../../models/permissions.model.js';
 import { usersModel } from '../../models/users.model.js';
 import { PERMISSION_KEYS, PERMISSIONS, ADMIN_ONLY_TOOLS, toolsForPermissions, permissionForTool } from './catalog.js';
+import { filterByLicense } from './licenses.js';
+import { filterByPlan } from './plan.service.js';
 import type { User } from '../../entities/index.js';
 
 /** The administrator's "modo prueba": the reduced set of permissions they're trying the bot with. */
@@ -42,11 +44,23 @@ export function asBotUser<T extends Pick<User, 'role' | 'test_mode'>>(user: T): 
  * user while in test mode (see asBotUser), which yields the permissions being tried.
  */
 export function effectivePermissions(user: Pick<User, 'id' | 'role'>): Set<string> {
-  if (user.role === 'admin') return new Set(PERMISSION_KEYS);
+  const license = usersModel.licenseOf(user.id);
+  if (user.role === 'admin') {
+    // The administrator holds what their own license holds (panel powers come from the role, not
+    // from permissions). A license not set yet (before the boot migration) keeps the old "everything".
+    return license ? filterByPlan(user.id, filterByLicense(license, PERMISSION_KEYS)) : new Set(PERMISSION_KEYS);
+  }
   const testMode = testModeOf(usersModel.getById(user.id));
   if (testMode) return new Set(testMode.permissions);
-  const set = new Set(permissionsModel.packagePermissionsFor(user.id));
-  const overrides = permissionsModel.userOverrides(user.id);
+  const set = rawPermissions(user.id);
+  // License first (which family), then the plan (how much of it); paid extras pass through both.
+  return license ? filterByPlan(user.id, filterByLicense(license, set)) : set;
+}
+
+/** Packages + direct allow - direct deny, BEFORE the license filter (used to infer a license). */
+export function rawPermissions(userId: number): Set<string> {
+  const set = new Set(permissionsModel.packagePermissionsFor(userId));
+  const overrides = permissionsModel.userOverrides(userId);
   for (const o of overrides) if (o.effect === 'allow') set.add(o.permission_key);
   for (const o of overrides) if (o.effect === 'deny') set.delete(o.permission_key);
   return set;
@@ -57,10 +71,14 @@ export function can(user: Pick<User, 'id' | 'role'> | undefined, permission: str
   return effectivePermissions(user).has(permission);
 }
 
-/** Tool names the agent may offer/execute for this user. null = admin (everything, incl. admin tools). */
-export function allowedToolsFor(user: Pick<User, 'id' | 'role'>): string[] | null {
-  if (user.role === 'admin') return null;
-  return toolsForPermissions(effectivePermissions(user)).filter((t) => !ADMIN_ONLY_TOOLS.includes(t));
+/**
+ * Tool names the agent may offer/execute for this user. The administrator gets the tools of their
+ * license plus every admin-only tool (those never depend on permissions).
+ */
+export function allowedToolsFor(user: Pick<User, 'id' | 'role'>): string[] {
+  const tools = toolsForPermissions(effectivePermissions(user));
+  if (user.role === 'admin') return [...new Set([...tools, ...ADMIN_ONLY_TOOLS])];
+  return tools.filter((t) => !ADMIN_ONLY_TOOLS.includes(t));
 }
 
 /**

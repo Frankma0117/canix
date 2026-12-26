@@ -255,6 +255,15 @@ export const PERMISSIONS: PermissionDef[] = [
     tools: ['choose_voice'],
     billable: true,
   },
+  {
+    key: 'store.image_ai',
+    module: 'Extras de pago',
+    label: 'Fotos de productos con IA',
+    description:
+      'Generar con IA la foto de los productos de un negocio que no tienen foto propia (solo desde el panel, nunca desde el chat). Cada imagen tiene costo y hay un tope mensual por negocio.',
+    tools: [],
+    billable: true,
+  },
 ];
 
 /** Costs real money per use (see PermissionDef.billable). Used by models/permissions.model.ts.
@@ -312,7 +321,7 @@ const PERSONAL = [
   'recipes.manage',
   'rewards.manage',
   'summaries.view',
-  'fashion.use',
+  // fashion.use is NOT here: Fashion is its own license (see licenses.ts), never mixed with the personal assistant.
 ];
 
 /** Seeded once (system packages, see permissions.model.ts) - the admin can then edit their

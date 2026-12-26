@@ -44,7 +44,22 @@ export interface StudioVideo {
   updated_at: string;
 }
 
+export type TrendKind = 'song' | 'meme' | 'topic' | 'challenge';
+export type TrendPlatform = 'tiktok' | 'instagram' | 'both';
+export interface Trend {
+  id: number;
+  kind: TrendKind;
+  title: string;
+  artist_or_source: string;
+  hook: string;
+  notes: string;
+  platform: TrendPlatform;
+  active: boolean;
+  created_at: string;
+}
+
 export interface StudioResponse {
+  trends: Trend[];
   items: StudioVideo[];
   available: boolean;
   template: VideoSpec;

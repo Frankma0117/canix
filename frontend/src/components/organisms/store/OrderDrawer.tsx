@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Bike, Check, MapPin, MessageSquare, PackageCheck, Phone, ShoppingBag, StickyNote, X } from 'lucide-react';
 import { errMsg, useApi } from '../../../services/api.ts';
-import type { OrderDetail } from '../../../types/store.ts';
+import type { OrderDetail, Pickup, Receipt, ReceiptsResponse } from '../../../types/store.ts';
 import { money, ORDER_STATUS, paymentLabel, shortWhen } from '../../../utils/store.ts';
 import { goTo } from '../../../utils/navigation.ts';
 import { Drawer } from '../Modal.tsx';
@@ -12,6 +12,7 @@ import { Button } from '../../atoms/Button.tsx';
 import { Textarea } from '../../atoms/Input.tsx';
 import { Skeleton } from '../../atoms/Skeleton.tsx';
 import { AuthedImage } from './StoreFrame.tsx';
+import { ReceiptCard } from './StoreReceipts.tsx';
 
 const EVENT_LABEL: Record<string, string> = {
   placed: 'El cliente confirmó el pedido',
@@ -35,17 +36,37 @@ export function OrderDrawer({ storeId, orderId, onClose, onChanged }: { storeId:
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
+  const [pickups, setPickups] = useState<Pickup[]>([]);
   const [reason, setReason] = useState('');
+  const [receipts, setReceipts] = useState<Receipt[]>([]);
   const base = `/api/stores/${storeId}/orders/${orderId}`;
 
   const load = useCallback(async () => {
     try {
-      setOrder(await api.get<OrderDetail>(base));
+      const o = await api.get<OrderDetail>(base);
+      setOrder(o);
+      setPickups(o.pickups ?? []);
+      api.get<ReceiptsResponse>(`/api/stores/${storeId}/receipts?order_id=${orderId}`).then((r) => setReceipts(r.receipts)).catch(() => setReceipts([]));
     } catch (err) {
       setError(errMsg(err));
     }
-  }, [api, base]);
+  }, [api, base, storeId, orderId]);
   useEffect(() => void load(), [load]);
+
+  async function markReady(pickupId: number) {
+    setBusy(`k${pickupId}`);
+    setError(null);
+    try {
+      await api.post(`/api/stores/${storeId}/pickups/${pickupId}/ready`, {});
+      toast.success('Aliado marcado como listo.');
+      await load();
+      onChanged();
+    } catch (err) {
+      setError(errMsg(err));
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function act(action: string, body: Record<string, unknown>, done: string) {
     setBusy(action);
@@ -144,6 +165,27 @@ export function OrderDrawer({ storeId, orderId, onClose, onChanged }: { storeId:
       ) : (
         <div className="space-y-6">
           {order.status_reason && <Notice tone="info">Motivo: {order.status_reason}</Notice>}
+
+          {pickups.length > 0 && (
+            <section>
+              <h3 className="mb-2 text-sm font-bold text-ink dark:text-white">Recogidas por aliado</h3>
+              <ul className="divide-y divide-gray-medium/60 rounded-2xl border border-gray-medium/70 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-[var(--surface)]">
+                {pickups.map((k) => (
+                  <li key={k.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-ink dark:text-white">{k.partner_name}</p>
+                      {k.partner_address && <p className="text-gray-dark">{k.partner_address}</p>}
+                    </div>
+                    {k.status === 'pending' ? (
+                      <Button size="sm" variant="secondary" loading={busy === `k${k.id}`} onClick={() => void markReady(k.id)}>Marcar listo</Button>
+                    ) : (
+                      <Badge tone={k.status === 'ready' ? 'success' : 'info'}>{k.status === 'ready' ? 'Listo' : 'Recogido'}</Badge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section>
             <h3 className="mb-2 text-sm font-bold text-ink dark:text-white">Productos</h3>
@@ -268,6 +310,13 @@ export function OrderDrawer({ storeId, orderId, onClose, onChanged }: { storeId:
                     </div>
                   )}
                 </div>
+              </div>
+            )}
+            {receipts.length > 0 && (
+              <div className="mt-3 space-y-3">
+                {receipts.map((r) => (
+                  <ReceiptCard key={r.id} store={{ id: storeId }} receipt={r} onDecided={async () => { await load(); onChanged(); }} />
+                ))}
               </div>
             )}
             {order.status === 'pending' && order.payment_status === 'proof_received' && <p className="mt-2 px-1 text-xs text-gray-dark">Al confirmar el pedido, el pago queda como verificado.</p>}

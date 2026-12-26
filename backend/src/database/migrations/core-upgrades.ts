@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import { ensureColumn, withForeignKeysOff } from '../schema-helpers.js';
+import { addLicenseColumn } from './license-upgrades.js';
 import { inferListKind } from '../../shared/utils/list-kinds.js';
 import { CATEGORIES_BY_TYPE } from '../../services/fashion/taxonomy.js';
 
@@ -10,6 +11,7 @@ import { CATEGORIES_BY_TYPE } from '../../services/fashion/taxonomy.js';
  */
 export function upgradeCoreSchema(db: Database.Database): void {
   addMissingColumns(db);
+  addLicenseColumn(db);
   rebuildMealPlansForNewSlots(db);
   rebuildMedicationsForWater(db);
   backfillData(db);
@@ -88,7 +90,24 @@ function addMissingColumns(db: Database.Database): void {
     ['stickers', 'last_sent_at', 'last_sent_at TEXT'],
   ];
   for (const [table, column, ddl] of columns) ensureColumn(db, table, column, ddl);
+
+  // Smart catalog (store_products is created later by initStoreSchema on a brand-new database,
+  // which already includes these columns, so only upgrade when the table exists).
+  const hasProducts = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'store_products'").get();
+  if (hasProducts) {
+    for (const [column, ddl] of STORE_PRODUCT_TASTE_COLUMNS) ensureColumn(db, 'store_products', column, ddl);
+  }
 }
+
+export const STORE_PRODUCT_TASTE_COLUMNS: [column: string, ddl: string][] = [
+  ['flavor_profile', 'flavor_profile TEXT'],
+  ['flavor_notes', 'flavor_notes TEXT'],
+  ['ingredients', 'ingredients TEXT'],
+  ['allergens', 'allergens TEXT'],
+  ['shelf_life_min', 'shelf_life_min INTEGER'],
+  ['needs_cold', 'needs_cold INTEGER NOT NULL DEFAULT 0'],
+  ['image_ai', 'image_ai INTEGER NOT NULL DEFAULT 0'],
+];
 
 /** medications' kind CHECK didn't allow 'water' / 'bodycare' at first: rebuild once (same columns, same ids). */
 function rebuildMedicationsForWater(db: Database.Database): void {

@@ -38,13 +38,23 @@ const STORE_FIELDS = [
   'hours_text',
   'address',
   'payment_info',
+  'payment_accounts',
+  'approve_emoji',
+  'reject_emoji',
+  'courier_accept_emoji',
+  'courier_reject_emoji',
   'accepts_transfer',
   'accepts_cash',
   'allows_pickup',
   'delivery_fee',
+  'delivery_per_km',
   'free_delivery_from',
   'min_order',
   'delivery_zones',
+  'batch_max_orders',
+  'batch_max_wait_min',
+  'avg_stop_min',
+  'batch_radius_km',
   'bot_enabled',
   'active',
 ] as const;
@@ -66,7 +76,7 @@ export const storesModel = {
   },
 
   getDemo(): Store | undefined {
-    return db.prepare('SELECT * FROM stores WHERE is_demo = 1 ORDER BY id LIMIT 1').get() as Store | undefined;
+    return db.prepare('SELECT * FROM stores WHERE is_demo = 1 AND id NOT IN (SELECT store_id FROM demo_worlds WHERE store_id IS NOT NULL) ORDER BY id LIMIT 1').get() as Store | undefined;
   },
 
   create(fields: StorePatch & { name: string; is_demo?: number }): Store {
@@ -129,7 +139,7 @@ export const storesModel = {
   },
 };
 
-const PRODUCT_FIELDS = ['category_id', 'name', 'description', 'details', 'price', 'image', 'available', 'featured', 'position'] as const;
+const PRODUCT_FIELDS = ['category_id', 'name', 'description', 'details', 'price', 'image', 'available', 'featured', 'position', 'flavor_profile', 'flavor_notes', 'ingredients', 'allergens', 'shelf_life_min', 'needs_cold', 'image_ai', 'partner_id'] as const;
 export type ProductPatch = Partial<Pick<StoreProduct, (typeof PRODUCT_FIELDS)[number]>>;
 
 const PROMO_FIELDS = ['title', 'description', 'product_id', 'promo_price', 'weekdays', 'start_date', 'end_date', 'image', 'active'] as const;
@@ -144,13 +154,13 @@ export const storeCatalogModel = {
     return db.prepare('SELECT * FROM store_categories WHERE store_id = ? AND id = ?').get(storeId, id) as StoreCategory | undefined;
   },
 
-  createCategory(storeId: number, name: string): number {
+  createCategory(storeId: number, name: string, partnerId: number | null = null): number {
     const pos = (db.prepare('SELECT COALESCE(MAX(position), 0) + 1 AS p FROM store_categories WHERE store_id = ?').get(storeId) as { p: number }).p;
-    return Number(db.prepare('INSERT INTO store_categories (store_id, name, position) VALUES (?, ?, ?)').run(storeId, name, pos).lastInsertRowid);
+    return Number(db.prepare('INSERT INTO store_categories (store_id, name, position, partner_id) VALUES (?, ?, ?, ?)').run(storeId, name, pos, partnerId).lastInsertRowid);
   },
 
-  updateCategory(storeId: number, id: number, patch: { name?: string; position?: number }): void {
-    const { sql, values } = setClause(patch, ['name', 'position']);
+  updateCategory(storeId: number, id: number, patch: { name?: string; position?: number; partner_id?: number | null }): void {
+    const { sql, values } = setClause(patch, ['name', 'position', 'partner_id']);
     if (sql) db.prepare(`UPDATE store_categories SET ${sql} WHERE store_id = ? AND id = ?`).run(...values, storeId, id);
   },
 
@@ -311,6 +321,9 @@ const ORDER_FIELDS = [
   'phone',
   'address',
   'address_reference',
+  'address_id',
+  'lat',
+  'lng',
   'notes',
   'payment_method',
   'payment_status',
@@ -319,6 +332,7 @@ const ORDER_FIELDS = [
   'status_reason',
   'placed_at',
   'confirmed_at',
+  'ready_at',
   'shipped_at',
   'delivered_at',
   'closed_at',

@@ -20,7 +20,7 @@ SOCIAL_LINKS=https://instagram.com/...,https://tiktok.com/@...   # step 4
 FACEBOOK_DOMAIN_VERIFICATION=          # only for Meta ads
 ```
 
-3. Check `https://canix.cania.app/sitemap.xml` (6 URLs), `/robots.txt`, `/llms.txt`, `/privacidad`,
+3. Check `https://canix.cania.app/sitemap.xml` (8 URLs), `/robots.txt`, `/llms.txt`, `/privacidad`,
    and that `/conoce` redirects to `/`.
 4. Validate structured data at <https://search.google.com/test/rich-results> and
    <https://validator.schema.org> for every sitemap URL.

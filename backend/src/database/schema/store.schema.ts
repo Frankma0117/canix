@@ -72,6 +72,16 @@ export function initStoreSchema(db: Database.Database): void {
       available INTEGER NOT NULL DEFAULT 1 CHECK (available IN (0, 1)),
       featured INTEGER NOT NULL DEFAULT 0 CHECK (featured IN (0, 1)),
       position INTEGER NOT NULL DEFAULT 0,
+      -- Smart catalog: JSON {sweet,sour,salty,spicy,bitter,umami} 0-5, free notes ("cítrico, cremoso"),
+      -- ingredients, allergens, minutes it survives on a delivery (NULL = not perishable), cold chain,
+      -- and whether the photo was AI-generated.
+      flavor_profile TEXT,
+      flavor_notes TEXT,
+      ingredients TEXT,
+      allergens TEXT,
+      shelf_life_min INTEGER,
+      needs_cold INTEGER NOT NULL DEFAULT 0,
+      image_ai INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -205,5 +215,15 @@ export function initStoreSchema(db: Database.Database): void {
       action TEXT NOT NULL CHECK (action IN ('confirm', 'ship')),
       created_at TEXT NOT NULL
     );
+
+    -- Photos made with AI for a product, one row per generated image (monthly cap per business).
+    CREATE TABLE IF NOT EXISTS store_ai_usage (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      store_id INTEGER NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+      product_id INTEGER,
+      month TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_store_ai_usage_store ON store_ai_usage(store_id, month);
   `);
 }

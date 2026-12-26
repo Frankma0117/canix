@@ -178,6 +178,17 @@ export const env = {
     apiKey: process.env.FAL_KEY ?? '',
   },
 
+  // Product photos made with AI for the order-taking assistant (panel only, billable permission
+  // `store.image_ai`): images per business per month. The administrator is not capped by this.
+  storeImageAi: {
+    monthlyCap: Math.max(0, parseInt(process.env.STORE_IMAGE_AI_MONTHLY_CAP ?? '20', 10) || 0),
+  },
+
+  // Payment receipts read with the vision model: reads per business per month (0 = never read).
+  storeReceiptAi: {
+    monthlyCap: Math.max(0, parseInt(process.env.STORE_RECEIPT_AI_MONTHLY_CAP ?? '300', 10) || 0),
+  },
+
   // Admin panel access token. If not set here, the server generates
   // one and saves it to auth_info/admin-token.txt (see backend/src/api/middleware/auth.middleware.ts).
   adminToken: process.env.ADMIN_TOKEN ?? '',

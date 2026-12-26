@@ -3,6 +3,7 @@ import { medicationsModel, type MedicationFields } from '../../models/medication
 import { MEDICATION_KINDS, adherence, dayProgress, createMedication, isMedicationKind, logMedicationAnswer, timesOf, updateMedication } from '../../services/medications/medications.service.js';
 import { normalizeTimes } from '../../shared/utils/clock-times.js';
 import { todayLocal } from '../../shared/utils/datetime.js';
+import { assertWithinLimit } from '../../services/permissions/plan.service.js';
 import { requirePermission } from '../middleware/auth.middleware.js';
 import { h, userId, str } from '../http-helpers.js';
 import type { Medication } from '../../entities/index.js';
@@ -69,6 +70,7 @@ export function registerMedicationRoutes(app: Express): void {
       const fields = fieldsFrom(req);
       if (!fields.name) return void res.status(400).json({ error: 'Falta el nombre.' });
       if (!fields.times?.length) return void res.status(400).json({ error: 'Necesito al menos una hora (HH:mm).' });
+      assertWithinLimit(userId(req), 'medications');
       const med = createMedication(userId(req), { ...fields, name: fields.name, times: fields.times, startDate: fields.startDate ?? todayLocal() });
       res.status(201).json(view(med));
     }),

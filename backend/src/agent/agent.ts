@@ -14,6 +14,9 @@ import { buildAgendaMessage } from '../services/agenda/agenda.service.js';
 import { isModeKey, getModeCategory, type ModeKey } from './modes.js';
 import { sleep } from '../shared/utils/human-delay.js';
 import { allowedToolsFor, isSchedulingClientOnly, effectivePermissions, describePermissions, asBotUser } from '../services/permissions/permissions.service.js';
+import { limitBlock, planBlocksPermission, upgradeNote, userPlan } from '../services/permissions/plan.service.js';
+import { PLAN_TOOL_RESOURCE, planDef } from '../services/permissions/plans.js';
+import { permissionForTool } from '../services/permissions/catalog.js';
 import { buildClientSystemPrompt, schedulingPromptSection } from '../services/scheduling/scheduling-prompts.js';
 import { CHOICES_RULE, STYLE_RULE, stripChoices } from './choices.js';
 import { env } from '../config/env.js';
@@ -537,6 +540,17 @@ las 8am" usa schedule_reminder con target_user="Ana". Sin target_user, toda tool
 sobre tus propios datos como siempre. Si el nombre no es claro o hay varias coincidencias, pregunta
 antes de adivinar - nunca asumas de quién se trata.`;
 
+/** The plan (Free/Basic/Premium) of this person, so the model answers "mejora tu plan", never a technical error. */
+function planPromptLine(userId: number): string {
+  const plan = userPlan(userId);
+  if (!plan) return '';
+  return (
+    `\n\nMI PLAN: ${planDef(plan)?.label ?? plan}. Si te pido algo que mi plan no incluye o que ya llegó a su tope, ` +
+    'la respuesta de la herramienta trae el aviso: repítemelo con calidez (qué plan tengo, qué me falta y que puedo pasar al siguiente), ' +
+    'sin hablar de errores ni de permisos técnicos. Editar y borrar lo que ya tengo siempre se puede.'
+  );
+}
+
 /**
  * Builds the system prompt with dynamic context (date, categories, today's agenda, later-pending
  * todos). Giving the model this ground truth up front - instead of making it call tools to
@@ -578,7 +592,8 @@ function buildSystemPrompt(
     ? ''
     : `\n\nFUNCIONES HABILITADAS PARA MÍ (las asigna el administrador): ${describePermissions(perms)}. ` +
       'Si te pido algo fuera de esa lista, dime con naturalidad que esa función no la tengo habilitada y que ' +
-      'se la pida al administrador - nunca finjas hacerlo ni sugieras un atajo.';
+      'se la pida al administrador - nunca finjas hacerlo ni sugieras un atajo.' +
+      planPromptLine(userId);
   const schedulingAddendum = schedulingPromptSection(userId, perms);
   const hasPersonalAgenda = isAdmin || ['summaries.view', 'routines.manage', 'workouts.manage', 'todos.manage'].some((k) => perms.has(k));
   // Phone calls are a paid extra: whoever doesn't have them must never be offered one - neither when
@@ -634,7 +649,8 @@ export async function processMessage(
   // (see services/permissions/test-mode.service.ts).
   const storedUser = usersModel.getById(user.id);
   const fullUser = storedUser && asBotUser(storedUser);
-  const permissionAllowedTools = user.isAdmin ? null : fullUser ? allowedToolsFor(fullUser) : [];
+  // The administrator too: their license's tools plus the admin-only ones (see allowedToolsFor).
+  const permissionAllowedTools = fullUser ? allowedToolsFor(fullUser) : user.isAdmin ? null : [];
   const clientOnly = !!fullUser && isSchedulingClientOnly(fullUser);
 
   // The open section (see agent/modes.ts) only changes what the prompt highlights - it never
@@ -788,8 +804,15 @@ export async function processMessage(
         // Defense in depth: toOpenAITools(allowedTools) above already keeps a restricted user's
         // model call from ever being *offered* a disallowed tool, but nothing stops a model from
         // hallucinating a call to a name it saw earlier in history/training anyway - block it here too.
-        result = `No tienes permiso para usar "${tc.function.name}". Pídele al administrador que te dé acceso.`;
-        console.error(`[TOOL] ${tc.function.name}: blocked by permissions (user #%d).`, user.id);
+        const perm = permissionForTool(tc.function.name);
+        const byPlan = perm && fullUser ? planBlocksPermission(user.id, perm) : null;
+        result = byPlan
+          ? upgradeNote(byPlan.plan, byPlan.next, 'Esa función') + ' Avísale con naturalidad que puede mejorar su plan.'
+          : `No tienes permiso para usar "${tc.function.name}". Pídele al administrador que te dé acceso.`;
+        console.error(`[TOOL] ${tc.function.name}: blocked by ${byPlan ? 'plan' : 'permissions'} (user #%d).`, user.id);
+      } else if (fullUser && PLAN_TOOL_RESOURCE[tc.function.name] && (result = limitBlock(user.id, PLAN_TOOL_RESOURCE[tc.function.name]!) ?? '')) {
+        // Creation tools stop at the plan's cap (edits and deletes never do); the text is the upgrade notice.
+        console.error(`[TOOL] ${tc.function.name}: plan cap reached (user #%d).`, user.id);
       } else {
         try {
           const args = tc.function.arguments ? JSON.parse(tc.function.arguments) : {};

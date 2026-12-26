@@ -4,6 +4,7 @@ import { usersModel } from '../../../models/users.model.js';
 import { phoneToJid, normalizePhoneDigits, isJid } from '../../../shared/utils/jid.js';
 import { checkBudget, recordSend } from '../../../channels/whatsapp/send-guard.js';
 import { env } from '../../../config/env.js';
+import { limitBlock, recordMessageSent } from '../../../services/permissions/plan.service.js';
 
 export const sendMessageTool: Tool = {
   name: 'send_message',
@@ -24,6 +25,8 @@ export const sendMessageTool: Tool = {
     const to = String(args.to ?? '').trim();
     const message = String(args.message ?? '').trim();
     if (!to || !message) return 'Me falta el destinatario o el mensaje.';
+    const planBlock = limitBlock(ctx.userId, 'messages');
+    if (planBlock) return planBlock;
 
     let targetJid: string;
     let isNewRawNumber = false;
@@ -93,6 +96,7 @@ export const sendMessageTool: Tool = {
     try {
       await ctx.wa.sendText(targetJid, message);
       if (isCold) recordSend('cold', targetJid);
+      recordMessageSent(ctx.userId);
       console.log('[TOOL] send_message: sock.sendMessage() confirmed the send to %s without error.', targetJid);
     } catch (err) {
       console.error('[TOOL] send_message: sending to %s failed:', targetJid, (err as Error).message);

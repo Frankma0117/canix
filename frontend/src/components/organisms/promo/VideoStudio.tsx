@@ -8,6 +8,7 @@ import { Card } from '../../atoms/Card.tsx';
 import { Button } from '../../atoms/Button.tsx';
 import { Input, Label, Select, Textarea } from '../../atoms/Input.tsx';
 import { Skeleton } from '../../atoms/Skeleton.tsx';
+import { SONG_NOTICE, TrendsPanel } from './TrendsPanel.tsx';
 
 const BASE = '/api/admin/video-studio';
 const POSES: { id: Pose; label: string }[] = [
@@ -68,7 +69,13 @@ function ScenePreview({ api, scene, active, onMove }: { api: Api; scene: Scene; 
   );
 }
 
-function SceneEditor({ api, scene, index, assets, onChange, onRemove }: { api: Api; scene: Scene; index: number; assets: string[]; onChange: (s: Scene) => void; onRemove: () => void }) {
+const isTrend = (kind: string) => kind === 'trend' || kind === 'trend-song';
+const TREND_MAX = 20;
+const TREND_MIN = 8;
+/** Same estimate as the server (parts without explicit seconds count as 3 s). */
+const totalSeconds = (s: VideoSpec) => (s.intro.seconds ?? 3) + s.scenes.reduce((n, x) => n + (x.seconds ?? 3), 0) + (s.outro.seconds ?? 3);
+
+function SceneEditor({ api, scene, index, assets, trend, onChange, onRemove }: { api: Api; scene: Scene; index: number; assets: string[]; trend: boolean; onChange: (s: Scene) => void; onRemove: () => void }) {
   const [active, setActive] = useState(0);
   const callouts = scene.callouts ?? [];
   const setCallout = (i: number, patch: Partial<Callout>) => onChange({ ...scene, callouts: callouts.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
@@ -99,6 +106,12 @@ function SceneEditor({ api, scene, index, assets, onChange, onRemove }: { api: A
             </Select>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
+            {trend && (
+              <div>
+                <Label htmlFor={`${id}-sec`}>Segundos de la escena</Label>
+                <Input id={`${id}-sec`} inputMode="decimal" value={scene.seconds ?? ''} onChange={(e) => onChange({ ...scene, seconds: e.target.value === '' ? undefined : Number(e.target.value.replace(',', '.')) || 1.5 })} />
+              </div>
+            )}
             <div>
               <Label htmlFor={`${id}-t`}>Título</Label>
               <Input id={`${id}-t`} value={scene.title} maxLength={60} onChange={(e) => onChange({ ...scene, title: e.target.value })} />
@@ -163,6 +176,8 @@ function Editor({ api, video, data, onSaved, onClose }: { api: Api; video: Studi
   const [title, setTitle] = useState(video.title);
   const [spec, setSpec] = useState<VideoSpec>(() => clone(video.spec));
   const [saving, setSaving] = useState(false);
+  const trend = isTrend(video.kind);
+  const secs = totalSeconds(spec);
   const project = spec.brand.logo.split('/')[1];
   const assets = data.assets.filter((a) => a.project === project && !a.path.includes('/marca/') && !a.path.includes('/mascota/')).map((a) => a.path);
   const setScene = (i: number, s: Scene) => setSpec({ ...spec, scenes: spec.scenes.map((x, j) => (j === i ? s : x)) });
@@ -193,8 +208,8 @@ function Editor({ api, video, data, onSaved, onClose }: { api: Api; video: Studi
             <Label htmlFor="vs-format">Formato</Label>
             <Select id="vs-format" value={spec.format} onChange={(e) => setSpec({ ...spec, format: e.target.value as VideoSpec['format'] })}>
               <option value="9x16">Vertical 9:16 (reels, historias)</option>
-              <option value="16x9">Horizontal 16:9 (YouTube, web)</option>
-              <option value="1x1">Cuadrado 1:1 (feed)</option>
+              {!trend && <option value="16x9">Horizontal 16:9 (YouTube, web)</option>}
+              {!trend && <option value="1x1">Cuadrado 1:1 (feed)</option>}
             </Select>
           </div>
           <div>
@@ -226,9 +241,14 @@ function Editor({ api, video, data, onSaved, onClose }: { api: Api; video: Studi
             Mostrar guía «Paso N de M» con barra de progreso en cada escena
           </label>
         </div>
+        {trend && (
+          <p className={`mt-3 text-xs ${secs > TREND_MAX || secs < TREND_MIN ? 'text-error' : 'text-gray-dark'}`}>
+            Duración estimada: {secs.toFixed(1)} s (debe estar entre {TREND_MIN} y {TREND_MAX} s). {video.kind === 'trend-song' ? SONG_NOTICE : ''}
+          </p>
+        )}
       </Card>
       {spec.scenes.map((s, i) => (
-        <SceneEditor key={i} api={api} scene={s} index={i} assets={assets} onChange={(n) => setScene(i, n)} onRemove={() => setSpec({ ...spec, scenes: spec.scenes.filter((_, j) => j !== i) })} />
+        <SceneEditor key={i} api={api} scene={s} index={i} trend={trend} assets={assets} onChange={(n) => setScene(i, n)} onRemove={() => setSpec({ ...spec, scenes: spec.scenes.filter((_, j) => j !== i) })} />
       ))}
       <div className="flex flex-wrap gap-2">
         {spec.scenes.length < 10 && assets[0] && (
@@ -301,6 +321,7 @@ function VideoCard({ api, video, available, onItems, onEdit, onReload }: { api: 
       ) : (
         thumb && <img src={thumb} alt="" className="my-3 h-32 w-full rounded-xl bg-gray-medium/40 object-cover object-top dark:bg-white/5" />
       )}
+      {video.kind === 'trend-song' && <p className="mb-2 text-xs text-gray-dark">{SONG_NOTICE}</p>}
       {video.status === 'review' && <p className="mb-2 text-xs text-gray-dark">Esta es la versión previa (baja calidad y sin sonido). Al aprobar se genera la final, que más adelante llevará voz y música.</p>}
       <div className="flex flex-wrap gap-2">
         {video.status === 'review' && (
@@ -317,6 +338,11 @@ function VideoCard({ api, video, available, onItems, onEdit, onReload }: { api: 
           <a href={src} download={`${video.title}.mp4`} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-lg bg-secondary px-3 py-1.5 text-xs font-semibold text-primary-dark hover:bg-primary/15 dark:bg-primary/15 dark:text-white">
             Descargar
           </a>
+        )}
+        {video.status === 'approved' && isTrend(video.kind) && (
+          <Button size="sm" variant="soft" loading={busy} onClick={() => run(async () => { await api.post(`${BASE}/${video.id}/draft`); }, 'Quedó como borrador en el Publicador: elige allí la plataforma y programa. No se publica solo.')}>
+            Enviar a borrador del Publicador
+          </Button>
         )}
         {(video.status === 'draft' || video.status === 'error' || video.status === 'review') && (
           <>
@@ -348,6 +374,7 @@ export function VideoStudio({ api }: { api: Api }) {
   const [data, setData] = useState<StudioResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
+  const [tab, setTab] = useState<'videos' | 'trends'>('videos');
   const timer = useRef<number | undefined>(undefined);
 
   const load = useCallback(async () => {
@@ -401,11 +428,35 @@ export function VideoStudio({ api }: { api: Api }) {
   return (
     <>
       {!data.available && <Notice tone="warning">El taller de video no está instalado en este servidor (falta VIDEO_TALLER_DIR). Puedes preparar los guiones, pero no generarlos aquí.</Notice>}
+      {!current && (
+        <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Taller de video">
+          <Button role="tab" aria-selected={tab === 'videos'} size="sm" variant={tab === 'videos' ? undefined : 'soft'} onClick={() => setTab('videos')}>
+            Videos
+          </Button>
+          <Button role="tab" aria-selected={tab === 'trends'} size="sm" variant={tab === 'trends' ? undefined : 'soft'} onClick={() => setTab('trends')}>
+            Tendencias
+          </Button>
+        </div>
+      )}
+      {!current && tab === 'trends' ? (
+        <TrendsPanel
+          api={api}
+          trends={data.trends}
+          setTrends={(trends) => setData((d) => (d ? { ...d, trends } : d))}
+          onCreated={(items) => {
+            setItems(items);
+            setTab('videos');
+            setEditing(items[0]?.id ?? null);
+          }}
+        />
+      ) : (
+        <>
       <p className="mb-4 text-sm text-gray-dark">Videos con recuadros que explican cada parte y la mascota de cuerpo completo. Editas los textos, grabas una versión previa (rápida y sin sonido), la apruebas y se genera la final: se guarda en DigitalOcean y se borra del servidor.</p>
       {current ? (
         <Editor key={current.id} api={api} video={current} data={data} onSaved={setItems} onClose={() => setEditing(null)} />
       ) : (
         <>
+          <CaptureSource api={api} />
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <Button onClick={createGroup}>
               <Plus size={15} /> Crear 3 videos
@@ -430,6 +481,39 @@ export function VideoStudio({ api }: { api: Api }) {
           {singles.length > 0 && <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">{singles.map(card)}</div>}
         </>
       )}
+        </>
+      )}
     </>
+  );
+}
+
+/** Capture source for videos: real screens or one of the demo worlds (data made up, nothing real shown). */
+function CaptureSource({ api }: { api: Api }) {
+  const [worlds, setWorlds] = useState<{ id: number; name: string; kind: string }[]>([]);
+  const [value, setValue] = useState(() => localStorage.getItem('canix.videoDemoWorld') ?? '');
+  const [scenes, setScenes] = useState<{ scene: string; route: string }[]>([]);
+  useEffect(() => {
+    api.get<{ items: { id: number; name: string; kind: string }[] }>('/api/admin/demo-worlds').then((r) => setWorlds(r.items)).catch(() => setWorlds([]));
+  }, [api]);
+  useEffect(() => {
+    if (!value) return setScenes([]);
+    api.get<{ scenes: { scene: string; route: string }[] }>(`/api/admin/demo-worlds/${value}/screens`).then((r) => setScenes(r.scenes)).catch(() => setScenes([]));
+  }, [api, value]);
+  const change = (v: string) => {
+    setValue(v);
+    if (v) localStorage.setItem('canix.videoDemoWorld', v);
+    else localStorage.removeItem('canix.videoDemoWorld');
+  };
+  return (
+    <div className="mb-5 max-w-md">
+      <Label>Fuente de capturas</Label>
+      <Select value={value} onChange={(e) => change(e.target.value)}>
+        <option value="">Datos reales del portal</option>
+        {worlds.map((w) => (
+          <option key={w.id} value={w.id}>Demo: {w.name} ({w.kind})</option>
+        ))}
+      </Select>
+      {value && scenes.length > 0 && <p className="mt-1 text-xs text-gray-dark">{scenes.length} escenas disponibles: {scenes.map((s) => s.scene).join(', ')}.</p>}
+    </div>
   );
 }

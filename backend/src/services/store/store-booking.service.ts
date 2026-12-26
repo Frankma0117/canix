@@ -1,4 +1,5 @@
 import { db } from '../../database/connection.js';
+import { storeLimitBlock } from '../permissions/store-plan.service.js';
 import { addDays, addMinutes, nowLocal, parseWall, todayLocal } from '../../shared/utils/datetime.js';
 import { formatWhen } from '../scheduling/slots.js';
 import { notifyMembers, sendToCustomer } from './store-outbox.js';
@@ -236,6 +237,10 @@ export async function bookAppointment(
 ): Promise<BookResult> {
   const service = listServices(store.id).find((s) => s.id === input.productId);
   if (!service) return { ok: false, error: 'Ese servicio no existe o no se puede agendar.' };
+  const planBlock = storeLimitBlock(store.id, 'appointments');
+  if (planBlock) {
+    return { ok: false, error: `${planBlock} Pídele disculpas al cliente: por ahora no se pueden agendar más citas este mes. Usa request_human para que una persona lo atienda.` };
+  }
   const day = input.startAt.slice(0, 10);
   const slot = freeSlots(store.id, service.id, day, day, input.staffId).find((s) => s.start_at === input.startAt);
   if (!slot) return { ok: false, error: 'Ese horario ya no está disponible. Ofrece otros con check_availability.' };

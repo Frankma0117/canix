@@ -5,7 +5,9 @@ import { join, resolve, sep } from 'node:path';
 import { db } from '../../database/connection.js';
 import { AccessError } from '../../models/permissions.model.js';
 import { putFile, publicUrl, deleteItemFiles } from '../promo/promo-storage.js';
-import { canixTemplate, GROUP_KINDS, parseSpec, type VideoSpec } from './spec.js';
+import { assertTrendSpec, canixTemplate, GROUP_KINDS, parseSpec, trendTemplate, type TrendFeature, type VideoSpec } from './spec.js';
+import { getTrend } from './trends.service.js';
+import { createPost } from '../publisher/publisher.service.js';
 
 /**
  * "Taller" Remotion videos (callouts + full-body mascot) managed from the admin panel.
@@ -66,6 +68,35 @@ export function create(userId: number, title: string, spec?: unknown): VideoRow[
   return list();
 }
 
+const isTrend = (kind: string) => kind === 'trend' || kind === 'trend-song';
+
+/** Mobile screenshots of the canix project to feature in a trend video (demo captures first if the taller has them). */
+function featureImages(): string[] {
+  const mobile = assets().filter((a) => a.project === 'canix' && a.path.includes('/imagenes/') && /\/[^/]*m-[^/]*$/.test(a.path)).map((a) => a.path);
+  return [...mobile.filter((p) => /demo/i.test(p)), ...mobile.filter((p) => !/demo/i.test(p))].slice(0, 4);
+}
+
+/**
+ * Draft from a trend (+ optional Canix function). Kind 'trend-song' = no audio at all (the song is added in TikTok/Instagram).
+ * Only vertical 9:16 and 8-20 s: validated here and on every edit.
+ */
+export function createFromTrend(userId: number, trendId: number, feature?: TrendFeature): VideoRow[] {
+  const trend = getTrend(trendId);
+  const f = feature?.title?.trim() ? { ...feature, images: feature.images?.length ? feature.images : featureImages() } : feature;
+  const spec = parseSpec(trendTemplate(trend, f));
+  assertTrendSpec(spec);
+  db.prepare('INSERT INTO video_specs (title, spec, kind, created_by) VALUES (?, ?, ?, ?)').run(`Tendencia · ${trend.title}`.slice(0, 90), JSON.stringify(spec), trend.kind === 'song' ? 'trend-song' : 'trend', userId);
+  return list();
+}
+
+/** Approved video -> draft post in the Publicador (never published automatically; the admin picks platforms and schedules there). */
+export function sendToPublisher(userId: number, id: number): { postId: number } {
+  const cur = get(id);
+  if (cur.status !== 'approved' || !cur.file) throw new AccessError('Aprueba el video antes de enviarlo al Publicador.');
+  const post = createPost(userId, { mediaType: 'video', mediaRef: cur.file, title: cur.title.replace(/^Tendencia · /, '') });
+  return { postId: post.id };
+}
+
 /** One "recuadros" request = 3 drafts (Reel, Instagram, guided tutorial) sharing a group id. */
 export function createGroup(userId: number, title: string): VideoRow[] {
   const group = randomUUID();
@@ -85,6 +116,7 @@ export function update(id: number, title: string, spec: unknown): VideoRow[] {
   if (busy(cur.status)) throw new AccessError('Espera a que termine el render para editarlo.');
   if (cur.status === 'approved') throw new AccessError('Este video ya está aprobado; duplícalo para hacer otra versión.');
   const clean = parseSpec(spec);
+  if (isTrend(cur.kind)) assertTrendSpec(clean);
   // Editing sends it back to draft: the preview no longer matches the spec.
   dropPreview(cur);
   db.prepare("UPDATE video_specs SET title = ?, spec = ?, status = 'draft', preview_file = NULL, detail = '', updated_at = datetime('now') WHERE id = ?").run(title.trim() || clean.intro.title, JSON.stringify(clean), id);
@@ -134,13 +166,14 @@ export function discard(id: number): VideoRow[] {
 }
 
 function runRender(id: number, silentPreview: boolean): Promise<void> {
-  const row = db.prepare('SELECT spec FROM video_specs WHERE id = ?').get(id) as { spec: string } | undefined;
+  const row = db.prepare('SELECT spec, kind FROM video_specs WHERE id = ?').get(id) as { spec: string; kind: string } | undefined;
   if (!row) return Promise.resolve();
   const props = join(TMP, `studio-${id}.json`);
   const name = `studio-${id}-${silentPreview ? 'preview-' : ''}${Date.now()}.mp4`;
   writeFileSync(props, row.spec);
   db.prepare('UPDATE video_specs SET detail = ? WHERE id = ?').run(silentPreview ? 'Grabando la versión previa…' : 'Generando la versión final…', id);
-  const flags = silentPreview ? '--scale=0.5 --crf=32 --muted ' : '';
+  // Song trends never carry audio (rights): muted also in the final render.
+  const flags = silentPreview ? '--scale=0.5 --crf=32 --muted ' : row.kind === 'trend-song' ? '--muted ' : '';
   const cmd = `source tools/env.sh && nice -n 19 ionice -c3 npx remotion render src/index.ts Promo "${join(OUT, name)}" --props="${props}" --concurrency=1 ${flags}--log=error`;
   return new Promise((done) => {
     const child = spawn('bash', ['-c', cmd], { cwd: TALLER, stdio: ['ignore', 'ignore', 'pipe'] });

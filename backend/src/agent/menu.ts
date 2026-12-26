@@ -62,8 +62,8 @@ const CATEGORY_PERMISSIONS: Record<string, string[]> = {
 
 /** True when this person may see/enter the category (admins: always). */
 export function categoryAllowed(key: string, access: Pick<MenuAccess, 'isAdmin' | 'permissions'>): boolean {
-  if (access.isAdmin) return true;
-  if (key === 'stickers' || key === 'admin') return false;
+  // The administrator's own categories (stickers, admin) are theirs by role; the rest follow their license.
+  if (key === 'stickers' || key === 'admin') return access.isAdmin;
   const needed = CATEGORY_PERMISSIONS[key];
   return !needed || needed.some((p) => access.permissions.has(p));
 }

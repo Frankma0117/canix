@@ -87,6 +87,15 @@ function Orders({ store }: { store: Store }) {
         </Notice>
       )}
 
+      {(store.pendingReceipts ?? 0) > 0 && (
+        <Notice tone="info">
+          {store.pendingReceipts} {store.pendingReceipts === 1 ? 'comprobante espera' : 'comprobantes esperan'} tu decisión.{' '}
+          <button className="font-semibold underline underline-offset-2" onClick={() => goTo('store-receipts')}>
+            Ver comprobantes
+          </button>
+        </Notice>
+      )}
+
       {summary && (
         <p className="mb-4 text-sm text-gray-dark">
           Hoy: <strong className="tabular-nums text-ink dark:text-white">{money(summary.today.total)}</strong> en {summary.today.orders} {summary.today.orders === 1 ? 'pedido aceptado' : 'pedidos aceptados'} · Últimos 7 días:{' '}

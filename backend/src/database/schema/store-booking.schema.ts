@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import { ensureColumn, hasColumn } from '../schema-helpers.js';
+import { allowDeliveryStoreKind } from '../migrations/license-upgrades.js';
 
 /**
  * Appointments for service businesses (beauty salons, clinics...) inside the order-taking
@@ -12,7 +13,8 @@ export function initStoreBookingSchema(db: Database.Database): void {
   // Businesses are of two different kinds: 'sales' (products + orders) and 'services' (appointments).
   // Stores created before this column that already offer bookable services become 'services'.
   const hadKind = hasColumn(db, 'stores', 'kind');
-  ensureColumn(db, 'stores', 'kind', "kind TEXT NOT NULL DEFAULT 'sales' CHECK (kind IN ('sales', 'services'))");
+  ensureColumn(db, 'stores', 'kind', "kind TEXT NOT NULL DEFAULT 'sales' CHECK (kind IN ('sales', 'services', 'delivery'))");
+  allowDeliveryStoreKind(db);
 
   // A product with a duration is a SERVICE that can be booked.
   ensureColumn(db, 'store_products', 'duration_min', 'duration_min INTEGER CHECK (duration_min IS NULL OR duration_min BETWEEN 5 AND 600)');

@@ -5,6 +5,7 @@ import { exercisesModel } from '../../models/exercises.model.js';
 import { createRoutineWithReminders, updateRoutineWithReminders, isValidTime } from '../../services/routines/routine-setup.service.js';
 import { WORKOUT_KINDS, isWorkoutKind, listWorkouts, minutesText, weekSummary, workoutWeek } from '../../services/workouts/workouts.service.js';
 import { todayLocal, nowLocal } from '../../shared/utils/datetime.js';
+import { assertWithinLimit } from '../../services/permissions/plan.service.js';
 import { requirePermission } from '../middleware/auth.middleware.js';
 import { h, ownCategoryId, userId, str } from '../http-helpers.js';
 import { routineScheduleFromBody, routineView } from './routines.routes.js';
@@ -115,6 +116,7 @@ export function registerWorkoutRoutes(app: Express): void {
       if (!workout?.workout_kind) return void res.status(404).json({ error: 'No existe ese ejercicio.' });
       const f = exerciseFields(req);
       if (!f.name) return void res.status(400).json({ error: 'Falta el nombre del ejercicio.' });
+      assertWithinLimit(uid, 'exercises');
       const id = exercisesModel.create(uid, { todoId: workout.id, name: f.name, sets: f.sets ?? null, reps: f.reps ?? null, seconds: f.seconds ?? null, weightKg: f.weightKg ?? null });
       res.status(201).json(exercisesModel.getById(uid, id));
     }),

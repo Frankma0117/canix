@@ -106,6 +106,70 @@ export function canixTemplate(format: Format = '9x16', guide = false): VideoSpec
   };
 }
 
+// ---- trend videos: short (8-20 s), vertical 9:16 only, for TikTok / Instagram Reels ----
+
+export const TREND_KINDS = ['song', 'meme', 'topic', 'challenge'] as const;
+export const TREND_PLATFORMS = ['tiktok', 'instagram', 'both'] as const;
+export interface Trend { id: number; kind: (typeof TREND_KINDS)[number]; title: string; artist_or_source: string; hook: string; notes: string; platform: (typeof TREND_PLATFORMS)[number]; active: boolean; created_at: string }
+/** One Canix function to feature; `images` are taller assets (e.g. demo captures), optional. */
+export interface TrendFeature { title: string; benefit?: string; images?: string[] }
+export const TREND_MIN_SECONDS = 8;
+export const TREND_MAX_SECONDS = 20;
+export const TREND_CTA = 'Escríbele a Canix por WhatsApp';
+export const SONG_NOTICE = 'Este video no lleva audio con derechos: añade la canción directamente en TikTok/Instagram al publicar.';
+/** Used when a part has no explicit seconds (conservative: the taller's own default may differ). */
+const DEFAULT_PART_SECONDS = 3;
+
+export const specSeconds = (s: VideoSpec): number =>
+  (s.intro.seconds ?? DEFAULT_PART_SECONDS) + s.scenes.reduce((n, x) => n + (x.seconds ?? DEFAULT_PART_SECONDS), 0) + (s.outro.seconds ?? DEFAULT_PART_SECONDS);
+
+/** Trend videos: 8-20 s and 9:16 only. Throws AccessError with a message for the admin. */
+export function assertTrendSpec(s: VideoSpec): void {
+  if (s.format !== '9x16') throw new AccessError('Los videos de tendencia son solo verticales 9:16.');
+  const total = specSeconds(s);
+  if (total > TREND_MAX_SECONDS) throw new AccessError(`El video dura ${total.toFixed(1)} s; las tendencias admiten máximo ${TREND_MAX_SECONDS} s.`);
+  if (total < TREND_MIN_SECONDS) throw new AccessError(`El video dura ${total.toFixed(1)} s; las tendencias necesitan al menos ${TREND_MIN_SECONDS} s.`);
+}
+
+/**
+ * Builds a trend VideoSpec: hook in 1.5 s, big text, 3-5 very quick scenes, still mascot, pointing callouts,
+ * CTA to WhatsApp. Songs get no audio at all (silent track; the song is added in TikTok/Instagram).
+ */
+export function trendTemplate(trend: Pick<Trend, 'kind' | 'title' | 'artist_or_source' | 'hook'>, feature?: TrendFeature): VideoSpec {
+  const base = canixTemplate('9x16', false);
+  const cut = (v: string, n: number) => (v.length > n ? `${v.slice(0, n - 1).trimEnd()}…` : v);
+  const title = feature?.title?.trim() || 'Canix lo hace por ti';
+  const benefit = feature?.benefit?.trim() || 'Escríbele por WhatsApp y listo';
+  const imgs = (feature?.images ?? []).slice(0, 5);
+  const fallback = base.scenes.map((s) => s.image);
+  const steps = [
+    { title, sub: benefit, callout: 'Tu asistente en WhatsApp', y: 20 },
+    { title: 'Se lo pides como a un amigo', sub: 'Por mensaje o por voz', callout: 'Sin apps nuevas', y: 35 },
+    { title: 'Él lo anota por ti', sub: 'Recordatorios, citas y tareas', callout: 'Todo en orden', y: 45 },
+    { title: 'Y te avisa a tiempo', sub: 'Nada se te olvida', callout: 'Siempre a tiempo', y: 30 },
+  ];
+  const count = Math.min(5, Math.max(3, imgs.length || 4));
+  const scenes: Scene[] = Array.from({ length: count }, (_, i) => {
+    const st = steps[i % steps.length];
+    return {
+      image: imgs[i] ?? fallback[i % fallback.length],
+      title: cut(st.title, 60),
+      sub: cut(st.sub, 90),
+      callouts: [{ x: 50, y: st.y, text: st.callout }],
+      mascot: { pose: 'idle' as Pose, side: i % 2 ? 'left' : 'right' },
+      seconds: 2.5,
+    };
+  });
+  const credit = trend.kind === 'song' ? [trend.title, trend.artist_or_source].filter(Boolean).join(' · ') : trend.artist_or_source;
+  return {
+    brand: base.brand,
+    format: '9x16',
+    intro: { title: cut(trend.hook.trim() || trend.title, 50), sub: credit ? cut(credit, 90) : undefined, seconds: 1.5 },
+    scenes,
+    outro: { title: 'Pruébalo gratis', cta: TREND_CTA, seconds: 3 },
+  };
+}
+
 /** The three videos of one "recuadros" request: Reel, Instagram post and guided tutorial. */
 export const GROUP_KINDS = [
   { kind: 'reel', format: '9x16', guide: true, title: 'Reel (vertical)' },

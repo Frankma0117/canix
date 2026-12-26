@@ -5,7 +5,7 @@
  * services and takes appointments (staff, schedule, reminders). They are different businesses with
  * different assistants, menus and screens - see services/store/store-booking*.ts.
  */
-export type StoreKind = 'sales' | 'services';
+export type StoreKind = 'sales' | 'services' | 'delivery';
 
 export interface Store {
   id: number;
@@ -19,13 +19,27 @@ export interface Store {
   hours_text: string | null;
   address: string | null;
   payment_info: string | null;
+  /** JSON [{bank, holder, number}] - what a receipt's receiver is compared against. */
+  payment_accounts: string | null;
+  /** Reactions a business uses to answer by WhatsApp (see services/store/store-emoji.ts). */
+  approve_emoji: string;
+  reject_emoji: string;
+  courier_accept_emoji: string;
+  courier_reject_emoji: string;
   accepts_transfer: number;
   accepts_cash: number;
   allows_pickup: number;
   delivery_fee: number;
+  /** Extra fee per km (COP) added to delivery_fee (the base) when the order has a pin; 0 = fixed fee only. */
+  delivery_per_km: number;
   free_delivery_from: number | null;
   min_order: number;
   delivery_zones: string | null;
+  /** Delivery batching settings (see services/store/delivery-batching.service.ts). */
+  batch_max_orders: number;
+  batch_max_wait_min: number;
+  avg_stop_min: number;
+  batch_radius_km: number;
   currency: string;
   bot_enabled: number;
   active: number;
@@ -40,6 +54,7 @@ export interface StoreCategory {
   store_id: number;
   name: string;
   position: number;
+  partner_id: number | null;
 }
 
 export interface StoreProduct {
@@ -54,6 +69,16 @@ export interface StoreProduct {
   available: number;
   featured: number;
   position: number;
+  /** JSON {sweet,sour,salty,spicy,bitter,umami}, each 0-5. */
+  flavor_profile: string | null;
+  flavor_notes: string | null;
+  ingredients: string | null;
+  allergens: string | null;
+  /** Minutes the product holds up on a delivery; null = not perishable. */
+  shelf_life_min: number | null;
+  needs_cold: number;
+  partner_id: number | null;
+  image_ai: number;
   created_at: string;
   updated_at: string;
 }
@@ -126,6 +151,12 @@ export interface StoreOrder {
   phone: string | null;
   address: string | null;
   address_reference: string | null;
+  /** Saved address used and its pin (WhatsApp location), when known. */
+  address_id: number | null;
+  lat: number | null;
+  lng: number | null;
+  /** Courier carrying it (store_couriers), once the batch is assigned. */
+  courier_id: number | null;
   notes: string | null;
   payment_method: PaymentMethod | null;
   payment_status: PaymentStatus;
@@ -135,10 +166,26 @@ export interface StoreOrder {
   created_at: string;
   placed_at: string | null;
   confirmed_at: string | null;
+  /** When the order left the kitchen / was ready: the perishable clock starts here. */
+  ready_at: string | null;
   shipped_at: string | null;
   delivered_at: string | null;
   closed_at: string | null;
   updated_at: string;
+}
+
+export interface StoreCustomerAddress {
+  id: number;
+  store_id: number;
+  customer_id: number;
+  label: string | null;
+  address: string;
+  reference: string | null;
+  lat: number | null;
+  lng: number | null;
+  is_default: number;
+  last_used_at: string | null;
+  created_at: string;
 }
 
 export interface StoreOrderItem {

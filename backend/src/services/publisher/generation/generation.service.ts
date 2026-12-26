@@ -174,6 +174,37 @@ export function generateImage(adminId: number | null, input: GenerateInput) {
   return assetView(getAsset(id)!);
 }
 
+/**
+ * One image made right now and returned as bytes (not kept as a publisher asset file), for callers
+ * with their own storage (e.g. product photos of a store). It still goes through the shared monthly
+ * budget (checkBudget) and is counted in publisher_assets. The prompt is used as is, without the
+ * publisher's brand profile. Throws AccessError when only the simulated provider is available.
+ */
+export async function generateImageBytes(prompt: string, aspect: Aspect = 'square', title = 'Imagen'): Promise<Generated> {
+  const provider = pickProvider(imageProviders, publisherStore.getSetting('image_provider'));
+  if (provider.simulated) throw new AccessError('La generación de imágenes con IA no está configurada en el servidor.');
+  checkBudget(provider.costCents(), false);
+  const id = insert({ media: 'image', provider: provider.key, simulated: 0, prompt, aspect, seconds: 0, title: titleOf(title, prompt), cost_cents: provider.costCents(), created_by: null });
+  try {
+    const out = await provider.generate({ prompt, aspect, colors: studioStore.getIdentity().colors });
+    db.prepare(`UPDATE publisher_assets SET status = 'ready' WHERE id = ?`).run(id);
+    return out;
+  } catch (err) {
+    db.prepare(`UPDATE publisher_assets SET status = 'error', detail = ?, cost_cents = 0 WHERE id = ?`).run(err instanceof Error ? err.message.slice(0, 300) : 'Falló la generación.', id);
+    throw new AccessError('No se pudo generar la imagen. Inténtalo de nuevo en un rato.');
+  }
+}
+
+/** Estimated cost in USD cents of one image with the active provider (0 when not configured). */
+export function imageCostCents(): number {
+  const provider = pickProvider(imageProviders, publisherStore.getSetting('image_provider'));
+  return provider.simulated ? 0 : provider.costCents();
+}
+
+export function imageGenerationAvailable(): boolean {
+  return !pickProvider(imageProviders, publisherStore.getSetting('image_provider')).simulated;
+}
+
 export function generateVideo(adminId: number | null, input: GenerateInput) {
   const prompt = cleanPrompt(input.prompt);
   const aspect = cleanAspect(input.aspect === undefined ? 'portrait' : input.aspect);

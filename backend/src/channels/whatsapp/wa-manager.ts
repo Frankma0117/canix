@@ -10,6 +10,7 @@ import { usersModel } from '../../models/users.model.js';
 import { contactsModel } from '../../models/contacts.model.js';
 import { recordFirstConnect, stats as sendGuardStats } from './send-guard.js';
 import { AUTH_DIR } from '../../config/paths.js';
+import { isDemoJid, recordDemoMessage } from './demo-sink.js';
 import { stripInternalRefs } from '../../shared/utils/wa-format.js';
 
 /** After this many consecutive failed reconnects, stop retrying automatically (see start()). */
@@ -42,7 +43,18 @@ export type IncomingHandler = (msg: {
   /** Id of the message this one replies to (WhatsApp's "responder"), when it quotes one - lets a
    *  typed "sí"/"no" be tied to the exact reminder it answers (see services/reminders/reminder-prompts.service.ts). */
   quotedId?: string;
+  /** A WhatsApp location pin (static or live). Only delivered on business numbers (see WaManagerOptions.business). */
+  location?: IncomingLocation;
 }) => Promise<void>;
+
+/** A location message: coordinates plus the name/address WhatsApp attaches to a pinned place. */
+export interface IncomingLocation {
+  lat: number;
+  lng: number;
+  name?: string;
+  address?: string;
+  live: boolean;
+}
 
 /** Someone reacted to a message with an emoji (`targetId` = the message reacted to). */
 export type ReactionHandler = (reaction: { jid: string; altJid?: string; targetId: string; emoji: string }) => Promise<void>;
@@ -346,6 +358,21 @@ export class WaManager {
         // confirmation flow. No media download involved, the vCard(s) are already inline.
         const contactMessage = content?.contactMessage || content?.contactsArrayMessage ? m : undefined;
 
+        // A location pin (static or live). Only a business number acts on it (customers' addresses
+        // and couriers' places); Canix's own number keeps ignoring it exactly like before.
+        const loc = content?.locationMessage ?? content?.liveLocationMessage;
+        const location: IncomingLocation | undefined =
+          this.business && loc && typeof loc.degreesLatitude === 'number' && typeof loc.degreesLongitude === 'number'
+            ? {
+                lat: loc.degreesLatitude,
+                lng: loc.degreesLongitude,
+                name: (content?.locationMessage?.name ?? undefined) || undefined,
+                address: (content?.locationMessage?.address ?? undefined) || undefined,
+                live: !content?.locationMessage,
+              }
+            : undefined;
+        if (location && !text.trim()) text = (content?.liveLocationMessage?.caption ?? '').trim();
+
         if (!text.trim() && content?.audioMessage) {
           const transcribed = await this.transcribeIncomingAudio(m);
           if (transcribed) {
@@ -357,7 +384,7 @@ export class WaManager {
           }
         }
 
-        if (!text.trim() && !imageMessage && !documentMessage && !stickerMessage && !contactMessage) continue;
+        if (!text.trim() && !imageMessage && !documentMessage && !stickerMessage && !contactMessage && !location) continue;
 
         const name = m.pushName || undefined;
 
@@ -371,7 +398,7 @@ export class WaManager {
         try {
           const altJid = m.key.remoteJidAlt ?? undefined;
           const quotedId = content?.extendedTextMessage?.contextInfo?.stanzaId ?? undefined;
-          await this.handler?.({ jid, altJid, name, text: text.trim(), fromAudio, imageMessage, documentMessage, stickerMessage, contactMessage, quotedId });
+          await this.handler?.({ jid, altJid, name, text: text.trim(), fromAudio, imageMessage, documentMessage, stickerMessage, contactMessage, quotedId, location });
         } catch (err) {
           console.error('[WA] Error processing message:', (err as Error).message);
         }
@@ -491,6 +518,7 @@ export class WaManager {
   /** Sends a text message to a JID (e.g. 573001234567@s.whatsapp.net) - sent exactly as given,
    *  no lid substitution (see prefetchLid's comment for why). */
   async sendText(jid: string, text: string): Promise<void> {
+    if (isDemoJid(jid)) return recordDemoMessage(jid, text);
     if (!this.sock) throw new Error('WhatsApp no está conectado');
     await this.ensurePrivacyToken(jid);
     console.log('[WA] Sending text to %s', jid);
@@ -501,6 +529,7 @@ export class WaManager {
   /** Same as sendText, returning the sent message's id (null if WhatsApp didn't give one back) so
    *  a later quoted reply to it can be recognized. */
   async sendTextWithId(jid: string, text: string): Promise<string | null> {
+    if (isDemoJid(jid)) { recordDemoMessage(jid, text); return null; }
     if (!this.sock) throw new Error('WhatsApp no está conectado');
     await this.ensurePrivacyToken(jid);
     console.log('[WA] Sending text to %s', jid);
@@ -511,6 +540,7 @@ export class WaManager {
 
   /** Sends a WhatsApp voice note (ogg/opus, played inline like a recorded ptt message). */
   async sendAudio(jid: string, audio: Buffer): Promise<void> {
+    if (isDemoJid(jid)) return recordDemoMessage(jid, '[nota de voz]', 'audio');
     if (!this.sock) throw new Error('WhatsApp no está conectado');
     await this.ensurePrivacyToken(jid);
     console.log('[WA] Sending audio to %s', jid);
@@ -521,6 +551,7 @@ export class WaManager {
   /** Sends a WhatsApp sticker (static webp). Best-effort - a sticker send failing should never
    *  block the actual text reply/confirmation that already went out alongside it. */
   async sendSticker(jid: string, webp: Buffer): Promise<void> {
+    if (isDemoJid(jid)) return recordDemoMessage(jid, '[sticker]', 'sticker');
     if (!this.sock) throw new Error('WhatsApp no está conectado');
     await this.ensurePrivacyToken(jid);
     console.log('[WA] Sending sticker to %s', jid);
@@ -535,6 +566,7 @@ export class WaManager {
   /** Sends an image by URL; returns the message id (null if WhatsApp didn't give one back) so a
    *  reaction to it can be recognized later. */
   async sendImage(jid: string, url: string, caption?: string): Promise<string | null> {
+    if (isDemoJid(jid)) { recordDemoMessage(jid, caption ?? '[imagen]', 'image'); return null; }
     if (!this.sock) throw new Error('WhatsApp no está conectado');
     await this.ensurePrivacyToken(jid);
     console.log('[WA] Sending image to %s', jid);
@@ -545,6 +577,7 @@ export class WaManager {
 
   /** Sends an image from its bytes (a product photo kept on this server) with an optional caption. */
   async sendImageBuffer(jid: string, image: Buffer, caption?: string): Promise<string | null> {
+    if (isDemoJid(jid)) { recordDemoMessage(jid, caption ?? '[imagen]', 'image'); return null; }
     if (!this.sock) throw new Error('WhatsApp no está conectado');
     await this.ensurePrivacyToken(jid);
     console.log('%s Sending image to %s', this.tag, jid);

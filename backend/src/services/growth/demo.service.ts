@@ -97,7 +97,7 @@ export async function activateDemo(input: { code: string; phoneJid: string; lid:
 
   const expiresAt = utcPlusHours(env.growth.demoHours);
   const user = db.transaction(() => {
-    const u = usersModel.create({ jid: input.phoneJid, name: req.name || input.pushName || null, role: 'user' });
+    const u = usersModel.create({ jid: input.phoneJid, name: req.name || input.pushName || null, role: 'user', license: 'personal_services' });
     if (input.lid && !u.lid) usersModel.setLid(u.jid, input.lid);
     permissionsModel.setUserAccess(null, u.id, { packageIds: [pkg.id], allow: [], deny: [] });
     db.prepare(`UPDATE users SET demo_expires_at = ?, demo_status = 'active' WHERE id = ?`).run(expiresAt, u.id);

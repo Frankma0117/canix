@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Check, Circle, MessagesSquare, ShoppingBag, Tag, TrendingUp, UserRound, Users } from 'lucide-react';
 import { useApi } from '../../services/api.ts';
 import { usePolling } from '../../services/store.tsx';
@@ -7,6 +7,8 @@ import { goTo } from '../../utils/navigation.ts';
 import { money } from '../../utils/store.ts';
 import { StoreFrame } from '../../components/organisms/store/StoreFrame.tsx';
 import { Badge } from '../../components/atoms/Badge.tsx';
+import { UsageBars } from '../../components/organisms/account/MyPlanCard.tsx';
+import type { BusinessPlan } from '../../types/index.ts';
 import { Skeleton } from '../../components/atoms/Skeleton.tsx';
 
 /** Resumen: the business at a glance, what needs a person now, and what is left to set up. */
@@ -29,6 +31,10 @@ function Overview({ store }: { store: Store }) {
     }
   }, [api, store.id]);
   usePolling(load, 20_000, [load]);
+  const [bizPlan, setBizPlan] = useState<(BusinessPlan & { upgradeUrl?: string }) | null>(null);
+  useEffect(() => {
+    api.get<BusinessPlan & { upgradeUrl?: string }>(`/api/stores/${store.id}/plan`).then(setBizPlan).catch(() => setBizPlan(null));
+  }, [api, store.id, summary?.today.orders]);
 
   const pending = summary?.counts.pending ?? store.pendingOrders;
   const waiting = summary?.humanChats ?? store.humanChats;
@@ -47,7 +53,8 @@ function Overview({ store }: { store: Store }) {
     { done: !!store.bot_enabled, label: 'Activa el asistente', hint: 'Define cómo atiende y enciéndelo.', to: 'store-attention' },
     { done: store.connection.connected, label: 'Vincula el WhatsApp del negocio', hint: 'Escanea el QR con el teléfono del negocio.', to: 'store-whatsapp' },
   ];
-  const steps = services ? bookable : sales;
+  const partnersStep = { done: store.partners > 0, label: 'Agrega a tus aliados', hint: 'Los negocios a los que les recoges los pedidos; sube la carta de cada uno.', to: 'store-partners' };
+  const steps = services ? bookable : store.kind === 'delivery' ? [partnersStep, ...sales.slice(1)] : sales;
   const left = steps.filter((s) => !s.done);
 
   return (
@@ -80,6 +87,21 @@ function Overview({ store }: { store: Store }) {
           </button>
         )}
       </section>
+
+      {bizPlan && bizPlan.plan && bizPlan.limits.some((l) => l.cap !== null && l.cap > 0) && (
+        <section aria-label="Plan del negocio" className="rounded-2xl border border-gray-medium/70 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-[var(--surface)]">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-bold text-ink dark:text-white">Plan del negocio</p>
+            <Badge tone={bizPlan.plan === 'premium' ? 'success' : 'info'}>{bizPlan.plan === 'premium' ? 'Premium' : bizPlan.plan === 'basic' ? 'Basic' : 'Free'}</Badge>
+          </div>
+          <UsageBars rows={bizPlan.limits} emptyText="Sin topes de uso." />
+          {bizPlan.plan !== 'premium' && bizPlan.upgradeUrl && (
+            <a href={bizPlan.upgradeUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+              Subir de plan <ArrowRight size={14} />
+            </a>
+          )}
+        </section>
+      )}
 
       <section aria-label="Para dejarlo listo">
         <h2 className="mb-3 text-base font-extrabold text-ink dark:text-white">{left.length ? `Para dejarlo listo · ${steps.length - left.length} de ${steps.length}` : 'Todo está configurado'}</h2>

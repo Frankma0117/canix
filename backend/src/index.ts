@@ -22,6 +22,7 @@ import { ensureWeeklyReportReminder } from './services/agenda/weekly-report.serv
 import { ensureDailyResetReminder } from './services/conversation/daily-reset.service.js';
 import { ensureDailyDedupReminder, dedupeAllUsers } from './services/maintenance/dedup.service.js';
 import { permissionsModel } from './models/permissions.model.js';
+import { migrateUserLicenses } from './services/permissions/license.service.js';
 import { isStoreManagerOnly, migrateLegacyAccess, grantLibraryToListUsers, grantMedicationsToReminderUsers, grantWorkoutsToRoutineUsers } from './services/permissions/permissions.service.js';
 import { migrateExerciseRoutinesToWorkouts } from './services/workouts/workouts-migration.service.js';
 import { migrateCategoryRemindersToMedications, migrateWaterReminders } from './services/medications/medications-migration.service.js';
@@ -58,6 +59,7 @@ async function main() {
   migrateExerciseRoutinesToWorkouts();
   const movedBillable = permissionsModel.moveBillableOutOfPackages();
   if (movedBillable) console.log('[ACCESS] Moved %d paid permission(s) from packages to direct grants (review them under Users).', movedBillable);
+  migrateUserLicenses();
 
   // 2) Agent tools
   registerTools();

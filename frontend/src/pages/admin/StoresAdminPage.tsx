@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { errMsg, useApi } from '../../services/api.ts';
 import { rememberStore, useStores } from '../../services/store.tsx';
-import type { Store } from '../../types/store.ts';
+import type { Store, StoreKind } from '../../types/store.ts';
 import { goTo } from '../../utils/navigation.ts';
 import { Page } from '../../components/templates/Page.tsx';
 import { Modal } from '../../components/organisms/Modal.tsx';
@@ -19,6 +19,9 @@ import { Skeleton } from '../../components/atoms/Skeleton.tsx';
  * Negocios (administrator / developer): every business of the order-taking assistant, each on its
  * own WhatsApp number. Create them, open any of them, switch them off, delete them.
  */
+const KIND_LABELS: Record<StoreKind, string> = { sales: 'Ventas', services: 'Servicios', delivery: 'Domicilios' };
+const KIND_NAMES: Record<StoreKind, string> = { sales: 'un negocio de ventas (pedidos)', services: 'un negocio de servicios (citas)', delivery: 'una empresa de domicilios' };
+
 export function StoresAdminPage() {
   const api = useApi();
   const toast = useToast();
@@ -26,7 +29,7 @@ export function StoresAdminPage() {
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
   const [type, setType] = useState('');
-  const [kind, setKind] = useState<'sales' | 'services'>('sales');
+  const [kind, setKind] = useState<StoreKind>('sales');
   const [ownerName, setOwnerName] = useState('');
   const [ownerPhone, setOwnerPhone] = useState('');
   // The owner's login, shown once after creating the business.
@@ -66,11 +69,11 @@ export function StoresAdminPage() {
     }
   }
 
-  async function switchKind(store: Store) {
-    const next = store.kind === 'services' ? 'sales' : 'services';
+  async function switchKind(store: Store, next: StoreKind) {
+    if (next === store.kind) return;
     try {
       await api.patch(`/api/stores/${store.id}`, { kind: next });
-      toast.success(`${store.name} ahora es un negocio de ${next === 'services' ? 'servicios (citas)' : 'ventas (pedidos)'}.`);
+      toast.success(`${store.name} ahora es ${KIND_NAMES[next]}.`);
       await reload();
     } catch (err) {
       setError(errMsg(err));
@@ -81,7 +84,7 @@ export function StoresAdminPage() {
     rememberStore(store.id);
     goTo(section);
   };
-  const hasDemo = !!data?.stores.some((s) => s.is_demo);
+  const hasDemo = !!data?.stores.some((s) => s.is_demo && !s.demo_world_id);
 
   return (
     <Page
@@ -139,7 +142,7 @@ export function StoresAdminPage() {
                     <button className="text-left font-bold text-ink hover:text-primary dark:text-white" onClick={() => open(s, 'store-orders')}>
                       {s.name}
                     </button>
-                    <p className="text-xs text-gray-dark">{s.kind === 'services' ? 'Servicios' : 'Ventas'} · {s.business_type ?? 'Sin tipo'}</p>
+                    <p className="text-xs text-gray-dark">{KIND_LABELS[s.kind]} · {s.business_type ?? 'Sin tipo'}</p>
                   </td>
                   <td className="px-4 py-3">
                     <button className="text-left" onClick={() => open(s, 'store-whatsapp')}>
@@ -163,9 +166,11 @@ export function StoresAdminPage() {
                       <Button size="sm" variant="ghost" onClick={() => open(s, 'store-team')}>
                         Equipo
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => void switchKind(s)}>
-                        {s.kind === 'services' ? 'Pasar a ventas' : 'Pasar a servicios'}
-                      </Button>
+                      <Select aria-label={`Tipo de ${s.name}`} value={s.kind} onChange={(e) => void switchKind(s, e.target.value as StoreKind)} className="!w-auto !py-1 text-xs">
+                        <option value="sales">Ventas</option>
+                        <option value="services">Servicios</option>
+                        <option value="delivery">Empresa de domicilios</option>
+                      </Select>
                       <Button size="sm" variant="ghost" onClick={() => void toggle(s)}>
                         {s.active ? 'Desactivar' : 'Activar'}
                       </Button>
@@ -192,9 +197,10 @@ export function StoresAdminPage() {
           >
             <div>
               <Label htmlFor="n-kind">Tipo de negocio</Label>
-              <Select id="n-kind" value={kind} onChange={(e) => setKind(e.target.value as 'sales' | 'services')}>
+              <Select id="n-kind" value={kind} onChange={(e) => setKind(e.target.value as StoreKind)}>
                 <option value="sales">Ventas: vende productos y toma pedidos</option>
                 <option value="services">Servicios: agenda citas (peluquería, clínica…)</option>
+                <option value="delivery">Empresa de domicilios: reparte pedidos de negocios aliados</option>
               </Select>
               <p className="mt-1.5 text-xs text-gray-dark">No es lo mismo: cada tipo tiene su asistente, su menú y sus pantallas.</p>
             </div>

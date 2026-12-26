@@ -1,5 +1,6 @@
 import { type Express } from 'express';
 import { linksModel } from '../../models/links.model.js';
+import { assertWithinLimit } from '../../services/permissions/plan.service.js';
 import { h, ownCategoryId, userId } from '../http-helpers.js';
 import { normalizeHttpUrl } from '../../shared/utils/urls.js';
 
@@ -18,6 +19,7 @@ export function registerLinkRoutes(app: Express): void {
       const { url, category_id, title, description } = req.body ?? {};
       const safeUrl = normalizeHttpUrl(url);
       if (!safeUrl) return res.status(400).json({ error: 'El link debe ser una URL que empiece por http:// o https://' });
+      assertWithinLimit(userId(req), 'links');
       const id = linksModel.create(userId(req), {
         url: safeUrl,
         categoryId: ownCategoryId(req, category_id) ?? null,

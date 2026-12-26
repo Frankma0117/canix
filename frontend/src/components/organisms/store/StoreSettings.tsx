@@ -6,6 +6,7 @@ import { Notice } from '../../molecules/Notice.tsx';
 import { useToast } from '../../molecules/Toast.tsx';
 import { Button } from '../../atoms/Button.tsx';
 import { Hint, Input, Label, Textarea } from '../../atoms/Input.tsx';
+import { AccountsEditor, EmojiPair, ValidatorsEditor, emojiPairValid, parseAccounts } from './StoreReceiptSettings.tsx';
 
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 9);
 
@@ -136,25 +137,32 @@ export function BusinessForm({ store, onSaved }: { store: Store; onSaved: () => 
       address: store.address ?? '',
       allows_pickup: !!store.allows_pickup,
       delivery_fee: String(store.delivery_fee),
+      delivery_per_km: String(store.delivery_per_km ?? 0),
       free_delivery_from: store.free_delivery_from != null ? String(store.free_delivery_from) : '',
       min_order: String(store.min_order),
       delivery_zones: store.delivery_zones ?? '',
       accepts_transfer: !!store.accepts_transfer,
       accepts_cash: !!store.accepts_cash,
       payment_info: store.payment_info ?? '',
+      payment_accounts: parseAccounts(store.payment_accounts),
+      approve_emoji: store.approve_emoji ?? '👍',
+      reject_emoji: store.reject_emoji ?? '👎',
+      courier_accept_emoji: store.courier_accept_emoji ?? '👍',
+      courier_reject_emoji: store.courier_reject_emoji ?? '👎',
     },
-    (d) => ({ ...d, delivery_fee: Number(d.delivery_fee || 0), min_order: Number(d.min_order || 0), free_delivery_from: d.free_delivery_from === '' ? null : Number(d.free_delivery_from) }),
+    (d) => ({ ...d, delivery_fee: Number(d.delivery_fee || 0), delivery_per_km: Number(d.delivery_per_km || 0), min_order: Number(d.min_order || 0), free_delivery_from: d.free_delivery_from === '' ? null : Number(d.free_delivery_from), payment_accounts: d.payment_accounts.filter((a) => a.bank.trim() || a.holder.trim() || a.number.trim()) }),
     onSaved,
   );
   const d = f.draft;
   const services = store.kind === 'services';
   const noPayment = !services && !d.accepts_transfer && !d.accepts_cash;
+  const emojisOk = emojiPairValid(d.approve_emoji, d.reject_emoji) && (store.kind !== 'delivery' || emojiPairValid(d.courier_accept_emoji, d.courier_reject_emoji));
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!noPayment && d.name.trim()) void f.save();
+        if (!noPayment && emojisOk && d.name.trim()) void f.save();
       }}
     >
       {f.error && <Notice tone="error">{f.error}</Notice>}
@@ -193,6 +201,13 @@ export function BusinessForm({ store, onSaved }: { store: Store; onSaved: () => 
             <Input id="b-fee" inputMode="numeric" value={d.delivery_fee} onChange={(e) => f.set('delivery_fee', digits(e.target.value))} />
             <Hint>{Number(d.delivery_fee) > 0 ? money(Number(d.delivery_fee)) : 'Gratis'}</Hint>
           </div>
+          {store.kind === 'delivery' && (
+            <div>
+              <Label htmlFor="b-km">Valor por kilómetro</Label>
+              <Input id="b-km" inputMode="numeric" value={d.delivery_per_km} onChange={(e) => f.set('delivery_per_km', digits(e.target.value))} />
+              <Hint>Se suma al costo base según la distancia del aliado más lejano al cliente.</Hint>
+            </div>
+          )}
           <div>
             <Label htmlFor="b-free">Gratis desde</Label>
             <Input id="b-free" inputMode="numeric" value={d.free_delivery_from} onChange={(e) => f.set('free_delivery_from', digits(e.target.value))} placeholder="No aplica" />
@@ -234,9 +249,21 @@ export function BusinessForm({ store, onSaved }: { store: Store; onSaved: () => 
             {!d.payment_info.trim() && <p className="mt-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">Sin estos datos, el asistente pasa el chat a una persona cuando alguien quiere transferir.</p>}
           </div>
         )}
+        {d.accepts_transfer && <AccountsEditor accounts={d.payment_accounts} onChange={(v) => f.set('payment_accounts', v)} />}
       </Section>
       )}
-      <SaveBar dirty={f.dirty && !noPayment} saving={f.saving} />
+      {!services && d.accepts_transfer && (
+        <Section title="Validar comprobantes" hint="El comprobante llega por WhatsApp a quien valida. Responde con una reacción al mensaje, o decide en Comprobantes. Nada se aprueba solo.">
+          <ValidatorsEditor store={store} />
+          <EmojiPair title="Reacciones para decidir un pago" hint="Reacciona al mensaje del comprobante con estos emojis." labels={['Aprobar el pago', 'Rechazar el pago']} a={d.approve_emoji} b={d.reject_emoji} onA={(v) => f.set('approve_emoji', v)} onB={(v) => f.set('reject_emoji', v)} />
+        </Section>
+      )}
+      {store.kind === 'delivery' && (
+        <Section title="Reacciones del repartidor" hint="Cómo acepta o rechaza una recogida reaccionando al mensaje.">
+          <EmojiPair title="Recogidas" hint="Reacciona con estos emojis a la oferta." labels={['Aceptar la recogida', 'Rechazar la recogida']} a={d.courier_accept_emoji} b={d.courier_reject_emoji} onA={(v) => f.set('courier_accept_emoji', v)} onB={(v) => f.set('courier_reject_emoji', v)} />
+        </Section>
+      )}
+      <SaveBar dirty={f.dirty && !noPayment && emojisOk} saving={f.saving} />
     </form>
   );
 }
