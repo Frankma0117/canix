@@ -19,12 +19,14 @@ export function allowDeliveryStoreKind(db: Database.Database): void {
   const row = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'stores'").get() as { sql: string } | undefined;
   if (!row?.sql.includes(OLD_KIND_CHECK)) return;
   const version = db.pragma('schema_version', { simple: true }) as number;
+  db.unsafeMode(true); // better-sqlite3 turns on SQLite's defensive mode, which blocks writable_schema
   db.pragma('writable_schema = ON');
   try {
     db.prepare("UPDATE sqlite_master SET sql = replace(sql, ?, ?) WHERE type = 'table' AND name = 'stores'").run(OLD_KIND_CHECK, NEW_KIND_CHECK);
     db.pragma(`schema_version = ${version + 1}`);
   } finally {
     db.pragma('writable_schema = OFF');
+    db.unsafeMode(false);
   }
   const check = db.pragma('integrity_check', { simple: true });
   if (check !== 'ok') throw new Error(`[DB] integrity_check failed after relaxing stores.kind: ${String(check)}`);
