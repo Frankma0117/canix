@@ -49,7 +49,7 @@ export function relatedLinks(userId: number, topic: string, opts: { categoryHint
     .listByCategory(userId)
     .map((link) => {
       const category = link.category_id ? (categories.get(link.category_id) ?? '') : '';
-      let score = overlap(`${link.title ?? ''} ${link.description ?? ''} ${category}`, keywords);
+      let score = overlap(`${link.title ?? ''} ${link.description ?? ''} ${link.summary ?? ''} ${link.keywords ?? ''} ${category}`, keywords);
       if (opts.categoryHint?.test(plain(category))) score += 0.5;
       return { link, score };
     })

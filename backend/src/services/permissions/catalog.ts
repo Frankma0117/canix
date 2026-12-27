@@ -142,7 +142,7 @@ export const PERMISSIONS: PermissionDef[] = [
     module: 'Links',
     label: 'Links y categorías',
     description: 'Guardar links por categoría, pedir uno al azar, gestionar categorías.',
-    tools: ['save_link', 'list_links', 'pick_link', 'edit_link', 'delete_link', 'find_saved', 'create_category', 'list_categories', 'edit_category', 'delete_category'],
+    tools: ['save_link', 'analyze_links', 'list_links', 'pick_link', 'edit_link', 'delete_link', 'find_saved', 'create_category', 'list_categories', 'edit_category', 'delete_category'],
   },
   {
     key: 'contacts.manage',

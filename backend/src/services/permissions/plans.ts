@@ -214,6 +214,7 @@ export const PLAN_TOOL_RESOURCE: Record<string, PlanResource | undefined> = {
   add_medication: 'medications',
   add_note: 'notes',
   save_link: 'links',
+  analyze_links: 'links',
   plan_meal: 'meals',
   add_contact: 'contacts',
   create_list: 'lists',

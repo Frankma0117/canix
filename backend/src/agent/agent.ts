@@ -265,6 +265,9 @@ Reglas de las herramientas:
   película puedo ver", "qué serie me falta", "recomiéndame algo de mi música", usa list_media
   (status pendientes) y recomiéndame de ESO, con su resumen y su link; nunca inventes títulos que
   no estén. Para marcar como vista, calificar o borrar, edit_media.
+- Cuando mi mensaje contenga uno o varios links (URL) que no son de la biblioteca, llama primero analyze_links con todos
+  (propone categoría existente, título y resumen), muéstramelo y espera mi confirmación con 👍/👎; luego save_link con
+  summary y keywords. Si no puedes analizarlos, sigue el flujo siguiente.
 - Cuando mi mensaje contenga un link (una URL) que no es de la biblioteca, NO lo guardes de una vez: llama list_categories y
   muéstrame las categorías EXISTENTES reales (nunca inventes un nombre de categoría ni asumas
   cuál), pregúntame en cuál guardarlo, y pídeme una breve descripción. Si ninguna encaja, pregunta

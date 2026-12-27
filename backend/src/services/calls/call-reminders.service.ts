@@ -3,7 +3,7 @@ import { env } from '../../config/env.js';
 import { callRemindersModel, type CallReminderEditableFields } from '../../models/call-reminders.model.js';
 import { toE164, isCallableDestination, maskPhone } from './phone.js';
 import { getTwilioClient, isTwilioConfigured } from './twilio-client.js';
-import { nowLocal, addMinutes, addMonths } from '../../shared/utils/datetime.js';
+import { nowLocal, isStaleReminder, addMinutes, addMonths } from '../../shared/utils/datetime.js';
 import type { CallReminder, CallReminderType, RecurrenceFreq } from '../../entities/index.js';
 import { usersModel } from '../../models/users.model.js';
 import { aiUsageModel } from '../../models/ai-usage.model.js';
@@ -292,6 +292,14 @@ export async function processDueCallReminders(): Promise<void> {
   for (const reminder of due) {
     if (!callRemindersModel.claim(reminder.id)) continue; // another caller already took it
     const claimed = callRemindersModel.getByIdUnscoped(reminder.id)!;
+
+    // A call hours late is worse than none: skipped, never dialed.
+    if (isStaleReminder(claimed.scheduled_at, nowLocal())) {
+      const nextAt = claimed.recurrence_freq !== 'none' ? nextCallScheduledAt(claimed) : null;
+      if (nextAt) callRemindersModel.rescheduleRecurring(claimed.id, nextAt);
+      else callRemindersModel.markFailed(claimed.id, 'Se omitió: la hora ya había pasado hacía demasiado.');
+      continue;
+    }
 
     // Calls are a paid extra: re-checked right before dialing, so revoking the permission also
     // stops calls that were already scheduled (instead of them keeping on costing money).

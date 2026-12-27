@@ -7,7 +7,9 @@ import { normalizeHttpUrl } from '../../../shared/utils/urls.js';
 export const saveLinkTool: Tool = {
   name: 'save_link',
   description:
-    'Guarda un link ya clasificado. Solo úsala después de: 1) mostrar list_categories y que el usuario elija una ' +
+    'Guarda un link ya clasificado. Cuando el usuario envíe uno o varios links, primero usa analyze_links y ' +
+    'llama a esta tool con los datos (título, descripción, summary, keywords) ya confirmados por el usuario. ' +
+    'Solo úsala después de: 1) que el usuario confirme una ' +
     'categoría EXISTENTE (o confirme explícitamente crear una nueva con create_category), y 2) tener una breve ' +
     'descripción. La categoría debe existir ya - esta tool NO crea categorías nuevas por su cuenta, para evitar ' +
     'que queden categorías inventadas o mal escritas que el usuario nunca pidió.',
@@ -18,6 +20,8 @@ export const saveLinkTool: Tool = {
       category: { type: 'string', description: 'Nombre EXACTO de una categoría que ya existe (ver list_categories).' },
       description: { type: 'string', description: 'Breve descripción de qué es el link.' },
       title: { type: 'string', description: 'Título corto opcional.' },
+      summary: { type: 'string', description: 'Resumen del contenido (de analyze_links), para poder buscarlo después.' },
+      keywords: { type: 'string', description: 'Palabras clave separadas por coma (de analyze_links).' },
       target_user: {
         type: 'string',
         description: 'Solo administrador: nombre o número de otra persona con acceso, para guardárselo a ella en vez de a ti.',
@@ -49,6 +53,8 @@ export const saveLinkTool: Tool = {
       categoryId: category.id,
       title: args.title ? String(args.title) : null,
       description: args.description ? String(args.description) : null,
+      summary: args.summary ? String(args.summary).slice(0, 1000) : null,
+      keywords: args.keywords ? String(args.keywords).slice(0, 300) : null,
     });
     return `Listo, guardé el link (⟦${id}⟧) en la categoría "${category.name}" 🔗`;
   },

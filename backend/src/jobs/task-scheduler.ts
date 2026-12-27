@@ -4,7 +4,7 @@ import { usersModel } from '../models/users.model.js';
 import { messagesModel } from '../models/messages.model.js';
 import { processDueCallReminders } from '../services/calls/call-reminders.service.js';
 import { processSchedulingTick } from '../services/scheduling/scheduling.service.js';
-import { nowLocal, addMinutes, addMonths, addDays, addSeconds, dateOnly, randomTimeOnDate } from '../shared/utils/datetime.js';
+import { nowLocal, isStaleReminder, addMinutes, addMonths, addDays, addSeconds, dateOnly, randomTimeOnDate } from '../shared/utils/datetime.js';
 import { buildWeeklyReportMessage } from '../services/agenda/weekly-report.service.js';
 import { dedupeUser, summaryTotal, summaryLine } from '../services/maintenance/dedup.service.js';
 import { nextRoutineRunAt } from '../services/routines/routine-setup.service.js';
@@ -267,6 +267,16 @@ export class TaskScheduler {
         const effectivePause = maxPause(reminder.paused_until, reminder.user_paused_until);
         if (effectivePause && effectivePause > nowWall) {
           if (isRecurringKind(reminder)) advancePastPause(reminder, effectivePause);
+          continue;
+        }
+
+        // Too late to be useful (long outage, WhatsApp was disconnected, a pause just lifted): never
+        // sent and not counted as an unconfirmed send - same outcome as the boot reconciliation.
+        const staleKind = reminder.kind !== 'daily_reset' && reminder.kind !== 'daily_dedup' && reminder.kind !== 'interval';
+        if (staleKind && isStaleReminder(reminder.run_at, nowWall)) {
+          const forward = isRecurringKind(reminder) ? fastForwardPast(reminder, nowWall) : null;
+          if (forward && !('terminal' in forward)) remindersModel.reschedule(reminder.id, forward.runAt);
+          else remindersModel.markStatus(reminder.id, 'missed');
           continue;
         }
 

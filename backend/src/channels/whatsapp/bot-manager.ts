@@ -71,6 +71,21 @@ const STICKER_LABEL_MAX_CHARS = 40;
  *  tools + typing delay), so it only ever kicks in for something genuinely stuck. */
 const CHAT_TURN_MAX_MS = 150_000;
 
+/** Plain texts of one chat arriving within this window (or piling up behind a running turn) become ONE agent request. */
+const BATCH_DEBOUNCE_MS = 1_500;
+const BATCH_MAX_WAIT_MS = 8_000;
+
+type IncomingMsg = Parameters<BotManager['handleIncoming']>[0];
+
+/** Only simple typed/transcribed text groups; media, quotes, "/" commands, admin-mode and menu/number shortcuts stand alone. */
+export function isBatchable(m: IncomingMsg): boolean {
+  if (m.imageMessage || m.documentMessage || m.stickerMessage || m.contactMessage || m.quotedId) return false;
+  const t = m.text.trim();
+  if (!t || t.startsWith('/')) return false;
+  if (/^\d{1,3}$/.test(t) || /^(menu|menú|ayuda)$/i.test(t)) return false;
+  return parseAdminModeCommand(t) === null;
+}
+
 const RESET_ALL_WARNING =
   '⚠️ Esto borra TODO tu contenido: recordatorios, rutinas, contactos, links, notas, categorías, ' +
   'premios/castigos e historial de chat - no se puede deshacer (tu acceso al bot no se toca). ' +
@@ -214,9 +229,38 @@ export class BotManager {
     return chain;
   }
 
-  private enqueueIncoming(msg: Parameters<BotManager['handleIncoming']>[0]): Promise<void> {
-    const key = msg.jid;
+  /** Open batch of plain texts per chat; anything that must stand alone closes it (see isBatchable). */
+  private openBatches = new Map<string, { msg: IncomingMsg; texts: string[]; startedAt: number; lastAt: number; done: boolean }>();
+
+  private enqueueIncoming(incoming: IncomingMsg): Promise<void> {
+    const key = incoming.jid;
+    let msg = incoming;
+    let batch: { msg: IncomingMsg; texts: string[]; startedAt: number; lastAt: number; done: boolean } | undefined;
+    if (isBatchable(incoming)) {
+      batch = this.openBatches.get(key);
+      const now = Date.now();
+      if (batch) {
+        batch.texts.push(incoming.text);
+        batch.lastAt = now;
+      } else {
+        batch = { msg: incoming, texts: [incoming.text], startedAt: now, lastAt: now, done: false };
+        this.openBatches.set(key, batch);
+      }
+    } else {
+      this.openBatches.delete(key); // closes the batch: later texts start a new one, order is kept
+    }
+    const mine = batch;
     const run = async () => {
+      if (mine) {
+        if (mine.done) return; // an earlier run of the same batch already handled these texts
+        // Debounce: wait until the person stops typing (capped so a stream can't stall the chat).
+        while (Date.now() - mine.lastAt < BATCH_DEBOUNCE_MS && Date.now() - mine.startedAt < BATCH_MAX_WAIT_MS) {
+          await sleep(Math.max(50, BATCH_DEBOUNCE_MS - (Date.now() - mine.lastAt)));
+        }
+        mine.done = true;
+        if (this.openBatches.get(key) === mine) this.openBatches.delete(key);
+        msg = { ...mine.msg, text: mine.texts.join('\n') };
+      }
       // A turn that somehow never settles must not freeze this chat forever - after the cap the
       // queue moves on (the stuck turn keeps running in the background and can still reply).
       let timer: NodeJS.Timeout | undefined;

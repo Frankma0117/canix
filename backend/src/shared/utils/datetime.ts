@@ -27,6 +27,14 @@ function fmtWall(dt: Date): string {
   );
 }
 
+/** Minutes past its time after which a reminder is no longer worth sending ("take your pill" an hour late is noise). */
+export const STALE_REMINDER_MINUTES = 30;
+
+/** True when `runAt` ('YYYY-MM-DD HH:mm:ss', local wall time) is more than STALE_REMINDER_MINUTES before `now`. */
+export function isStaleReminder(runAt: string, now: string, maxMinutes = STALE_REMINDER_MINUTES): boolean {
+  return parseWall(now).getTime() - parseWall(runAt).getTime() > maxMinutes * 60_000;
+}
+
 /** Adds minutes to a local date/time string and returns another string. */
 export function addMinutes(s: string, minutes: number): string {
   const dt = parseWall(s);

@@ -2,6 +2,7 @@ import { registry } from '../tool-registry.js';
 import { createCategoryTool } from './categories/create-category.tool.js';
 import { listCategoriesTool } from './categories/list-categories.tool.js';
 import { saveLinkTool } from './links/save-link.tool.js';
+import { analyzeLinksTool } from './links/analyze-links.tool.js';
 import { listLinksTool } from './links/list-links.tool.js';
 import { pickLinkTool } from './links/pick-link.tool.js';
 import { deleteLinkTool } from './links/delete-link.tool.js';
@@ -112,6 +113,7 @@ export function registerTools(): void {
   registry.register(createCategoryTool);
   registry.register(listCategoriesTool);
   registry.register(saveLinkTool);
+  registry.register(analyzeLinksTool);
   registry.register(listLinksTool);
   registry.register(pickLinkTool);
   registry.register(deleteLinkTool);
