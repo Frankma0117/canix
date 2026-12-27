@@ -55,7 +55,10 @@ export function effectivePermissions(user: Pick<User, 'id' | 'role'>): Set<strin
   }
   const testMode = testModeOf(usersModel.getById(user.id));
   if (testMode) return new Set(testMode.permissions);
-  const set = rawPermissions(user.id);
+  let set = rawPermissions(user.id);
+  // An administrator outside "modo administrador" with nothing assigned would be left with no tools at all
+  // (not even links): they hold what their license holds, like in admin mode.
+  if (set.size === 0 && usersModel.getById(user.id)?.role === 'admin') set = new Set(PERMISSION_KEYS);
   // License first (which family), then the plan (how much of it); paid extras pass through both.
   return license ? filterByPlan(user.id, filterByLicense(license, set)) : set;
 }
