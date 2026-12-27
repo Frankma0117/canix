@@ -6,6 +6,7 @@ import { usersModel } from '../../models/users.model.js';
 import { permissionsModel } from '../../models/permissions.model.js';
 import { phoneToJid } from '../../shared/utils/jid.js';
 import { issueTemporaryPassword } from './web-auth.service.js';
+import { renderEmail } from '../mail/email-template.js';
 
 /**
  * Administrator password recovery by e-mail. Two factors: a 6-digit code mailed to ADMIN_EMAIL and
@@ -21,6 +22,7 @@ export interface MailMessage {
   to: string;
   subject: string;
   text: string;
+  html?: string;
 }
 export type Mailer = (msg: MailMessage) => Promise<void>;
 
@@ -82,14 +84,17 @@ export async function requestRecovery(): Promise<{ maskedEmail?: string }> {
     );
   })();
   try {
-    await mailer({
-      to: cfg.email,
-      subject: 'Código para recuperar tu acceso a Canix',
-      text:
-        `Tu código de recuperación es: ${code}\n\n` +
-        `Vence en ${CODE_TTL_MIN} minutos. Para usarlo también necesitas el número de WhatsApp del administrador.\n\n` +
-        'Si no fuiste tú, ignora este correo.',
+    const mail = renderEmail({
+      preheader: `Tu código es ${code}. Vence en ${CODE_TTL_MIN} minutos.`,
+      title: 'Recupera tu acceso a Canix',
+      paragraphs: [
+        `Usa este código para recuperar tu acceso. Vence en ${CODE_TTL_MIN} minutos.`,
+        'Para usarlo también necesitas el número de WhatsApp del administrador.',
+      ],
+      highlight: { label: 'Tu código de recuperación', value: code },
+      note: 'Si no fuiste tú, ignora este correo: nadie podrá entrar sin ese código y tu número de WhatsApp.',
     });
+    await mailer({ to: cfg.email, subject: 'Código para recuperar tu acceso a Canix', ...mail });
     permissionsModel.recordAudit(null, usersModel.getAdmin()?.id ?? null, 'auth.admin_recovery_requested');
     return { maskedEmail: maskEmail(cfg.email) };
   } catch (err) {
