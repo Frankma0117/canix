@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response, ErrorRequestHandler } from 'express';
+import { notifyAdmin } from '../../services/alerts/alert.service.js';
 import { uploadErrorMessage } from '../../services/files/uploads.service.js';
 
 /**
@@ -136,5 +137,9 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     message = 'El cuerpo de la solicitud no es JSON válido.';
   }
   if (status >= 500) console.error('[API] Error on %s %s:', req.method, req.originalUrl, e.stack ?? e.message);
+  if (status >= 500) {
+    const route = req.originalUrl.split('?')[0].replace(/\/\d+(?=\/|$)/g, '/:id').replace(/\/[0-9a-f-]{16,}(?=\/|$)/gi, '/:id');
+    void notifyAdmin({ key: `api5xx:${req.method} ${route}`.slice(0, 120), title: `Error 500 en ${req.method} ${route}`, detail: e.stack ?? e.message, source: 'api' });
+  }
   if (!res.headersSent) res.status(status).json({ error: message });
 };

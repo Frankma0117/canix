@@ -23,6 +23,7 @@ import { registerPromoRoutes } from './promo.routes.js';
 import { registerDemoWorldsRoutes } from './demo-worlds.routes.js';
 import { registerVideoStudioRoutes } from './video-studio.routes.js';
 import { registerPublisherRoutes } from './publisher.routes.js';
+import { registerAlertsAdminRoutes } from './alerts.routes.js';
 import { registerNotifyAdminRoutes } from './notify.routes.js';
 import { h, userId, str, strArr, intArr, int } from '../http-helpers.js';
 import type { User } from '../../entities/index.js';
@@ -80,6 +81,7 @@ export function registerAdminRoutes(app: Express, bot: BotManager): void {
   registerDemoWorldsRoutes(app);
   registerPublisherRoutes(app);
   registerNotifyAdminRoutes(app);
+  registerAlertsAdminRoutes(app);
 
   app.get('/api/admin/permissions', h((_req, res) => res.json(PERMISSIONS.map(({ tools: _t, ...p }) => p))));
 

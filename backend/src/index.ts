@@ -10,6 +10,7 @@ import { repairRoutines } from './services/routines/routine-repairs.service.js';
 import { quietLibsignalLogs } from './shared/utils/quiet-libsignal.js';
 import { acquireSingleInstanceLock } from './shared/utils/single-instance.js';
 import { env } from './config/env.js';
+import { notifyAdmin, setAlertWhatsAppSender, startAlertJobs, waitAtMost } from './services/alerts/alert.service.js';
 import { assertDbConnection } from './database/connection.js';
 import { initSchema } from './database/migrate.js';
 import { registerTools } from './agent/tools/index.js';
@@ -107,7 +108,15 @@ async function main() {
   const bot = new BotManager();
   // Appointment notifications (web portal actions included) go out through this same session.
   setSchedulingNotifier(bot.session);
+  // Alerts for the administrator go out through this session (they fall back to e-mail / a call when it is down).
+  setAlertWhatsAppSender(async (text) => {
+    const admin = usersModel.getAdmin();
+    if (!admin) throw new Error('No hay administrador.');
+    if (!bot.session.isConnected()) throw new Error('WhatsApp desconectado.');
+    await bot.session.sendText(admin.jid, text);
+  });
   await bot.start();
+  startAlertJobs();
 
   // 3b) Order-taking assistant: each business has its OWN WhatsApp number, a session next to
   // Canix's (see services/store/store-sessions.ts). Only numbers already linked reconnect here.
@@ -185,7 +194,11 @@ async function main() {
   });
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error('Startup failed:', err);
+  await waitAtMost(
+    notifyAdmin({ key: 'crash:startup', title: 'Canix no pudo iniciar', detail: (err as Error)?.stack ?? String(err), severity: 'critical', source: 'startup' }),
+    5000,
+  );
   process.exit(1);
 });

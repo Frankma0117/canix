@@ -17,6 +17,7 @@ import { initStoreCourierSchema } from './schema/store-courier.schema.js';
 import { initStorePartnersSchema } from './schema/store-partners.schema.js';
 import { initStoreNotificationsSchema } from './schema/store-notifications.schema.js';
 import { initPublisherSchema } from './schema/publisher.schema.js';
+import { initAdminAlertsSchema } from './schema/admin-alerts.schema.js';
 import { initNotifySchema } from './schema/notify.schema.js';
 import { addPlanSchema } from './migrations/plan-upgrades.js';
 
@@ -45,6 +46,7 @@ export function initSchema(): void {
   initStoreNotificationsSchema(db);
   initPublisherSchema(db);
   initNotifySchema(db);
+  initAdminAlertsSchema(db);
   addPlanSchema(db);
   initDemoWorldsSchema(db);
 }

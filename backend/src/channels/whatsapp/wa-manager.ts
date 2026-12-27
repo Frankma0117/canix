@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { flushPendingAlerts, notifyAdmin } from '../../services/alerts/alert.service.js';
 import { rm } from 'node:fs/promises';
 import makeWASocket, { useMultiFileAuthState, fetchLatestBaileysVersion, downloadMediaMessage, normalizeMessageContent, Browsers, DisconnectReason, type WASocket, type ConnectionState, type WAMessage } from 'baileys';
 import { Boom } from '@hapi/boom';
@@ -224,6 +225,7 @@ export class WaManager {
         this.banSuspected = false;
         recordFirstConnect(this.session, wasAlreadyLinked);
         console.log('%s Connected to WhatsApp.', this.tag);
+        if (!this.business) setTimeout(() => void flushPendingAlerts(), 5_000).unref();
       }
 
       if (connection === 'close') {
@@ -239,6 +241,7 @@ export class WaManager {
         if (loggedOut) {
           console.log('[WA] Session closed. Deleting credentials so a new QR can be generated.');
           void rm(this.authDir, { recursive: true, force: true });
+          if (!this.business) void notifyAdmin({ key: 'wa-logged-out', title: 'WhatsApp se desvinculó: hay que escanear el QR de nuevo', severity: 'critical', source: 'whatsapp' });
           return;
         }
 
@@ -250,6 +253,7 @@ export class WaManager {
           // (see /api/connection/reconnect) instead. Credentials are kept intact - this is not
           // a logout, so there is no new QR to generate.
           this.banSuspected = true;
+          if (!this.business) void notifyAdmin({ key: 'wa-ban-suspected', title: 'WhatsApp respondió 403: posible bloqueo del número', detail: 'No se reintenta solo; revisa el número y reconecta desde el portal.', severity: 'critical', source: 'whatsapp' });
           console.log(
             '[WA] WhatsApp answered 403 (forbidden). It may be a temporary or permanent ban of the number. ' +
               'NOT retrying automatically: check the number in the official WhatsApp app before ' +
@@ -260,6 +264,7 @@ export class WaManager {
 
         if (this.reconnectAttempt >= MAX_RECONNECT_ATTEMPTS) {
           console.log('[WA] Too many failed attempts, giving up. Reconnect from the portal.');
+          if (!this.business) void notifyAdmin({ key: 'wa-gave-up', title: 'WhatsApp no logra reconectar', detail: `Demasiados intentos fallidos (código ${code ?? '?'}). Reconecta desde el portal.`, severity: 'critical', source: 'whatsapp' });
         } else {
           const delay = Math.min(60_000, 2_000 * 2 ** this.reconnectAttempt);
           this.reconnectAttempt += 1;

@@ -39,6 +39,18 @@ const smtpMailer: Mailer = async (msg) => {
   await transport.sendMail({ from: smtp.from || smtp.user, ...msg });
 };
 
+/** True when ADMIN_EMAIL and SMTP are filled in (shared with the alert service). */
+export function isAdminMailConfigured(): boolean {
+  return config().configured;
+}
+
+/** Sends one e-mail to the administrator (ADMIN_EMAIL) through the same SMTP transport. Throws if not configured or on failure. */
+export async function sendAdminEmail(msg: { subject: string; text: string }): Promise<void> {
+  const c = config();
+  if (!c.configured) throw new Error('Correo del administrador no configurado.');
+  await mailer({ to: c.email, subject: msg.subject, text: msg.text });
+}
+
 let mailer: Mailer = smtpMailer;
 /** Tests inject a fake transport here; call with no argument to restore SMTP. */
 export function setRecoveryMailer(m?: Mailer): void {

@@ -15,6 +15,7 @@ import { securityHeaders, rateLimit, requestTimeout, errorHandler } from './midd
 import { h } from './http-helpers.js';
 import { registerAdminRoutes } from './routes/admin.routes.js';
 import { registerPublisherPublicRoutes } from './routes/publisher.routes.js';
+import { registerAlertsPublicRoutes } from './routes/alerts.routes.js';
 import { registerNotifyPublicRoutes } from './routes/notify.routes.js';
 import { registerPublicRoutes } from './routes/growth.routes.js';
 import { registerNotFound } from '../services/growth/site.service.js';
@@ -80,6 +81,8 @@ export function createServer(bot: BotManager): Express {
   registerPublisherPublicRoutes(app);
   // API for the administrator's other projects (Bearer key) and the confirmation link - see services/notify/.
   registerNotifyPublicRoutes(app);
+  // Health check and the external alert webhook (shared secret) - see routes/alerts.routes.ts.
+  registerAlertsPublicRoutes(app, bot);
   app.use(express.static(publicDir, { maxAge: '1h', index: 'index.html' }));
   // Discreet entry for the administrator's first login (token); the portal reads the path (LoginPage).
   app.get(['/manager', '/manger'], (_req, res) => res.sendFile('index.html', { root: publicDir }));

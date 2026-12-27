@@ -224,6 +224,16 @@ if [ ! -x /opt/canix/tools/ffmpeg ] || [ ! -x /opt/canix/tools/ffprobe ]; then
   bash ./deploy/install-ffmpeg.sh || echo "WARNING: ffmpeg install failed - deep video analysis stays off."
 fi
 
+# --- 7.45 Ops kit (backups, watchdog, alerts) -------------------------------------
+# Keeps /opt/ops scripts in sync with the repo once it was installed (deploy/ops/install.sh, run by
+# the admin with sudo). ops.env (secrets) and logs/backups are never touched.
+if [ -d /opt/ops ]; then
+  step "Ops kit"
+  for f in lib.sh alert.sh backup-all.sh watchdog.sh digest.sh; do
+    install -m 755 -o "$(stat -c %U /opt/ops)" -g "$(stat -c %G /opt/ops)" "./deploy/ops/$f" "/opt/ops/$f" || echo "WARNING: could not update /opt/ops/$f"
+  done
+fi
+
 # --- 7.5 Ownership for the service user (systemd only) ----------------------------
 # Under systemd the bot runs as the dedicated "canix" user, but everything above ran as whoever
 # connected over SSH, so new files (data/canix.lock, data/*.db, node_modules) get ANOTHER owner and

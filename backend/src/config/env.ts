@@ -194,6 +194,14 @@ export const env = {
   // one and saves it to auth_info/admin-token.txt (see backend/src/api/middleware/auth.middleware.ts).
   adminToken: process.env.ADMIN_TOKEN ?? '',
 
+  // Alerts to the administrator (see services/alerts/alert.service.ts). callPhone: E.164 number Twilio calls on a
+  // critical failure nobody could be told about otherwise (empty = no call). webhookSecret: header secret of
+  // POST /api/alerts/external (empty = that route answers 404).
+  alerts: {
+    callPhone: (process.env.ALERT_CALL_PHONE ?? '').trim(),
+    webhookSecret: (process.env.ALERT_WEBHOOK_SECRET ?? '').trim(),
+  },
+
   // Password recovery of the administrator by e-mail (see services/auth/admin-recovery.service.ts).
   // Disabled (silently) until ADMIN_EMAIL and the SMTP_* settings are all filled in.
   adminRecovery: {

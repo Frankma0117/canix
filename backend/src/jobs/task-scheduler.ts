@@ -1,4 +1,5 @@
 import { stripKnownPrefix } from '../shared/utils/motivational.js';
+import { notifyAdmin } from '../services/alerts/alert.service.js';
 import { remindersModel } from '../models/reminders.model.js';
 import { usersModel } from '../models/users.model.js';
 import { messagesModel } from '../models/messages.model.js';
@@ -236,6 +237,7 @@ export class TaskScheduler {
         await processDueCallReminders();
       } catch (err) {
         console.error('[SCHEDULER] Error processing call reminders:', (err as Error).message);
+        void notifyAdmin({ key: 'scheduler:call-reminders', title: 'Error en los recordatorios por llamada', detail: (err as Error).message, source: 'scheduler' });
       }
 
       if (!this.wa.isConnected()) return; // WhatsApp reminders retried on the next tick once connected
@@ -246,6 +248,7 @@ export class TaskScheduler {
         await processSchedulingTick();
       } catch (err) {
         console.error('[SCHEDULER] Error processing the appointment agenda:', (err as Error).message);
+        void notifyAdmin({ key: 'scheduler:agenda', title: 'Error en la agenda de citas', detail: (err as Error).message, source: 'scheduler' });
       }
 
       let due: DueReminder[];
@@ -253,6 +256,7 @@ export class TaskScheduler {
         due = remindersModel.listDue(nowLocal());
       } catch (err) {
         console.error('[SCHEDULER] Error querying reminders:', (err as Error).message);
+        void notifyAdmin({ key: 'scheduler:query', title: 'Error al consultar los recordatorios', detail: (err as Error).message, source: 'scheduler' });
         return;
       }
 
@@ -360,6 +364,7 @@ export class TaskScheduler {
           await sleep(BETWEEN_SENDS_MS);
         } catch (err) {
           console.error('[SCHEDULER] Reminder #%d failed:', reminder.id, (err as Error).message);
+          void notifyAdmin({ key: 'scheduler:reminder-failed', title: `Falló el recordatorio #${reminder.id}`, detail: (err as Error).message, source: 'scheduler' });
           // Best-effort only: a one-off reminder gets marked failed so it's visible; a recurring
           // one was already moved to its next occurrence above, which just means this particular
           // occurrence is skipped rather than risking a duplicate by retrying it here.
@@ -432,6 +437,7 @@ export class TaskScheduler {
       }
     } catch (err) {
       console.error('[SCHEDULER] Interval reminder #%d failed:', reminder.id, (err as Error).message);
+      void notifyAdmin({ key: 'scheduler:interval-failed', title: `Falló el recordatorio por intervalo #${reminder.id}`, detail: (err as Error).message, source: 'scheduler' });
       if (done) remindersModel.markStatus(reminder.id, 'failed');
     }
   }
