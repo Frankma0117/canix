@@ -155,7 +155,11 @@ const SECTIONS: SectionDef[] = [
 ];
 
 export function visibleSections(isAdmin: boolean, can: (p: string) => boolean, storeOnly = false): SectionDef[] {
-  const visible = SECTIONS.filter((s) => (s.adminOnly ? isAdmin : !s.perms || isAdmin || s.perms.some(can)));
+  // The administrator's own agenda/appointments belong to the services business (Negocios, "Agendas generales"),
+  // not to the personal assistant, so they don't show under "Mi Canix" even though the admin may hold the permission.
+  const visible = SECTIONS.filter((s) =>
+    s.adminOnly ? isAdmin : isAdmin && s.module === 'personal' && s.group === 'Agenda' ? false : !s.perms || isAdmin || s.perms.some(can),
+  );
   // A business administrator works in their business: nothing of the personal assistant or the platform.
   return storeOnly ? visible.filter((s) => s.module === 'business' || s.id === 'account') : visible;
 }

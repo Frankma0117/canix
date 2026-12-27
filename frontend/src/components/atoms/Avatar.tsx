@@ -13,8 +13,9 @@ export function Avatar({ name, seed, size = 40 }: { name: string | null; seed: n
     (name ?? '?')
       .trim()
       .split(/\s+/)
+      .filter((w) => /^\p{L}/u.test(w))
       .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() ?? '')
+      .map((w) => Array.from(w)[0]!.toUpperCase())
       .join('') || '?';
   return (
     <div
