@@ -31,6 +31,8 @@ const smtpMailer: Mailer = async (msg) => {
     port: smtp.port,
     secure: smtp.secure,
     auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
+    // Servidor propio en el mismo equipo (loopback): su certificado es autofirmado.
+    ...(/^(127\.0\.0\.1|localhost)$/.test(smtp.host) ? { tls: { rejectUnauthorized: false } } : {}),
   });
   await transport.sendMail({ from: smtp.from || smtp.user, ...msg });
 };
