@@ -6,12 +6,15 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { getAiClient } from '../../agent/llm-provider.js';
+import { analyzeVideo } from './video-analyzer.service.js';
 
 export interface LinkAnalysis {
   title: string;
   description: string;
   text: string;
   source: string;
+  /** True when the video itself (audio + frames) was analyzed. */
+  deepVideo?: boolean;
 }
 
 export interface LinkSummary {
@@ -184,7 +187,7 @@ async function fetchSubtitles(bin: string, url: string): Promise<string> {
   }
 }
 
-export async function analyzeLink(rawUrl: string): Promise<LinkAnalysis> {
+export async function analyzeLink(rawUrl: string, opts: { deepVideo?: boolean } = {}): Promise<LinkAnalysis> {
   const url = await assertPublicUrl(rawUrl);
   let title = '';
   let description = '';
@@ -227,12 +230,34 @@ export async function analyzeLink(rawUrl: string): Promise<LinkAnalysis> {
     }
   }
 
+  let deepDone = false;
+  if (opts.deepVideo && VIDEO_HOST.test(url.hostname)) {
+    const video = await analyzeVideo(url.toString());
+    if (video.transcript || video.frameNotes) {
+      deepDone = true;
+      text =
+        (video.transcript ? `Transcripción del audio: ${video.transcript}\n` : '') +
+        (video.frameNotes ? `Fotogramas:\n${video.frameNotes}\n` : '') +
+        `Texto de la página: ${text}`;
+      sources.push('video');
+    }
+  }
+
   return {
     title: title.slice(0, 200),
     description: description.slice(0, 500),
-    text: text.slice(0, MAX_TEXT),
+    text: text.slice(0, deepDone ? MAX_TEXT + 3000 : MAX_TEXT),
     source: sources.join('+') || 'ninguna',
+    deepVideo: deepDone,
   };
+}
+
+export function isVideoLink(rawUrl: string): boolean {
+  try {
+    return VIDEO_HOST.test(new URL(rawUrl).hostname);
+  } catch {
+    return false;
+  }
 }
 
 function parseJsonLoose(raw: string): Record<string, unknown> | null {

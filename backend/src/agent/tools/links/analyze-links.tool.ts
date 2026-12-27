@@ -2,7 +2,9 @@ import type { Tool } from '../../tool-registry.js';
 import { categoriesModel } from '../../../models/categories.model.js';
 import { resolveActingUser } from '../shared/act-on-behalf.js';
 import { normalizeHttpUrl } from '../../../shared/utils/urls.js';
-import { analyzeLink, summarizeLink } from '../../../services/links/link-analyzer.service.js';
+import { usersModel } from '../../../models/users.model.js';
+import { can } from '../../../services/permissions/permissions.service.js';
+import { analyzeLink, isVideoLink, summarizeLink } from '../../../services/links/link-analyzer.service.js';
 
 export const analyzeLinksTool: Tool = {
   name: 'analyze_links',
@@ -34,16 +36,23 @@ export const analyzeLinksTool: Tool = {
     if (urls.length === 0) return 'Me faltan links web válidos (deben empezar por http:// o https://).';
 
     const categories = categoriesModel.listAll(userId).map((c) => c.name);
+    const deepAllowed = can(usersModel.getById(userId), 'links.video_ai');
     const blocks: string[] = [];
     for (let i = 0; i < urls.length; i++) {
       const url = urls[i];
       try {
-        const analysis = await analyzeLink(url);
+        const isVideo = isVideoLink(url);
+        const analysis = await analyzeLink(url, { deepVideo: deepAllowed && isVideo });
+        const videoNote = analysis.deepVideo
+          ? '\n   Analicé el video: audio y fotogramas.'
+          : isVideo && !deepAllowed
+            ? '\n   Para ver y escuchar el video (no solo la página) hace falta el extra *Análisis de video*; avísale al administrador.'
+            : '';
         const s = await summarizeLink(url, analysis, categories);
         blocks.push(
           `${i + 1}. ${s.title || '(sin título)'}\n   URL: ${url}\n   Categoría sugerida: ${s.suggestedCategory ?? 'ninguna encaja'}\n` +
             `   Descripción: ${s.description || '-'}\n   Resumen: ${s.summary.slice(0, 300) || '-'}\n` +
-            `   [para save_link] summary: ${s.summary} | keywords: ${s.keywords}\n   (fuente: ${analysis.source})`,
+            `   [para save_link] summary: ${s.summary} | keywords: ${s.keywords}\n   (fuente: ${analysis.source})${videoNote}`,
         );
       } catch (err) {
         blocks.push(`${i + 1}. ${url}\n   No pude leer este link (${err instanceof Error ? err.message : 'error'}).`);

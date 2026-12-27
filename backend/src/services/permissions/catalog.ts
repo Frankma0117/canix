@@ -264,6 +264,15 @@ export const PERMISSIONS: PermissionDef[] = [
     tools: [],
     billable: true,
   },
+  {
+    key: 'links.video_ai',
+    module: 'Extras de pago',
+    label: 'Análisis de video',
+    description:
+      'Al guardar un link de reel o video (Facebook, Instagram, TikTok, YouTube) Canix descarga el video, escucha el audio y mira fotogramas para resumirlo, no solo la página. Cada análisis tiene costo.',
+    tools: [],
+    billable: true,
+  },
 ];
 
 /** Costs real money per use (see PermissionDef.billable). Used by models/permissions.model.ts.
