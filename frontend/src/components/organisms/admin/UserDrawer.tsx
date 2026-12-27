@@ -52,7 +52,7 @@ export function UserDrawer({
           <Avatar name={user.name} seed={user.id} size={52} />
           <div className="flex flex-wrap gap-1.5">
             {isAdmin && <Badge tone="brand">Administrador</Badge>}
-            {demoLabel(user) && <Badge tone={demoLabel(user)!.tone}>🧪 {demoLabel(user)!.label}</Badge>}
+            {demoLabel(user) && <Badge tone={demoLabel(user)!.tone}>{demoLabel(user)!.label}</Badge>}
             <Badge tone={status.tone}>{status.label}</Badge>
             {paidOn.map((p) => (
               <Badge key={p.key} tone="premium">
@@ -207,7 +207,7 @@ function SummaryTab({
               <div className="flex flex-wrap gap-1.5">
                 {user.packages.map((p) => (
                   <Badge key={p.id} tone="brand">
-                    📦 {p.name}
+                    {p.name}
                   </Badge>
                 ))}
               </div>
@@ -334,7 +334,7 @@ function DemoCard({ user, onChanged }: { user: AdminUser; onChanged: (u: AdminUs
     setBusy(action + (hours ?? ''));
     try {
       onChanged(await api.post<AdminUser>(`/api/admin/users/${user.id}/demo`, { action, hours }));
-      toast.success(action === 'convert' ? `${user.name ?? 'La persona'} ya es cliente: ajusta sus permisos si hace falta.` : 'Demo extendida.');
+      toast.success(action === 'convert' ? `${user.name ?? 'La persona'} ya es cliente: ajusta sus permisos si hace falta.` : 'Prueba extendida.');
     } catch (e) {
       toast.error(errMsg(e));
     } finally {
@@ -343,10 +343,10 @@ function DemoCard({ user, onChanged }: { user: AdminUser; onChanged: (u: AdminUs
   }
   return (
     <div className="rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/10 to-primary/5 p-5">
-      <p className="font-display text-base font-extrabold text-ink dark:text-white">🧪 Cuenta demo · {d.label.replace('Demo · ', '')}</p>
+      <p className="font-display text-base font-extrabold text-ink dark:text-white">Prueba antigua · {d.label.replace('Prueba · ', '')}</p>
       <p className="mt-1 text-sm text-gray-dark">
         {user.demo_expires_at ? `Vence el ${new Date(user.demo_expires_at).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}. ` : ''}
-        Creada desde la página pública. Al vencer se pausa (su información queda guardada).
+        Creada desde la página pública. Es una prueba antigua: al vencer se pausa (su información queda guardada).
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" onClick={() => act('convert')} loading={busy === 'convert'}>
@@ -505,7 +505,7 @@ function SecurityTab({ user, onChanged, onRemoved }: { user: AdminUser; onChange
                 </button>
               </div>
             </div>
-            <p className="text-sm">{pwd.sent ? '✅ También se la envié por WhatsApp.' : 'Pásasela tú por un medio seguro.'}</p>
+            <p className="text-sm">{pwd.sent ? 'También se la envié por WhatsApp.' : 'Pásasela tú por un medio seguro.'}</p>
           </div>
         )}
       </Card>

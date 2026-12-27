@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../atoms/EmojiIcon.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Check, CalendarClock, Pencil, Play, Plus, SkipForward, Trash2 } from 'lucide-react';
 import type { Api } from '../../../services/api.ts';
@@ -151,13 +152,13 @@ export function AutomationPanel({ api, onChanged }: { api: Api; onChanged: () =>
                   </label>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-                  <span className="rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-primary-dark dark:bg-primary/15 dark:text-white">{s.media === 'video' ? '🎬 Video vertical' : `🖼️ ${FORMATS.find((f) => f.id === s.format)?.label ?? s.format}`}</span>
+                  <span className="rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-primary-dark dark:bg-primary/15 dark:text-white">{s.media === 'video' ? 'Video vertical' : `${FORMATS.find((f) => f.id === s.format)?.label ?? s.format}`}</span>
                   {s.platforms.map((p) => (
                     <span key={p} className="rounded-full bg-gray-medium px-2.5 py-0.5 font-semibold text-ink dark:bg-white/10 dark:text-white">
                       {NETWORKS.find((n) => n.id === p)?.name}
                     </span>
                   ))}
-                  <span className="rounded-full bg-gray-medium px-2.5 py-0.5 font-semibold text-ink dark:bg-white/10 dark:text-white">{s.mode === 'auto' ? '⚡ Automática' : '✋ Con tu aprobación'}</span>
+                  <span className="rounded-full bg-gray-medium px-2.5 py-0.5 font-semibold text-ink dark:bg-white/10 dark:text-white">{s.mode === 'auto' ? 'Automática' : 'Con tu aprobación'}</span>
                 </div>
                 {s.missing.length > 0 && <p className="mt-2 text-xs text-error">Sin conectar: {s.missing.join(', ')}. Conéctalas en «Cuentas» o esa red se omitirá.</p>}
                 {s.enabled && s.nextAt && <p className="mt-2 text-xs text-gray-dark">Próxima: {when(s.nextAt, tz)}</p>}
@@ -211,7 +212,7 @@ function RunCard({ run: r, tz, children }: { run: AutomationRun; tz: string; chi
   return (
     <Card className="overflow-hidden">
       <div className="flex gap-3 p-4">
-        {r.preview ? <img src={r.preview} alt="" className="h-24 w-24 shrink-0 rounded-xl bg-gray-medium/40 object-cover dark:bg-white/5" /> : <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-gray-medium/40 text-gray-dark dark:bg-white/5">{r.media === 'video' ? '🎬' : '🖼️'}</div>}
+        {r.preview ? <img src={r.preview} alt="" className="h-24 w-24 shrink-0 rounded-xl bg-gray-medium/40 object-cover dark:bg-white/5" /> : <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-gray-medium/40 text-gray-dark dark:bg-white/5"><EmojiIcon emoji={r.media === 'video' ? '🎬' : '🖼️'} size={24} /></div>}
         <div className="min-w-0 flex-1">
           <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.tone}`}>{st.label}</span>
           <p className="mt-1 line-clamp-2 font-display font-extrabold text-ink dark:text-white">{r.title || r.scheduleName}</p>
@@ -272,10 +273,10 @@ function ScheduleForm({ api, schedule: s, timezone, onClose, onSaved }: { api: A
           <Label>¿Qué se publica?</Label>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={chip(media === 'image')} onClick={() => setMedia('image')}>
-              🖼️ Imagen (estudio)
+              Imagen (estudio)
             </button>
             <button type="button" className={chip(media === 'video')} onClick={() => setMedia('video')}>
-              🎬 Video (publicidad)
+              Video (publicidad)
             </button>
           </div>
         </div>
@@ -368,11 +369,11 @@ function ScheduleForm({ api, schedule: s, timezone, onClose, onSaved }: { api: A
           <Label>¿Quién da el visto bueno?</Label>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <button type="button" onClick={() => setMode('approve')} className={`rounded-2xl border-2 p-3.5 text-left transition-all ${mode === 'approve' ? 'border-primary bg-primary/5' : 'border-gray-medium dark:border-white/10'}`}>
-              <p className="font-display font-extrabold text-ink dark:text-white">✋ Yo la apruebo</p>
+              <p className="font-display font-extrabold text-ink dark:text-white">Yo la apruebo</p>
               <p className="mt-0.5 text-xs text-gray-dark">Te avisa por WhatsApp y sale cuando la apruebes. Recomendado al empezar.</p>
             </button>
             <button type="button" onClick={() => setMode('auto')} className={`rounded-2xl border-2 p-3.5 text-left transition-all ${mode === 'auto' ? 'border-primary bg-primary/5' : 'border-gray-medium dark:border-white/10'}`}>
-              <p className="font-display font-extrabold text-ink dark:text-white">⚡ Automática</p>
+              <p className="font-display font-extrabold text-ink dark:text-white">Automática</p>
               <p className="mt-0.5 text-xs text-gray-dark">Se crea, se programa y sale sola. Te avisa cuando la programa y cuando sale.</p>
             </button>
           </div>

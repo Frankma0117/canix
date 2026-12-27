@@ -7,7 +7,9 @@ import { AuthLayout } from '../components/templates/AuthLayout.tsx';
 
 export function LoginPage() {
   const { login, loginWithToken } = useAuth();
-  const [mode, setMode] = useState<'password' | 'token'>('password');
+  // The admin's first login lives on a discreet path, not as a link on the public login.
+  const isManagerPath = ['/manager', '/manger'].includes(window.location.pathname.replace(/\/+$/, ''));
+  const [mode, setMode] = useState<'password' | 'token'>(isManagerPath ? 'token' : 'password');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
@@ -66,16 +68,18 @@ export function LoginPage() {
           Escríbele al bot por WhatsApp: <em>"cambia mi contraseña del portal"</em> y te envía una temporal.
         </p>
       </div>
-      <button
-        type="button"
-        onClick={() => {
-          setMode(mode === 'password' ? 'token' : 'password');
-          setError(null);
-        }}
-        className="mt-4 w-full text-center text-xs font-medium text-gray-dark underline-offset-2 hover:text-primary hover:underline"
-      >
-        {mode === 'password' ? 'Soy el administrador y aún no tengo contraseña' : 'Volver a número y contraseña'}
-      </button>
+      {mode === 'token' && (
+        <button
+          type="button"
+          onClick={() => {
+            setMode('password');
+            setError(null);
+          }}
+          className="mt-4 w-full text-center text-xs font-medium text-gray-dark underline-offset-2 hover:text-primary hover:underline"
+        >
+          Volver a número y contraseña
+        </button>
+      )}
     </AuthLayout>
   );
 }

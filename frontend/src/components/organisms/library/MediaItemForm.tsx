@@ -73,7 +73,7 @@ export function MediaItemForm({
           <Select value={draft.kind} onChange={(e) => set('kind', e.target.value as MediaKind)} disabled={!!draft.id}>
             {Object.entries(MEDIA_KIND_INFO).map(([id, k]) => (
               <option key={id} value={id}>
-                {k.emoji} {k.label}
+                {k.label}
               </option>
             ))}
           </Select>

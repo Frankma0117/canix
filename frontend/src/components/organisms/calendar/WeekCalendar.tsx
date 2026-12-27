@@ -1,3 +1,5 @@
+import { Check } from 'lucide-react';
+import { EmojiIcon } from '../../atoms/EmojiIcon.tsx';
 import { useEffect, useRef } from 'react';
 import type { CalendarEvent, CalendarEventKind } from '../../../types/index.ts';
 import { WEEKDAY_SHORT, minutesOfDay, nowWall, time12, todayISO, weekday } from '../../../utils/dates.ts';
@@ -88,7 +90,7 @@ export function WeekCalendar({ days, events, onSelect }: { days: string[]; event
                     onClick={() => onSelect(e)}
                     className={`block w-full truncate rounded-md border px-1.5 py-0.5 text-left text-[11px] font-semibold ${EVENT_KIND_STYLE[e.kind].className} ${e.done ? 'line-through opacity-60' : ''}`}
                   >
-                    {EVENT_KIND_STYLE[e.kind].emoji} {e.title}
+                    <EmojiIcon emoji={EVENT_KIND_STYLE[e.kind].emoji} size={12} className="mr-1" />{e.title}
                   </button>
                 ))}
             </div>
@@ -131,7 +133,7 @@ export function WeekCalendar({ days, events, onSelect }: { days: string[]; event
                     title={`${time12(event.start)} · ${event.title}`}
                   >
                     <span className={`block truncate font-bold ${event.done ? 'line-through' : ''}`}>
-                      {event.done ? '✓ ' : `${style.emoji} `}
+                      {event.done ? <Check size={11} strokeWidth={3} className="mr-1 inline-block align-[-0.1em]" /> : <EmojiIcon emoji={style.emoji} size={11} className="mr-1" />}
                       {event.title}
                     </span>
                     {height > 30 && <span className="block truncate opacity-75">{time12(event.start)}</span>}

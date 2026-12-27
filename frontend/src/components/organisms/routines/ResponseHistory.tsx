@@ -48,7 +48,7 @@ export function ResponseHistory({ routineId }: { routineId: number }) {
             <ul className="mt-2 space-y-1.5 border-l-2 border-gray-medium pl-3 dark:border-white/15">
               {p.responses.map((r, i) => (
                 <li key={r.id} className="text-sm text-ink dark:text-white/90">
-                  <span className="font-semibold">{r.answer === 'yes' ? '✅ Sí' : '❌ No'}</span> · {formatWhen(r.created_at)}
+                  <span className="font-semibold">{r.answer === 'yes' ? 'Sí' : 'No'}</span> · {formatWhen(r.created_at)}
                   <span className="block text-xs text-gray-dark">
                     {cap(SOURCE_LABEL[r.source])}
                     {delayText(p.sent_at, r.created_at) && ` · ${delayText(p.sent_at, r.created_at)}`}

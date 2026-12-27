@@ -68,14 +68,14 @@ export function portalStatus(u: AdminUser): { label: string; tone: 'success' | '
   return { label: 'Portal activo', tone: 'success' };
 }
 
-/** "Demo · quedan 5 h" / "Demo vencida" - null when it isn't a demo account. */
+/** "Prueba · quedan 5 h" / "Prueba vencida" - only legacy trial accounts; Free accounts have no expiry (null). */
 export function demoLabel(u: Pick<AdminUser, 'demo_status' | 'demo_expires_at'>): { label: string; tone: 'violet' | 'neutral' } | null {
   if (!u.demo_status) return null;
-  if (u.demo_status === 'expired' || !u.demo_expires_at) return { label: 'Demo vencida', tone: 'neutral' };
+  if (u.demo_status === 'expired' || !u.demo_expires_at) return { label: 'Prueba vencida', tone: 'neutral' };
   const ms = new Date(u.demo_expires_at).getTime() - Date.now();
-  if (ms <= 0) return { label: 'Demo vencida', tone: 'neutral' };
+  if (ms <= 0) return { label: 'Prueba vencida', tone: 'neutral' };
   const h = Math.floor(ms / 3_600_000);
-  return { label: h >= 1 ? `Demo · quedan ${h} h` : `Demo · quedan ${Math.max(1, Math.round(ms / 60_000))} min`, tone: 'violet' };
+  return { label: h >= 1 ? `Prueba · quedan ${h} h` : `Prueba · quedan ${Math.max(1, Math.round(ms / 60_000))} min`, tone: 'violet' };
 }
 
 /** Module -> permissions, in catalog order. */

@@ -1,5 +1,6 @@
+import { EmojiIcon } from '../components/atoms/EmojiIcon.tsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Droplet, Plus } from 'lucide-react';
 import { useApi, errMsg } from '../services/api.ts';
 import type { Medication, MedicationKind, MedicationsResponse } from '../types/index.ts';
 import { Page } from '../components/templates/Page.tsx';
@@ -105,7 +106,7 @@ export function MedicationsPage() {
           </Button>
           {!hasWater && (
             <Button variant="secondary" onClick={() => setEditing(waterDraft())} disabled={!kinds}>
-              💧 Recordarme tomar agua
+              <Droplet size={16} /> Recordarme tomar agua
             </Button>
           )}
         </>
@@ -123,7 +124,7 @@ export function MedicationsPage() {
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={() => setEditing(medicationDraftOf(null))}>Agregar el primero</Button>
               <Button variant="secondary" onClick={() => setEditing(waterDraft())}>
-                💧 Recordarme tomar agua
+                <Droplet size={16} /> Recordarme tomar agua
               </Button>
             </div>
           }
@@ -132,7 +133,7 @@ export function MedicationsPage() {
         <>
           {water && (
             <div className="mb-5 flex flex-wrap items-center gap-4 rounded-3xl border border-sky-300/50 bg-sky-500/10 px-5 py-4 dark:border-sky-400/20">
-              <span className="text-4xl">💧</span>
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-300"><Droplet size={28} /></span>
               <div className="min-w-0 flex-1">
                 <p className="font-display text-lg font-bold text-ink dark:text-white">
                   Hoy llevas {water.today.done} de {water.today.goal} vasos
@@ -142,7 +143,7 @@ export function MedicationsPage() {
                 </div>
                 <p className="mt-1 text-xs text-gray-dark">Avisos a las {water.times.map((t) => time12(`2000-01-01 ${t}:00`)).join(', ')}</p>
               </div>
-              <Button onClick={() => void run(api.post(`/api/medications/${water.id}/log`, { taken: true }), '💧 ¡Un vaso más!')}>+1 vaso</Button>
+              <Button onClick={() => void run(api.post(`/api/medications/${water.id}/log`, { taken: true }), '¡Un vaso más!')}>+1 vaso</Button>
             </div>
           )}
           {today.length > 0 && (
@@ -151,14 +152,14 @@ export function MedicationsPage() {
                 <div key={`${med.id}-${time}`} className="shrink-0 rounded-2xl border border-gray-medium/60 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-white/5">
                   <p className="text-xs font-bold text-primary">{time12(`2000-01-01 ${time}:00`)}</p>
                   <p className="font-semibold text-ink dark:text-white">
-                    {kinds[med.kind]?.emoji} {med.name}
+                    <EmojiIcon emoji={kinds[med.kind]?.emoji} size={14} className="mr-1" />{med.name}
                   </p>
                 </div>
               ))}
             </div>
           )}
           <Tabs
-            tabs={[{ id: 'all' as KindTab, label: 'Todo', count: counts('all') }, ...(Object.keys(kinds) as MedicationKind[]).filter((k) => counts(k) > 0).map((k) => ({ id: k as KindTab, label: `${kinds[k].emoji} ${kinds[k].label}`, count: counts(k) }))]}
+            tabs={[{ id: 'all' as KindTab, label: 'Todo', count: counts('all') }, ...(Object.keys(kinds) as MedicationKind[]).filter((k) => counts(k) > 0).map((k) => ({ id: k as KindTab, label: <><EmojiIcon emoji={kinds[k].emoji} size={14} /> {kinds[k].label}</>, count: counts(k) }))]}
             active={tab}
             onChange={setTab}
           />
@@ -168,7 +169,7 @@ export function MedicationsPage() {
                 key={med.id}
                 med={med}
                 kinds={kinds}
-                onTaken={() => void run(api.post(`/api/medications/${med.id}/log`, { taken: true }), `Anotado: ${med.name} ✔️`)}
+                onTaken={() => void run(api.post(`/api/medications/${med.id}/log`, { taken: true }), `Anotado: ${med.name}`)}
                 onToggle={() => void run(api.patch(`/api/medications/${med.id}`, { active: !med.active }), med.active ? 'Pausado: no te aviso hasta que lo reanudes.' : 'Reanudado.')}
                 onEdit={() => setEditing(medicationDraftOf(med))}
                 onDelete={() => remove(med)}

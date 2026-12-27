@@ -1,5 +1,6 @@
+import { EmojiIcon } from '../components/atoms/EmojiIcon.tsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Dumbbell, Flame, MapPin, Plus, Timer } from 'lucide-react';
+import { CheckCircle2, Dumbbell, Flame, MapPin, Plus, Timer, XCircle } from 'lucide-react';
 import { useApi, errMsg } from '../services/api.ts';
 import type { Category, Routine, Workout, WorkoutKind, WorkoutsResponse } from '../types/index.ts';
 import { todayISO, weekday } from '../utils/dates.ts';
@@ -124,7 +125,7 @@ export function WorkoutsPage() {
             <div className="flex flex-wrap justify-center gap-2">
               {PRESETS.map((p) => (
                 <Button key={p.title} variant="secondary" onClick={() => open(p)}>
-                  {p.emoji} {p.title}
+                  <EmojiIcon emoji={p.emoji} size={16} /> {p.title}
                 </Button>
               ))}
               <Button onClick={() => open()}>Otro</Button>
@@ -150,7 +151,7 @@ export function WorkoutsPage() {
                 >
                   <p className="text-xs font-bold text-primary">Hoy · {clockText(w.reminder_time)}</p>
                   <p className="font-semibold text-ink dark:text-white">
-                    {kinds[w.workout_kind]?.emoji} {w.title} {w.today_answer === 'yes' ? '✅' : w.today_answer === 'no' ? '❌' : ''}
+                    <EmojiIcon emoji={kinds[w.workout_kind]?.emoji} size={14} className="mr-1" />{w.title}{w.today_answer === 'yes' ? <CheckCircle2 size={14} className="ml-1.5 inline-block text-success" aria-label="Hecho" /> : w.today_answer === 'no' ? <XCircle size={14} className="ml-1.5 inline-block text-error" aria-label="No hecho" /> : null}
                   </p>
                 </div>
               ))}
@@ -158,7 +159,7 @@ export function WorkoutsPage() {
           )}
 
           <Tabs
-            tabs={[{ id: 'all' as KindTab, label: 'Todos', count: counts('all') }, ...(Object.keys(kinds) as WorkoutKind[]).filter((k) => counts(k) > 0).map((k) => ({ id: k as KindTab, label: `${kinds[k].emoji} ${kinds[k].label}`, count: counts(k) }))]}
+            tabs={[{ id: 'all' as KindTab, label: 'Todos', count: counts('all') }, ...(Object.keys(kinds) as WorkoutKind[]).filter((k) => counts(k) > 0).map((k) => ({ id: k as KindTab, label: <><EmojiIcon emoji={kinds[k].emoji} size={14} /> {kinds[k].label}</>, count: counts(k) }))]}
             active={tab}
             onChange={setTab}
           />
@@ -169,7 +170,7 @@ export function WorkoutsPage() {
                 <div className="mt-4 grid gap-4 border-t border-gray-medium/70 pt-4 md:grid-cols-[minmax(0,14rem)_1fr] dark:border-white/10">
                   <div className="space-y-2 text-sm">
                     <p className="font-semibold text-ink dark:text-white">
-                      {kinds[w.workout_kind]?.emoji} {kinds[w.workout_kind]?.label}
+                      <EmojiIcon emoji={kinds[w.workout_kind]?.emoji} size={14} className="mr-1.5" />{kinds[w.workout_kind]?.label}
                     </p>
                     {w.place && (
                       <p className="flex items-center gap-1.5 text-gray-dark">

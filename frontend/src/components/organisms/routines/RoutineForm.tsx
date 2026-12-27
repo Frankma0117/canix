@@ -116,7 +116,7 @@ export function RoutineForm({
               <Select id="workout-kind" value={d.workoutKind ?? 'other'} onChange={(e) => set({ workoutKind: e.target.value as WorkoutKind })}>
                 {Object.entries(workoutKinds).map(([id, k]) => (
                   <option key={id} value={id}>
-                    {k.emoji} {k.label}
+                    {k.label}
                   </option>
                 ))}
               </Select>

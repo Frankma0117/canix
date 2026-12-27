@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../atoms/EmojiIcon.tsx';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Plus, Trash2, ChevronDown, Copy } from 'lucide-react';
 import { useApi, errMsg } from '../../../services/api.ts';
@@ -104,7 +105,7 @@ export function ListCard({ list, onChanged, onError }: { list: Checklist; onChan
     <Card className="flex flex-col p-5">
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-xl dark:bg-primary/15" aria-hidden>
-          {kind.emoji}
+          <EmojiIcon emoji={kind.emoji} size={22} />
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-lg font-extrabold leading-tight text-ink dark:text-white">{list.name}</h3>
@@ -124,7 +125,7 @@ export function ListCard({ list, onChanged, onError }: { list: Checklist; onChan
         <Select value={list.kind} onChange={(e) => changeKind(e.target.value as ListKind)} className="!w-auto !py-1.5 !text-xs" aria-label={`Tipo de la lista ${list.name}`}>
           {KINDS.map((k) => (
             <option key={k.id} value={k.id}>
-              {k.emoji} {k.label}
+              {k.label}
             </option>
           ))}
         </Select>

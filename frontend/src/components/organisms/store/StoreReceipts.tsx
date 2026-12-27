@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Ban, Check, TriangleAlert, X } from 'lucide-react';
 import { errMsg, useApi } from '../../../services/api.ts';
 import { usePolling } from '../../../services/store.tsx';
 import type { Receipt, ReceiptsResponse, Store } from '../../../types/store.ts';
@@ -104,7 +104,7 @@ export function ReceiptCard({ store, receipt, onDecided, showOrder = false }: { 
           <ul className="mt-3 space-y-1">
             {receipt.flags.map((f) => (
               <li key={f.code} className={`text-xs font-semibold ${FLAG_TEXT[f.severity]}`}>
-                {f.severity === 'block' ? '⛔ ' : f.severity === 'warn' ? '⚠ ' : '· '}
+                {f.severity === 'block' ? <Ban size={12} className="mr-1 inline-block align-[-0.1em]" /> : f.severity === 'warn' ? <TriangleAlert size={12} className="mr-1 inline-block align-[-0.1em]" /> : '· '}
                 {f.text}
               </li>
             ))}

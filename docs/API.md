@@ -49,7 +49,7 @@ update that file and run `npm run docs:api` (both files are committed).
 | `/api/voices` | `voice.premium` | natural voice |
 | `/api/stores/*` | `store.manage` (only the businesses the person manages; creating/deleting them and choosing their people is the administrator's) | order-taking assistant: catalog, promotions, orders, conversations, test chat, the business' WhatsApp session |
 | `/api/admin/*`, `/api/connection/*` | administrator | people, permissions, usage, analytics, WhatsApp session |
-| `/api/public/*` | none | public site: config, demo requests, analytics events |
+| `/api/public/*` | none | public site: config, free-account (demo code) requests, analytics events |
 | `/webhooks/twilio/call-status` | Twilio signature | call status callbacks |
 
 Non-API routes served by the same app: the portal (`/app`, `/`), the public pages, `robots.txt`,

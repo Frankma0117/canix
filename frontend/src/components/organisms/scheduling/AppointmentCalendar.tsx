@@ -1,3 +1,4 @@
+import { Ban } from 'lucide-react';
 import { useMemo } from 'react';
 import type { Appointment, AppointmentStatus, TimeOff } from '../../../types/index.ts';
 import { addDaysISO, startOfMonth, startOfWeek, todayISO, WEEKDAY_SHORT, time12, minutesOfDay, formatMonth, formatDayLong } from '../../../utils/dates.ts';
@@ -148,7 +149,7 @@ export function Calendar({
                       style={{ top: (s - HOUR_START * 60) * PX_PER_MIN, height: (e - s) * PX_PER_MIN }}
                       title={t.reason ?? 'Bloqueado'}
                     >
-                      🚫 {t.reason ?? 'Bloqueado'}
+                      <Ban size={11} className="mr-1 inline-block align-[-0.1em]" />{t.reason ?? 'Bloqueado'}
                     </div>
                   );
                 })}

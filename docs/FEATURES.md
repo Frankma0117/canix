@@ -228,8 +228,9 @@ Advertising material for social media, made from the portal and reviewed before 
 - Every feature is a permission; permissions are grouped in packages; per-person allow/deny
   overrides win (deny over allow). **Paid extras** (calls, natural voice) are granted one person at
   a time, never through packages, and their usage is logged per person.
-- Free **demos** from the public site: the visitor sends a code by WhatsApp and gets the demo
-  package for `DEMO_HOURS`.
+- Free **accounts** from the public site: the visitor sends a code (DEMO-XXXXX) by WhatsApp and gets a permanent
+  plan Free account (no expiry; `demo_expires_at`/`demo_status` NULL). No 24 h trial any more; `DEMO_HOURS` is deprecated.
+  Only legacy trials that already have `demo_expires_at` still expire (`expireDemos`). Test: `backend/scripts/free-account-test.ts`.
 
 ## Voice
 

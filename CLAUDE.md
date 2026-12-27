@@ -32,6 +32,7 @@ El asistente se llama **Canix** (nunca Cania); la infraestructura y el dominio s
 - Free/Basic/Premium (`users.plan`) van encima de la licencia y limitan el asistente personal (permisos y topes al crear); extras facturables fuera de los planes. Detalle en `docs/FEATURES.md` > Planes.
 - Los planes cubren también los modos de negocio (sales/services/delivery/fashion): el plan del negocio es el de su primer miembro; demo y plan NULL no se restringen.
 
+- No hay prueba de 24 h: versión Free permanente; planes Free/Basic/Premium; productos principales: asistente personal, tienda con pedidos, tienda con servicios (domicilios/empresa de domicilios/Fashion no se publicitan).
 - Datos demo: mundos de ejemplo en `backend/src/services/demo-worlds/` (admin > Datos de ejemplo); nunca mezclar con datos reales ni enviar WhatsApp; ver `docs/FEATURES.md`.
 
 ## Reglas del usuario

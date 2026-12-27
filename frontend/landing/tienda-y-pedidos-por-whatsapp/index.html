@@ -3,18 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tienda y pedidos por WhatsApp con carta y fotos | Canix</title>
-    <meta
-      name="description"
-      content="Canix atiende tu tienda por WhatsApp: carta con foto, sabores, ingredientes y alérgenos, sugerencias según el gusto del cliente y pedidos con efectivo o transferencia. Pruébalo gratis."
-    />
+    <title>Tienda con pedidos por WhatsApp: carta, comprobantes y avisos | Canix</title>
+    <meta name="description" content="Tu tienda con pedidos por WhatsApp: carta con fotos, comprobantes de pago leídos con IA y aprobados por ti, y aviso al cliente en cada paso. Empieza gratis, sin tarjeta." />
     <link rel="canonical" href="{{CANONICAL}}" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="{{CANONICAL}}" />
-    <meta property="og:title" content="Tienda y pedidos por WhatsApp con carta y fotos | Canix" />
-    <meta property="og:description" content="Tu carta con fotos, sabores y alérgenos, y un asistente que toma los pedidos por WhatsApp. Sube tu carta desde una foto, un PDF o un Excel." />
-    <meta name="twitter:title" content="Tienda y pedidos por WhatsApp con carta y fotos | Canix" />
-    <meta name="twitter:description" content="Tu carta con fotos, sabores y alérgenos, y un asistente que toma los pedidos por WhatsApp." />
+    <meta property="og:title" content="Tienda con pedidos por WhatsApp: carta, comprobantes y avisos | Canix" />
+    <meta property="og:description" content="Carta con fotos, pedidos por WhatsApp, comprobantes que la IA lee y tú apruebas, y avisos al cliente. Plan Free permanente." />
+    <meta name="twitter:title" content="Tienda con pedidos por WhatsApp: carta, comprobantes y avisos | Canix" />
+    <meta name="twitter:description" content="Carta con fotos, pedidos por WhatsApp, comprobantes que la IA lee y tú apruebas, y avisos al cliente. Plan Free permanente." />
     <!-- @include head -->
 
     <script type="application/ld+json">
@@ -25,7 +22,7 @@
             "@type": "WebPage",
             "@id": "{{CANONICAL}}#page",
             "url": "{{CANONICAL}}",
-            "name": "Tienda y pedidos por WhatsApp",
+            "name": "Tienda con pedidos por WhatsApp",
             "inLanguage": "es",
             "isPartOf": { "@id": "{{ORIGIN}}/#website" },
             "about": { "@id": "{{ORIGIN}}/#app" },
@@ -36,25 +33,28 @@
             "@id": "{{CANONICAL}}#crumbs",
             "itemListElement": [
               { "@type": "ListItem", "position": 1, "name": "Canix", "item": "{{ORIGIN}}/" },
-              { "@type": "ListItem", "position": 2, "name": "Tienda y pedidos por WhatsApp", "item": "{{CANONICAL}}" }
+              { "@type": "ListItem", "position": 2, "name": "Tienda con pedidos por WhatsApp", "item": "{{CANONICAL}}" }
             ]
           },
           {
             "@type": "Service",
-            "name": "Tienda y pedidos por WhatsApp con inteligencia artificial",
+            "name": "Tienda con pedidos por WhatsApp con inteligencia artificial",
             "serviceType": "Asistente de ventas y pedidos por WhatsApp",
             "provider": { "@id": "{{ORIGIN}}/#org" },
             "areaServed": "Latinoamérica",
             "audience": { "@type": "BusinessAudience", "audienceType": "Restaurantes, panaderías, tiendas y negocios que venden por WhatsApp" },
-            "description": "Carta con foto, sabores, ingredientes y alérgenos; sugerencias según el gusto del cliente; carta pública con enlace propio; pedidos por WhatsApp con pago en efectivo o transferencia y comprobante."
+            "description": "Carta con foto, sabores, ingredientes y alérgenos; pedidos por WhatsApp con pago en efectivo o transferencia; comprobantes leídos con IA y aprobados por una persona; avisos al cliente en cada paso del pedido.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "COP", "description": "Plan Free permanente, sin tarjeta" }
           },
           {
             "@type": "FAQPage",
             "mainEntity": [
-              { "@type": "Question", "name": "¿Cómo subo mi carta?", "acceptedAnswer": { "@type": "Answer", "text": "Puedes cargarla desde una foto, un PDF o un Excel, o crear los productos uno a uno desde el portal. Las fotos de tus productos se pueden subir en bloque." } },
-              { "@type": "Question", "name": "¿Qué pasa si un producto no tiene foto?", "acceptedAnswer": { "@type": "Answer", "text": "Puedes subir tu foto. Si prefieres, y solo cuando falta, puedes pedir una foto hecha con inteligencia artificial; es opcional y tiene un tope mensual." } },
-              { "@type": "Question", "name": "¿Cómo pagan mis clientes?", "acceptedAnswer": { "@type": "Answer", "text": "Con efectivo o por transferencia. En la transferencia el cliente envía el comprobante por el mismo chat." } },
-              { "@type": "Question", "name": "¿Mis clientes pueden ver la carta sin escribirle a Canix?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Tu carta tiene una página pública con su propio enlace que puedes compartir donde quieras." } }
+              {"@type": "Question", "name": "¿Cómo subo mi carta?", "acceptedAnswer": {"@type": "Answer", "text": "Puedes cargarla desde una foto, un PDF o un Excel, o crear los productos uno a uno desde el portal. Las fotos de tus productos se pueden subir en bloque."}},
+              {"@type": "Question", "name": "¿Cómo pagan mis clientes?", "acceptedAnswer": {"@type": "Answer", "text": "Con efectivo o por transferencia. En la transferencia el cliente envía el comprobante por el mismo chat."}},
+              {"@type": "Question", "name": "¿La IA aprueba los pagos?", "acceptedAnswer": {"@type": "Answer", "text": "No. La IA solo lee el comprobante y te avisa lo que encontró. Aprobar o rechazar el pago siempre lo decide una persona de tu equipo."}},
+              {"@type": "Question", "name": "¿Mi cliente se entera del estado de su pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Recibe un aviso por WhatsApp cuando el pedido se confirma, va en camino y se entrega. En los planes Basic y Premium puedes personalizar los avisos."}},
+              {"@type": "Question", "name": "¿Puedo probarla gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. El plan Free es permanente y no pide tarjeta; tiene topes de uso que Basic y Premium amplían o quitan."}},
+              {"@type": "Question", "name": "¿Mis clientes pueden ver la carta sin escribirle a Canix?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Tu carta tiene una página pública con su propio enlace que puedes compartir donde quieras."}}
             ]
           }
         ]
@@ -65,39 +65,28 @@
     <!-- @include header -->
 
     <main id="contenido">
-      <section data-section="tienda_hero" class="relative overflow-hidden pb-16 pt-28 sm:pt-36">
+      <section data-section="tienda_hero" class="relative overflow-hidden pb-12 pt-28 sm:pt-36">
         <div class="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]"></div>
         <div class="pointer-events-none absolute -right-32 top-20 h-[26rem] w-[26rem] rounded-full bg-[#8b3fe4]/20 blur-3xl"></div>
-        <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <div>
-            <nav aria-label="Ruta" class="crumbs"><a href="/">Canix</a><span aria-hidden="true">›</span><span>Tienda y pedidos por WhatsApp</span></nav>
-            <h1 class="mt-4 font-display text-4xl font-black leading-[1.05] tracking-tight text-navy sm:text-6xl dark:text-white">
-              Tu tienda atendida por WhatsApp, <span class="text-gradient">con carta, fotos y pedidos</span>
-            </h1>
-            <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink/75 dark:text-white/75">
-              Canix atiende a tus clientes, les muestra tu carta, les sugiere qué pedir según su gusto y toma el pedido completo, con pago en efectivo o por transferencia. Tú te enteras de todo en tu portal.
-            </p>
-            <div class="mt-8 flex flex-wrap gap-3">
-              <a href="/#demo" data-track="tienda_demo" class="brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-base font-bold text-white shadow-[0_14px_30px_-12px_rgba(75,92,246,0.9)] transition hover:-translate-y-0.5 hover:brightness-110">Probar gratis {{DEMO_HOURS}} horas</a>
-              <a href="{{CONTACT_URL}}" target="_blank" rel="noopener" data-track="contact_tienda" class="inline-flex items-center gap-2 rounded-2xl border border-gray-medium bg-white px-6 py-3.5 text-base font-bold text-ink transition hover:-translate-y-0.5 hover:border-primary/40 dark:border-white/15 dark:bg-white/5 dark:text-white">Quiero Canix para mi tienda</a>
-            </div>
+        <div class="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <nav aria-label="Ruta" class="crumbs justify-center"><a href="/">Canix</a><span aria-hidden="true">›</span><span>Tienda con pedidos por WhatsApp</span></nav>
+          <h1 class="mt-4 font-display text-4xl font-black leading-[1.05] tracking-tight text-navy sm:text-6xl dark:text-white">Tu tienda con pedidos por WhatsApp, <span class="text-gradient">con comprobantes y avisos</span></h1>
+          <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink/75 dark:text-white/75">Canix atiende a tus clientes, les muestra tu carta y toma el pedido completo. Si pagan por transferencia, la IA lee el comprobante y tú lo apruebas. Tu cliente recibe un aviso en cada paso.</p>
+          <div class="mt-8 flex flex-wrap justify-center gap-3">
+            <a href="/#demo" data-track="tienda_demo" class="brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-base font-bold text-white shadow-[0_14px_30px_-12px_rgba(75,92,246,0.9)] transition hover:-translate-y-0.5 hover:brightness-110">Empezar gratis</a>
+            <a href="/#planes" data-track="tienda_planes" class="inline-flex items-center gap-2 rounded-2xl border border-gray-medium bg-white px-6 py-3.5 text-base font-bold text-ink transition hover:-translate-y-0.5 hover:border-primary/40 dark:border-white/15 dark:bg-white/5 dark:text-white">Ver planes</a>
           </div>
-          <div class="relative mx-auto w-full max-w-sm">
-            <div class="relative rounded-[2.6rem] border-[10px] border-navy bg-[#efeae2] shadow-[0_40px_80px_-30px_rgba(27,33,96,0.55)] dark:border-[#1e2560]">
-              <div class="flex items-center gap-3 rounded-t-[1.9rem] bg-[#075e54] px-4 py-3 text-white">
-                <img src="/favicon.svg" alt="" width="36" height="36" class="h-9 w-9 rounded-full bg-white p-0.5" />
-                <div><p class="text-sm font-bold leading-tight">Canix</p><p class="text-[11px] text-white/75">en línea</p></div>
-              </div>
-              <div class="chat space-y-2.5 px-3 py-4 text-[13px] leading-snug text-[#111b21]">
-                <p class="bubble-me">Hola, ¿qué tienen que sea dulce pero no muy fuerte?</p>
-                <p class="bubble-bot">¡Hola! Te sugiero el <b>postre de maracuyá</b> (dulce y un poco ácido) o el <b>brownie</b> (dulce). ¿Cuál te gustaría?</p>
-                <p class="bubble-me">El brownie, dos por favor</p>
-                <p class="bubble-bot">Anotado. ¿Pagas en efectivo o por transferencia?</p>
-                <p class="bubble-me">Transferencia</p>
-                <p class="bubble-bot">Perfecto. Cuando hagas el pago, mándame aquí el comprobante.</p>
-              </div>
-            </div>
+          <p class="mt-4 text-sm font-semibold text-ink/60 dark:text-white/60">Sin tarjeta. El plan Free no vence.</p>
+        </div>
+      </section>
+
+      <section data-section="tienda_pruebas" class="py-14">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6">
+          <div class="mx-auto mb-10 max-w-3xl text-center">
+            <h2 class="font-display text-3xl font-black text-navy sm:text-4xl dark:text-white">Mira cómo funciona la tienda con pedidos</h2>
+            <p class="mt-3 text-lg text-ink/70 dark:text-white/70">Capturas reales del portal y una conversación de ejemplo por WhatsApp.</p>
           </div>
+          <!-- @include showcase-ventas -->
         </div>
       </section>
 
@@ -106,45 +95,45 @@
           <h2>Una carta que se entiende de un vistazo</h2>
           <ul>
             <li><strong>Foto de cada producto</strong>, para que el cliente vea lo que va a pedir.</li>
-            <li><strong>Descripciones de sabor</strong>: dulce, ácido, salado, picante y más.</li>
-            <li><strong>Ingredientes y alérgenos</strong> a la vista, para que nadie se lleve sorpresas.</li>
+            <li><strong>Sabores, ingredientes y alérgenos</strong> a la vista, para que nadie se lleve sorpresas.</li>
             <li><strong>Carta pública con enlace propio</strong>: la compartes en tus redes o en tu estado de WhatsApp.</li>
+            <li><strong>Sugerencias según el gusto</strong>: si alguien pide “algo dulce y no muy fuerte”, Canix revisa tu carta y le propone lo que encaja.</li>
           </ul>
 
-          <h2>Canix recomienda según el gusto de cada cliente</h2>
-          <p>Si alguien escribe “algo dulce y no muy fuerte” o “quiero algo picante”, Canix revisa tu carta y le sugiere productos que encajan con lo que busca. Vender mejor, sin que tengas que estar respondiendo mensaje por mensaje.</p>
-
-          <h2>Sube tu carta sin escribirla a mano</h2>
-          <ol>
-            <li><strong>Desde una foto, un PDF o un Excel</strong> de tu carta actual: Canix la lee y te propone los productos para que los revises.</li>
-            <li><strong>Fotos en bloque</strong>: sube las fotos de varios productos de una vez.</li>
-            <li><strong>Foto con IA, solo si falta</strong>: si un producto no tiene foto, puedes pedir una hecha con inteligencia artificial. Es opcional, nunca reemplaza una foto que ya subiste y tiene un tope mensual.</li>
-          </ol>
-
-          <h2>Pedidos por WhatsApp, del chat al portal</h2>
+          <h2>Pedidos con comprobante: la IA lee, tú apruebas</h2>
           <ol>
             <li>El cliente escribe, ve la carta y arma su pedido conversando.</li>
-            <li>Elige pagar en <strong>efectivo o por transferencia</strong>; si es transferencia, envía el <strong>comprobante</strong> por el mismo chat.</li>
-            <li>Tú ves y gestionas el pedido en el portal. Si además haces entregas, mira los <a href="/domicilios-por-whatsapp">domicilios por WhatsApp</a>.</li>
+            <li>Elige pagar en <strong>efectivo o por transferencia</strong>; si es transferencia, envía el comprobante por el mismo chat.</li>
+            <li>Canix <strong>lee el comprobante</strong> y te avisa lo que encontró. La decisión de aprobarlo o rechazarlo la toma siempre una persona de tu equipo.</li>
+            <li>Tu cliente recibe un aviso cuando el pedido se confirma, sale y se entrega.</li>
           </ol>
 
-          <h2>Preguntas frecuentes sobre la tienda</h2>
+          <h2>Sube tu carta sin escribirla a mano</h2>
+          <p>Cárgala desde una foto, un PDF o un Excel, o crea los productos uno a uno desde el portal. También puedes subir las fotos de varios productos de una vez.</p>
+
+          <h2>Plan del negocio con topes visibles</h2>
+          <p>En el portal ves cuánto llevas del mes en productos, pedidos y comprobantes frente al tope de tu plan. <strong>Free</strong> incluye hasta 30 productos y 30 pedidos al mes; <strong>Basic</strong> sube a 200 productos y 300 pedidos, equipo de 3 personas y lectura de comprobantes con IA; <strong>Premium</strong> no tiene topes. Mira la <a href="/#planes">tabla completa de planes</a>.</p>
+
+          <h2>Preguntas frecuentes</h2>
         </div>
         <div class="mt-6 space-y-3">
           <details class="faq" data-faq="tienda_carta"><summary>¿Cómo subo mi carta?</summary><p>Puedes cargarla desde una foto, un PDF o un Excel, o crear los productos uno a uno desde el portal. Las fotos de tus productos se pueden subir en bloque.</p></details>
-          <details class="faq" data-faq="tienda_foto"><summary>¿Qué pasa si un producto no tiene foto?</summary><p>Puedes subir tu foto. Si prefieres, y solo cuando falta, puedes pedir una foto hecha con inteligencia artificial; es opcional y tiene un tope mensual.</p></details>
           <details class="faq" data-faq="tienda_pago"><summary>¿Cómo pagan mis clientes?</summary><p>Con efectivo o por transferencia. En la transferencia el cliente envía el comprobante por el mismo chat.</p></details>
+          <details class="faq" data-faq="tienda_comprobante"><summary>¿La IA aprueba los pagos?</summary><p>No. La IA solo lee el comprobante y te avisa lo que encontró. Aprobar o rechazar el pago siempre lo decide una persona de tu equipo.</p></details>
+          <details class="faq" data-faq="tienda_avisos"><summary>¿Mi cliente se entera del estado de su pedido?</summary><p>Sí. Recibe un aviso por WhatsApp cuando el pedido se confirma, va en camino y se entrega. En los planes Basic y Premium puedes personalizar los avisos.</p></details>
+          <details class="faq" data-faq="tienda_gratis"><summary>¿Puedo probarla gratis?</summary><p>Sí. El plan Free es permanente y no pide tarjeta; tiene topes de uso que Basic y Premium amplían o quitan.</p></details>
           <details class="faq" data-faq="tienda_publica"><summary>¿Mis clientes pueden ver la carta sin escribirle a Canix?</summary><p>Sí. Tu carta tiene una página pública con su propio enlace que puedes compartir donde quieras.</p></details>
         </div>
+        <p class="mt-8 text-[15px] text-ink/65 dark:text-white/65">¿Prefieres agendar citas en vez de vender productos? Mira la <a class="font-semibold text-primary-dark underline dark:text-[#a9b4ff]" href="/agenda-de-citas-por-whatsapp">tienda con citas por WhatsApp</a>.</p>
       </article>
 
       <section data-section="tienda_cta" class="py-20">
         <div class="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <img src="/stickers/listo.webp" alt="" width="130" height="130" loading="lazy" class="mx-auto h-32 w-32" />
           <h2 class="mt-4 font-display text-3xl font-black text-navy sm:text-4xl dark:text-white">Que Canix atienda tus pedidos</h2>
-          <p class="mx-auto mt-4 max-w-xl text-lg text-ink/70 dark:text-white/70">Pruébalo gratis {{DEMO_HOURS}} horas o escríbenos y lo dejamos configurado para tu tienda.</p>
+          <p class="mx-auto mt-4 max-w-xl text-lg text-ink/70 dark:text-white/70">Crea tu cuenta gratis, sin tarjeta, o escríbenos y lo dejamos configurado para tu negocio.</p>
           <div class="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="/#demo" data-track="tienda_demo_final" class="brand-gradient inline-flex rounded-2xl px-7 py-4 font-bold text-white transition hover:-translate-y-0.5">Probar gratis</a>
+            <a href="/#demo" data-track="tienda_demo_final" class="brand-gradient inline-flex rounded-2xl px-7 py-4 font-bold text-white transition hover:-translate-y-0.5">Crear mi cuenta gratis</a>
             <a href="{{CONTACT_URL}}" target="_blank" rel="noopener" data-track="contact_tienda_final" class="inline-flex rounded-2xl border border-gray-medium bg-white px-7 py-4 font-bold transition hover:-translate-y-0.5 dark:border-white/15 dark:bg-white/5">Hablar con nosotros</a>
           </div>
         </div>

@@ -52,7 +52,7 @@ Reactions arrive separately as `onReaction`.
 concurrently) and tries, in order - the first that answers ends the turn:
 
 1. **Identity and access** - resolve the person by jid/lid; unknown numbers get a generic reply;
-   the first ever sender becomes the admin; demo codes activate demo accounts.
+   the first ever sender becomes the admin; demo codes activate permanent Free-plan accounts (no 24 h trial).
 2. **Quick answers** - a bare number answering a numbered question, or "sí"/"no" quoted on a
    reminder (see *Quick answers* below).
 3. **Admin-only** - sticker pack uploads and naming; test mode commands.

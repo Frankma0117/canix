@@ -96,9 +96,9 @@ export function PromoPage() {
 
       <Tabs<PromoMedia | 'studio'>
         tabs={[
-          { id: 'video', label: '🎬 Videos', count: count('video') },
-          { id: 'image', label: '🖼️ Imágenes', count: count('image') },
-          { id: 'studio', label: '🎞️ Taller' },
+          { id: 'video', label: 'Videos', count: count('video') },
+          { id: 'image', label: 'Imágenes', count: count('image') },
+          { id: 'studio', label: 'Taller' },
         ]}
         active={tab}
         onChange={setTab}

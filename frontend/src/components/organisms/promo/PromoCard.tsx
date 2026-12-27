@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Download, History, RefreshCw, Trash2, Wand2, X } from 'lucide-react';
+import { Ban, Check, Copy, Download, History, RefreshCw, TriangleAlert, Trash2, Wand2, X } from 'lucide-react';
 import type { Api } from '../../../services/api.ts';
 import { errMsg } from '../../../services/api.ts';
 import type { PromoItem } from '../../../types/promo.ts';
@@ -10,8 +10,8 @@ import { Input, Label, Select, Textarea } from '../../atoms/Input.tsx';
 import { StagePreview } from './StagePreview.tsx';
 import { useToast } from '../../molecules/Toast.tsx';
 
-const KIND: Record<string, string> = { ad: '📣 Anuncio', howto: '🧭 Cómo funciona', feature: '⭐ Función' };
-const FORMAT: Record<string, string> = { vertical: '📱 Vertical', landscape: '🖥️ Horizontal', square: '⬛ Cuadrado', story: '📱 Historia' };
+const KIND: Record<string, string> = { ad: 'Anuncio', howto: 'Cómo funciona', feature: 'Función' };
+const FORMAT: Record<string, string> = { vertical: 'Vertical', landscape: 'Horizontal', square: 'Cuadrado', story: 'Historia' };
 const LAYOUT: Record<string, string> = { chat: 'con chat', features: 'con beneficios', mascot: 'con la mascota' };
 const STATUS: Record<string, [string, Tone]> = {
   pending: ['En cola', 'neutral'],
@@ -76,7 +76,7 @@ export function PromoCard({ api, item, voices, defaultVoice, onChange }: { api: 
           <RefreshCw size={14} className="animate-spin" /> {item.detail || 'En cola'}
         </p>
       )}
-      {item.status === 'error' && <p className="rounded-xl bg-error/10 px-3 py-2 text-sm text-red-700 dark:text-red-300">⚠️ {item.detail}</p>}
+      {item.status === 'error' && <p className="rounded-xl bg-error/10 px-3 py-2 text-sm text-red-700 dark:text-red-300">{item.detail}</p>}
 
       {file && !busy && (
         <>
@@ -150,7 +150,7 @@ export function PromoCard({ api, item, voices, defaultVoice, onChange }: { api: 
             <ul className="space-y-1 rounded-xl bg-warning/10 px-3 py-2 text-xs text-gray-dark">
               {qa.map((q, i) => (
                 <li key={i}>
-                  {q.level === 'error' ? '⛔' : '⚠️'} {q.msg}
+                  {q.level === 'error' ? <Ban size={13} className="mr-1 inline-block align-[-0.15em]" /> : <TriangleAlert size={13} className="mr-1 inline-block align-[-0.15em]" />}{q.msg}
                 </li>
               ))}
             </ul>
@@ -158,7 +158,7 @@ export function PromoCard({ api, item, voices, defaultVoice, onChange }: { api: 
 
           {item.media === 'video' && item.content.scenes && (
             <details className="text-sm">
-              <summary className="cursor-pointer font-semibold text-ink dark:text-white">✏️ Corregir el guion y volver a grabar</summary>
+              <summary className="cursor-pointer font-semibold text-ink dark:text-white">Corregir el guion y volver a grabar</summary>
               <div className="mt-3 grid gap-3">
                 <div className="rounded-xl bg-gray-medium/40 p-3">
                   <Label htmlFor={`a-${item.id}`}>Pide un cambio con tus palabras</Label>
@@ -184,7 +184,7 @@ export function PromoCard({ api, item, voices, defaultVoice, onChange }: { api: 
                       {live && (
                         <>
                           <Button size="sm" variant="ghost" onClick={() => setSound(!sound)}>
-                            {sound ? '🔊 Con voz y música' : '🔇 Sin sonido'}
+                            {sound ? 'Con voz y música' : 'Sin sonido'}
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => setLive(null)}>
                             Ocultar
@@ -257,7 +257,7 @@ export function PromoCard({ api, item, voices, defaultVoice, onChange }: { api: 
 
           {item.media === 'image' && (
             <details className="text-sm">
-              <summary className="cursor-pointer font-semibold text-ink dark:text-white">✏️ Corregir los textos de la imagen</summary>
+              <summary className="cursor-pointer font-semibold text-ink dark:text-white">Corregir los textos de la imagen</summary>
               <div className="mt-3 grid gap-3">
                 <div>
                   <Label>Titular</Label>

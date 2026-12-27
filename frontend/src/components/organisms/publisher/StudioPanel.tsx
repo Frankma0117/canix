@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../atoms/EmojiIcon.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Download, Pencil, RotateCw, Send, Sparkles, Star, Trash2, X } from 'lucide-react';
 import type { Api } from '../../../services/api.ts';
@@ -186,7 +187,7 @@ function Creator({ api, status, onCreated }: { api: Api; status: StudioStatus; o
         {KINDS.map((k) => (
           <button key={k.id} type="button" onClick={() => pick(k.id)} className={`rounded-2xl border-2 p-3 text-left transition-all ${kind === k.id ? 'border-primary bg-primary/5' : 'border-gray-medium hover:border-primary/40 dark:border-white/10'}`}>
             <p className="font-display font-extrabold text-ink dark:text-white">
-              {k.icon} {k.label}
+              <EmojiIcon emoji={k.icon} size={16} className="mr-1.5 text-primary" />{k.label}
             </p>
             <p className="mt-0.5 text-xs text-gray-dark">{k.hint}</p>
           </button>
@@ -207,7 +208,7 @@ function Creator({ api, status, onCreated }: { api: Api; status: StudioStatus; o
           <Label>Diseño</Label>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={chip(layout === 'auto')} onClick={() => setLayout('auto')}>
-              ✨ Variado
+              Variado
             </button>
             {layouts.map((l) => (
               <button key={l.key} type="button" className={chip(layout === l.key)} onClick={() => setLayout(l.key)}>

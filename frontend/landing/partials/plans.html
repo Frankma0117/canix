@@ -1,0 +1,98 @@
+        <div data-tabs>
+          <div role="tablist" aria-label="Producto" class="mx-auto flex max-w-full flex-wrap justify-center gap-2">
+            <button type="button" role="tab" id="tab-pl-personal" aria-controls="panel-pl-personal" aria-selected="true" data-tab="pl-personal" data-track="plan_tab_personal" class="ptab"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Asistente personal</span></button>
+            <button type="button" role="tab" id="tab-pl-tienda" aria-controls="panel-pl-tienda" aria-selected="false" data-tab="pl-tienda" data-track="plan_tab_tienda" class="ptab"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg><span>Tienda con pedidos</span></button>
+            <button type="button" role="tab" id="tab-pl-citas" aria-controls="panel-pl-citas" aria-selected="false" data-tab="pl-citas" data-track="plan_tab_citas" class="ptab"><svg class="ic" aria-hidden="true"><use href="#i-calendar-check"/></svg><span>Tienda con citas</span></button>
+          </div>
+          <div class="mt-8">
+          <div role="tabpanel" id="panel-pl-personal" aria-labelledby="tab-pl-personal" data-tab-panel="pl-personal">
+            <div class="mb-6 grid gap-3 md:grid-cols-3">
+              <div class="plan-sum"><b>Free</b><p>Lo esencial para empezar: recordatorios, tareas, notas y enlaces, con portal web.</p></div>
+              <div class="plan-sum plan-sum-featured"><b>Basic</b><p>Free más rutinas, medicamentos, ejercicios, biblioteca, comidas, contactos y envío de mensajes, con topes más amplios.</p></div>
+              <div class="plan-sum"><b>Premium</b><p>Todo el asistente personal sin topes. Las llamadas y la voz natural se activan aparte.</p></div>
+            </div><div class="pt-wrap"><table class="pt">
+              <caption class="sr-only">Asistente personal: qué incluye cada plan</caption>
+              <thead><tr><th scope="col"><span class="sr-only">Qué incluye</span></th>
+                <th scope="col"><span class="pt-name">Free</span><span class="pt-price">Gratis</span></th>
+                <th scope="col" class="pt-featured"><span class="pt-name">Basic</span><span class="pt-price">A cotizar</span></th>
+                <th scope="col"><span class="pt-name">Premium</span><span class="pt-price">A cotizar</span></th></tr></thead>
+              <tbody>
+                <tr class="pt-group"><th colspan="4" scope="colgroup">Incluido desde Free</th></tr>
+                <tr><th scope="row">Recordatorios activos</th><td>10</td><td>50</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Tareas abiertas</th><td>5</td><td>30</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Notas</th><td>30</td><td>200</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Enlaces</th><td>30</td><td>200</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Listas</th><td>3</td><td>20</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Portal web</th><td><svg class="ic pt-ok" role="img" aria-label="Incluido"><use href="#i-check"/></svg></td><td><svg class="ic pt-ok" role="img" aria-label="Incluido"><use href="#i-check"/></svg></td><td><svg class="ic pt-ok" role="img" aria-label="Incluido"><use href="#i-check"/></svg></td></tr>
+                <tr class="pt-group"><th colspan="4" scope="colgroup">Se desbloquea con Basic</th></tr>
+                <tr><th scope="row">Rutinas y hábitos</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>10</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Medicamentos</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>10</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Ejercicios</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>150</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Comidas planeadas</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>60</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Recetas</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>50</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Biblioteca (títulos)</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>100</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Contactos</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>20</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Mensajes enviados por mes</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>50</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Resúmenes</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td><svg class="ic pt-ok" role="img" aria-label="Incluido"><use href="#i-check"/></svg></td><td><svg class="ic pt-ok" role="img" aria-label="Incluido"><use href="#i-check"/></svg></td></tr>
+              </tbody>
+            </table></div>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a href="/#demo" data-track="plan_free_personal" class="brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 font-bold text-white shadow-[0_14px_30px_-12px_rgba(75,92,246,0.9)] transition hover:-translate-y-0.5 hover:brightness-110">Empezar gratis con Free</a>
+              <a href="{{CONTACT_URL}}" target="_blank" rel="noopener" data-track="contact_plan_personal" class="plan-btn">Cotizar Basic o Premium por WhatsApp</a>
+            </div>
+          </div>
+          <div role="tabpanel" id="panel-pl-tienda" aria-labelledby="tab-pl-tienda" data-tab-panel="pl-tienda" hidden>
+            <div class="mb-6 grid gap-3 md:grid-cols-3">
+              <div class="plan-sum"><b>Free</b><p>Para arrancar: hasta 30 productos y 30 pedidos al mes. Sin lectura de comprobantes con IA.</p></div>
+              <div class="plan-sum plan-sum-featured"><b>Basic</b><p>Más catálogo y pedidos, equipo de 3 personas, comprobantes leídos con IA, avisos personalizados e importación de catálogo.</p></div>
+              <div class="plan-sum"><b>Premium</b><p>Sin topes en productos, pedidos, clientes, equipo ni comprobantes.</p></div>
+            </div><div class="pt-wrap"><table class="pt">
+              <caption class="sr-only">Tienda con pedidos: qué incluye cada plan</caption>
+              <thead><tr><th scope="col"><span class="sr-only">Qué incluye</span></th>
+                <th scope="col"><span class="pt-name">Free</span><span class="pt-price">Gratis</span></th>
+                <th scope="col" class="pt-featured"><span class="pt-name">Basic</span><span class="pt-price">A cotizar</span></th>
+                <th scope="col"><span class="pt-name">Premium</span><span class="pt-price">A cotizar</span></th></tr></thead>
+              <tbody>
+                <tr class="pt-group"><th colspan="4" scope="colgroup">Incluido desde Free</th></tr>
+                <tr><th scope="row">Productos</th><td>30</td><td>200</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Pedidos por mes</th><td>30</td><td>300</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Clientes</th><td>50</td><td>500</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Personas en el equipo</th><td>1</td><td>3</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr class="pt-group"><th colspan="4" scope="colgroup">Se desbloquea con Basic</th></tr>
+                <tr><th scope="row">Comprobantes leídos con IA por mes</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>100</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Avisos personalizados</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>6</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Importar catálogo por mes</th><td><svg class="ic pt-x" role="img" aria-label="No incluido"><use href="#i-x"/></svg></td><td>5</td><td><span class="pt-inf">Sin tope</span></td></tr>
+              </tbody>
+            </table></div>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a href="/#demo" data-track="plan_free_tienda" class="brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 font-bold text-white shadow-[0_14px_30px_-12px_rgba(75,92,246,0.9)] transition hover:-translate-y-0.5 hover:brightness-110">Empezar gratis con Free</a>
+              <a href="{{CONTACT_URL}}" target="_blank" rel="noopener" data-track="contact_plan_tienda" class="plan-btn">Cotizar Basic o Premium por WhatsApp</a>
+            </div>
+          </div>
+          <div role="tabpanel" id="panel-pl-citas" aria-labelledby="tab-pl-citas" data-tab-panel="pl-citas" hidden>
+            <div class="mb-6 grid gap-3 md:grid-cols-3">
+              <div class="plan-sum"><b>Free</b><p>Para arrancar: 1 profesional, 5 servicios y 30 citas al mes.</p></div>
+              <div class="plan-sum plan-sum-featured"><b>Basic</b><p>Hasta 5 profesionales, 30 servicios, 300 citas al mes y un equipo de 3 personas.</p></div>
+              <div class="plan-sum"><b>Premium</b><p>Sin topes en profesionales, servicios, citas, clientes ni equipo.</p></div>
+            </div><div class="pt-wrap"><table class="pt">
+              <caption class="sr-only">Tienda con citas: qué incluye cada plan</caption>
+              <thead><tr><th scope="col"><span class="sr-only">Qué incluye</span></th>
+                <th scope="col"><span class="pt-name">Free</span><span class="pt-price">Gratis</span></th>
+                <th scope="col" class="pt-featured"><span class="pt-name">Basic</span><span class="pt-price">A cotizar</span></th>
+                <th scope="col"><span class="pt-name">Premium</span><span class="pt-price">A cotizar</span></th></tr></thead>
+              <tbody>
+                <tr class="pt-group"><th colspan="4" scope="colgroup">Incluido desde Free</th></tr>
+                <tr><th scope="row">Profesionales</th><td>1</td><td>5</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Servicios</th><td>5</td><td>30</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Citas por mes</th><td>30</td><td>300</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Clientes</th><td>50</td><td>500</td><td><span class="pt-inf">Sin tope</span></td></tr>
+                <tr><th scope="row">Personas en el equipo</th><td>1</td><td>3</td><td><span class="pt-inf">Sin tope</span></td></tr>
+              </tbody>
+            </table></div>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a href="/#demo" data-track="plan_free_citas" class="brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 font-bold text-white shadow-[0_14px_30px_-12px_rgba(75,92,246,0.9)] transition hover:-translate-y-0.5 hover:brightness-110">Empezar gratis con Free</a>
+              <a href="{{CONTACT_URL}}" target="_blank" rel="noopener" data-track="contact_plan_citas" class="plan-btn">Cotizar Basic o Premium por WhatsApp</a>
+            </div>
+          </div>
+          </div>
+        </div>

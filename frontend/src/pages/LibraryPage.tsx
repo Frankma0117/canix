@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../components/atoms/EmojiIcon.tsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Search, Pencil, Trash2, ExternalLink, Check, Clapperboard } from 'lucide-react';
 import { useApi, errMsg } from '../services/api.ts';
@@ -32,7 +33,7 @@ const GROUPINGS: { id: Grouping; label: string }[] = [
 function groupKey(item: MediaItem, grouping: Grouping): string {
   if (grouping === 'genre') return item.genre?.trim() || 'Sin género';
   if (grouping === 'creator') return item.creator?.trim() || 'Sin autor';
-  if (grouping === 'kind') return `${MEDIA_KIND_INFO[item.kind].emoji} ${MEDIA_KIND_INFO[item.kind].label}`;
+  if (grouping === 'kind') return MEDIA_KIND_INFO[item.kind].label;
   if (grouping === 'status') return item.checked ? 'Ya los viste / escuchaste' : 'Pendientes';
   return item.list_name;
 }
@@ -151,15 +152,15 @@ export function LibraryPage() {
       render: (i) => (
         <div className="min-w-0">
           <p className={`font-semibold text-ink dark:text-white ${i.checked ? 'opacity-60' : ''}`}>
-            {MEDIA_KIND_INFO[i.kind].emoji} {i.title}
+            <EmojiIcon emoji={MEDIA_KIND_INFO[i.kind].emoji} size={14} className="mr-1.5" />{i.title}
             {i.year && <span className="ml-1 font-normal text-gray-dark">({i.year})</span>}
           </p>
           <p className="text-xs text-gray-dark md:hidden">{[i.creator, i.genre].filter(Boolean).join(' · ')}</p>
           {i.summary && <p className="mt-0.5 line-clamp-2 text-xs text-ink/70 dark:text-white/60">{i.summary}</p>}
-          {i.notes && <p className="mt-0.5 text-xs text-ink/70 dark:text-white/60">📝 {i.notes}</p>}
+          {i.notes && <p className="mt-0.5 text-xs text-ink/70 dark:text-white/60">{i.notes}</p>}
           {i.related_notes.map((n) => (
             <p key={n.id} className="mt-0.5 line-clamp-1 text-xs text-primary-dark dark:text-indigo-200">
-              💡 {n.title ? `${n.title}: ` : ''}
+              {n.title ? `${n.title}: ` : ''}
               {n.content}
             </p>
           ))}
@@ -211,7 +212,7 @@ export function LibraryPage() {
     >
       {error && <Notice tone="error">{error}</Notice>}
       <Tabs<KindTab>
-        tabs={[{ id: 'all', label: '📚 Todo', count: counts.all ?? 0 }, ...MEDIA_KINDS.map((k) => ({ id: k, label: `${MEDIA_KIND_INFO[k].emoji} ${MEDIA_KIND_INFO[k].label}`, count: counts[k] ?? 0 }))]}
+        tabs={[{ id: 'all', label: 'Todo', count: counts.all ?? 0 }, ...MEDIA_KINDS.map((k) => ({ id: k, label: <><EmojiIcon emoji={MEDIA_KIND_INFO[k].emoji} size={14} /> {MEDIA_KIND_INFO[k].label}</>, count: counts[k] ?? 0 }))]}
         active={kind}
         onChange={(k) => {
           setKind(k);

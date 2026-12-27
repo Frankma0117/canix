@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Check, Plus, Trash2, X } from 'lucide-react';
 import { errMsg, type Api } from '../../../services/api.ts';
 import type { Callout, Pose, Scene, StudioResponse, StudioVideo, VideoSpec } from '../../../types/video-studio.ts';
 import { Notice } from '../../molecules/Notice.tsx';
@@ -327,10 +327,10 @@ function VideoCard({ api, video, available, onItems, onEdit, onReload }: { api: 
         {video.status === 'review' && (
           <>
             <Button size="sm" loading={busy} disabled={!available} onClick={() => run(() => post('approve'), 'Se puso a generar la versión final; al terminar se guarda en DigitalOcean.')}>
-              👍 Aprobar y generar versión final
+              <Check size={14} /> Aprobar y generar versión final
             </Button>
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => post('discard'))}>
-              👎 Descartar
+              <X size={14} /> Descartar
             </Button>
           </>
         )}

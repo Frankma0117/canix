@@ -28,7 +28,6 @@ const SITE_PAGES: SitePage[] = [
   { path: '/', dir: '', changefreq: 'weekly', priority: 1.0 },
   { path: '/agenda-de-citas-por-whatsapp', dir: 'agenda-de-citas-por-whatsapp', changefreq: 'monthly', priority: 0.9 },
   { path: '/tienda-y-pedidos-por-whatsapp', dir: 'tienda-y-pedidos-por-whatsapp', changefreq: 'monthly', priority: 0.9 },
-  { path: '/domicilios-por-whatsapp', dir: 'domicilios-por-whatsapp', changefreq: 'monthly', priority: 0.9 },
   { path: '/recordatorios-por-whatsapp', dir: 'recordatorios-por-whatsapp', changefreq: 'monthly', priority: 0.9 },
   { path: '/rutinas-y-habitos', dir: 'rutinas-y-habitos', changefreq: 'monthly', priority: 0.8 },
   { path: '/privacidad', dir: 'privacidad', changefreq: 'yearly', priority: 0.3 },
@@ -159,7 +158,6 @@ function pageHtml(p: SitePage): string | null {
     .replaceAll('{{ORIGIN}}', attr(siteOrigin()))
     .replaceAll('{{CONTACT_URL}}', attr(contactUrl()))
     .replaceAll('{{CONTACT_PHONE}}', g.contactWhatsapp)
-    .replaceAll('{{DEMO_HOURS}}', String(g.demoHours))
     .replaceAll('{{SAME_AS}}', sameAs)
     .replaceAll('{{LEGAL_NAME}}', attr(g.legalName))
     .replaceAll('{{LEGAL_ID}}', g.legalId.trim() ? `, identificado con ${attr(g.legalId.trim())}` : '')
@@ -196,23 +194,22 @@ function llmsTxt(): string {
   const u = pageUrl;
   return `# Canix
 
-> Canix es un asistente personal con inteligencia artificial que funciona dentro de WhatsApp, en español, hecho en Colombia para Latinoamérica. Las personas le escriben o le mandan notas de voz y Canix organiza recordatorios, rutinas y hábitos, tareas, notas, links, contactos, comidas y la agenda de citas de profesionales. Incluye un portal web. Se puede probar gratis por ${env.growth.demoHours} horas.
+> Canix es un asistente con inteligencia artificial que funciona dentro de WhatsApp, en español, hecho en Colombia para Latinoamérica. Tiene tres productos: asistente personal (recordatorios, rutinas y hábitos, tareas, notas, links), tienda con productos para tomar pedidos y tienda con servicios para agendar citas. Incluye un portal web. Tiene un plan Free permanente (con topes de uso); los planes Basic y Premium amplían o quitan los topes.
 
 ## Páginas
-- [Inicio](${u('/')}): qué es Canix, funciones, modos, planes, demo gratis y preguntas frecuentes.
+- [Inicio](${u('/')}): qué es Canix, los tres productos, planes Free/Basic/Premium, cuenta gratis y preguntas frecuentes.
 - [Recordatorios por WhatsApp](${u('/recordatorios-por-whatsapp')}): recordatorios únicos, recurrentes, flexibles, temporizadores, fechas importantes y llamadas telefónicas.
 - [Rutinas y hábitos](${u('/rutinas-y-habitos')}): seguimiento de hábitos con chequeo diario, rachas, historial, ejercicios, premios y resumen semanal.
-- [Agenda de citas por WhatsApp](${u('/agenda-de-citas-por-whatsapp')}): para psicólogos, médicos, odontólogos, estéticas, coaches y entrenadores; los clientes piden cita por WhatsApp y ambos reciben recordatorios.
-- [Tienda y pedidos por WhatsApp](${u('/tienda-y-pedidos-por-whatsapp')}): carta con foto, sabores, ingredientes y alérgenos; sugerencias según el gusto del cliente; pedidos con efectivo o transferencia.
-- [Domicilios por WhatsApp](${u('/domicilios-por-whatsapp')}): pedidos agrupados por cercanía, repartidores que reciben el lote por WhatsApp y empresas de domicilios con varios aliados.
+- [Agenda de citas por WhatsApp](${u('/agenda-de-citas-por-whatsapp')}): tienda con servicios: profesionales, servicios y agenda; los clientes piden cita por WhatsApp y reciben confirmación y recordatorio.
+- [Tienda con pedidos por WhatsApp](${u('/tienda-y-pedidos-por-whatsapp')}): carta con foto, sabores y alérgenos; pedidos con efectivo o transferencia; comprobantes leídos con IA y aprobados por una persona; avisos al cliente en cada paso.
 - [Política de privacidad](${u('/privacidad')})
 - [Términos y condiciones](${u('/terminos')})
 
 ## Datos clave
 - Funciona en: WhatsApp (sin instalar apps) y portal web.
 - Idioma: español.
-- Modos: cada cuenta usa un solo modo (personal, tienda, agenda, empresa de domicilios o moda); solo se combinan personal+tienda, personal+agenda y tienda+agenda.
-- Planes: Personal, Profesional y Familias/Equipos, además de modos para tiendas y domicilios; se cotizan por WhatsApp. Extras opcionales: llamadas telefónicas y voz natural.
+- Productos: asistente personal, tienda con pedidos y tienda con citas.
+- Planes: Free (gratis, permanente), Basic y Premium (sin topes) para cada producto; Basic y Premium se cotizan por WhatsApp. Extras opcionales: llamadas telefónicas y voz natural.
 - Contacto: ${contactUrl()}
 `;
 }
@@ -249,6 +246,11 @@ async function pingIndexNow(): Promise<void> {
 // ---------- routes ----------
 
 export function registerSiteRoutes(app: Express): void {
+  // The delivery page is no longer published: keep its address alive for old links and search results.
+  app.get(['/domicilios-por-whatsapp', `${LANDING_PATH}/domicilios-por-whatsapp`], (_req, res) =>
+    res.redirect(301, pageUrl('/tienda-y-pedidos-por-whatsapp')),
+  );
+
   // Old /conoce URLs: one canonical address per page once the site has its own domain.
   app.get([LANDING_PATH, `${LANDING_PATH}/*rest`], (req: Request, res: Response, next: NextFunction) => {
     if (!env.growth.landingUrl) return next();

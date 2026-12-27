@@ -100,7 +100,7 @@ export function MedicationForm({
           >
             {Object.entries(kinds).map(([id, k]) => (
               <option key={id} value={id}>
-                {k.emoji} {k.label}
+                {k.label}
               </option>
             ))}
           </Select>
@@ -148,7 +148,7 @@ export function MedicationForm({
         </div>
         <Hint>
           {water
-            ? `Meta: ${draft.times.filter(Boolean).length} vasos al día. A cada hora Canix te escribe «💧 hora de tomar agua»; cada 👍 suma un vaso.`
+            ? `Meta: ${draft.times.filter(Boolean).length} vasos al día. A cada hora Canix te escribe «hora de tomar agua»; cada 👍 suma un vaso.`
             : 'A cada hora Canix te escribe «toca tomar…» por WhatsApp y lo confirmas con 👍 o 👎.'}
         </Hint>
       </div>

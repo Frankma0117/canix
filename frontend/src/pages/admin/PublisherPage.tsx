@@ -103,12 +103,12 @@ export function PublisherPage() {
 
       <Tabs<Tab>
         tabs={[
-          { id: 'queue', label: '🗓️ Cola', count: data?.posts.length },
-          { id: 'new', label: '✨ Nueva', count: data?.assets.length },
-          { id: 'studio', label: '🎨 Estudio' },
-          { id: 'auto', label: '⚡ Automático', count: data?.awaiting || undefined },
-          { id: 'brand', label: '🗣️ Marca' },
-          { id: 'accounts', label: '🔗 Cuentas', count: connected },
+          { id: 'queue', label: 'Cola', count: data?.posts.length },
+          { id: 'new', label: 'Nueva', count: data?.assets.length },
+          { id: 'studio', label: 'Estudio' },
+          { id: 'auto', label: 'Automático', count: data?.awaiting || undefined },
+          { id: 'brand', label: 'Marca' },
+          { id: 'accounts', label: 'Cuentas', count: connected },
         ]}
         active={tab}
         onChange={setTab}

@@ -156,7 +156,7 @@ export function ConnectionPage() {
 
         {status && status.connected && (
           <p className="text-sm text-gray-dark">
-            El bot está en línea y respondiendo por WhatsApp. 🎉
+            El bot está en línea y respondiendo por WhatsApp.
           </p>
         )}
 

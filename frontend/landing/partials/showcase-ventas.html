@@ -1,0 +1,63 @@
+    <!-- Tienda con pedidos: pruebas reales (capturas) + chat. Generado; mismo markup en home y en /tienda-y-pedidos-por-whatsapp -->
+    <div class="showcase" data-tabs>
+      <div class="grid items-start gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
+        <div role="tablist" aria-label="Pruebas de la tienda con pedidos" class="space-y-2">
+          <button type="button" role="tab" id="tab-v-pedidos" aria-controls="panel-v-pedidos" aria-selected="true" data-tab="v-pedidos" data-track="proof_v_pedidos" class="proof">
+            <span class="proof-ic"><svg class="ic" aria-hidden="true"><use href="#i-bell-ring"/></svg></span>
+            <span class="min-w-0"><b>Aviso al cliente en cada paso</b><small class="tab-desc">Cada pedido muestra cliente, productos, total y estado. Al confirmarlo, enviarlo o entregarlo, tu cliente recibe el aviso por WhatsApp sin que escribas nada.</small></span>
+          </button>
+          <button type="button" role="tab" id="tab-v-comprobantes" aria-controls="panel-v-comprobantes" aria-selected="false" data-tab="v-comprobantes" data-track="proof_v_comprobantes" class="proof">
+            <span class="proof-ic"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>
+            <span class="min-w-0"><b>Comprobantes: la IA lee, tú apruebas</b><small class="tab-desc">El cliente manda la foto de su transferencia por el mismo chat. Canix lee el monto y los datos y te avisa; la decisión final siempre es de una persona de tu equipo.</small></span>
+          </button>
+          <button type="button" role="tab" id="tab-v-productos" aria-controls="panel-v-productos" aria-selected="false" data-tab="v-productos" data-track="proof_v_productos" class="proof">
+            <span class="proof-ic"><svg class="ic" aria-hidden="true"><use href="#i-shopping-bag"/></svg></span>
+            <span class="min-w-0"><b>Carta con fotos, sabores y alérgenos</b><small class="tab-desc">Tu catálogo con foto, precio, sabores, ingredientes y alérgenos. Sube la carta desde una foto, un PDF o un Excel y Canix la organiza.</small></span>
+          </button>
+          <button type="button" role="tab" id="tab-v-plan" aria-controls="panel-v-plan" aria-selected="false" data-tab="v-plan" data-track="proof_v_plan" class="proof">
+            <span class="proof-ic"><svg class="ic" aria-hidden="true"><use href="#i-bar-chart"/></svg></span>
+            <span class="min-w-0"><b>Plan del negocio con topes visibles</b><small class="tab-desc">Ves cuánto llevas del mes en productos, pedidos y comprobantes frente al tope de tu plan, y qué desbloquea pasar a Basic o Premium.</small></span>
+          </button>
+        </div>
+        <div>
+        <div role="tabpanel" id="panel-v-pedidos" aria-labelledby="tab-v-pedidos" data-tab-panel="v-pedidos">
+          <div class="shot"><div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>canix.cania.app/app</span></div><picture><source media="(prefers-color-scheme: dark)" srcset="/landing/img/negocios/ventas-pedidos-d-oscuro.webp" /><img src="/landing/img/negocios/ventas-pedidos-d-claro.webp" alt="Pantalla de pedidos de Brasa Burger en el portal de Canix, con pestañas por confirmar, por enviar, enviados y entregados, y el total de cada pedido" width="1440" height="900" loading="lazy" decoding="async" class="block h-auto w-full" /></picture></div><div class="phone-frame shot-phone"><picture><source media="(prefers-color-scheme: dark)" srcset="/landing/img/negocios/ventas-pedidos-m-oscuro.webp" /><img src="/landing/img/negocios/ventas-pedidos-m-claro.webp" alt="Lista de pedidos de Brasa Burger en el celular, con cliente, productos y total de cada pedido" width="780" height="1688" loading="lazy" decoding="async" class="block h-auto w-full" /></picture></div></div>
+        </div>
+        <div role="tabpanel" id="panel-v-comprobantes" aria-labelledby="tab-v-comprobantes" data-tab-panel="v-comprobantes" hidden>
+          <div class="shot"><div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>canix.cania.app/app</span></div><picture><source media="(prefers-color-scheme: dark)" srcset="/landing/img/negocios/ventas-comprobantes-d-oscuro.webp" /><img src="/landing/img/negocios/ventas-comprobantes-d-claro.webp" alt="Pantalla de comprobantes de pago en el portal de Canix, con la lectura de la IA y los botones para aprobar o rechazar" width="1440" height="900" loading="lazy" decoding="async" class="block h-auto w-full" /></picture></div><div class="phone-frame shot-phone"><picture><source media="(prefers-color-scheme: dark)" srcset="/landing/img/negocios/ventas-comprobantes-m-oscuro.webp" /><img src="/landing/img/negocios/ventas-comprobantes-m-claro.webp" alt="Comprobantes de pago por revisar en el celular, con el monto leído por la IA" width="780" height="1688" loading="lazy" decoding="async" class="block h-auto w-full" /></picture></div></div>
+        </div>
+        <div role="tabpanel" id="panel-v-productos" aria-labelledby="tab-v-productos" data-tab-panel="v-productos" hidden>
+          <div class="shot"><div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>canix.cania.app/app</span></div><picture><source media="(prefers-color-scheme: dark)" srcset="/landing/img/negocios/ventas-productos-d-oscuro.webp" /><img src="/landing/img/negocios/ventas-productos-d-claro.webp" alt="Catálogo de productos de Brasa Burger en el portal de Canix, con foto, precio y categoría de cada producto" width="1440" height="900" loading="lazy" decoding="async" class="block h-auto w-full" /></picture></div><div class="phone-frame shot-phone"><picture><source media="(prefers-color-scheme: dark)" srcset="/landing/img/negocios/ventas-productos-m-oscuro.webp" /><img src="/landing/img/negocios/ventas-productos-m-claro.webp" alt="Catálogo de productos en el celular, con foto y precio de cada producto" width="780" height="1688" loading="lazy" decoding="async" class="block h-auto w-full" /></picture></div></div>
+        </div>
+        <div role="tabpanel" id="panel-v-plan" aria-labelledby="tab-v-plan" data-tab-panel="v-plan" hidden>
+          <div class="shot"><div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>canix.cania.app/app</span></div><picture><source media="(prefers-color-scheme: dark)" srcset="/landing/img/negocios/ventas-plan-d-oscuro.webp" /><img src="/landing/img/negocios/ventas-plan-d-claro.webp" alt="Pantalla del plan del negocio en Canix, con barras de uso de productos, pedidos y comprobantes frente a los topes del plan" width="1440" height="900" loading="lazy" decoding="async" class="block h-auto w-full" /></picture></div><div class="phone-frame shot-phone"><picture><source media="(prefers-color-scheme: dark)" srcset="/landing/img/negocios/ventas-plan-m-oscuro.webp" /><img src="/landing/img/negocios/ventas-plan-m-claro.webp" alt="Plan del negocio en el celular, con barras de uso frente a los topes del plan" width="780" height="1688" loading="lazy" decoding="async" class="block h-auto w-full" /></picture></div></div>
+        </div>
+        </div>
+      </div>
+      <div class="mt-14 grid items-center gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
+        <div class="wa-phone" role="img" aria-label="Conversación de WhatsApp: un cliente pide, paga por transferencia y recibe los avisos de confirmado, en camino y entregado">
+          <div class="wa-head"><span class="wa-avatar">B</span><div><p class="text-sm font-bold leading-tight">Brasa Burger</p><p class="text-[11px] text-white/75">cuenta de empresa</p></div></div>
+          <div class="wa-body">
+            <p class="wa-out">Hola, quiero pedir 2 Papas Criollas, 3 Combo Brasa, 3 Copa de Helado.<svg class="tick" viewBox="0 0 18 18" aria-hidden="true"><path d="M1.5 9.5 5.5 13.5 12.5 5M7.5 11.5l1.5 1.5L16.5 5"/></svg></p>
+            <p class="wa-in">¡Hola, Felipe! Listo, tu pedido #29 queda en $138.000. ¿Pagas por transferencia o en efectivo?</p>
+            <p class="wa-out">Por transferencia, ya te envío el comprobante.<svg class="tick" viewBox="0 0 18 18" aria-hidden="true"><path d="M1.5 9.5 5.5 13.5 12.5 5M7.5 11.5l1.5 1.5L16.5 5"/></svg></p>
+            <p class="wa-in">Recibimos tu comprobante y el pago quedó verificado. Tu pedido #29 fue confirmado.</p>
+            <p class="wa-in">Tu pedido #29 va en camino.</p>
+            <p class="wa-in">Tu pedido #29 fue entregado. ¡Gracias por tu compra!</p>
+          </div>
+        </div>
+        <div>
+          <h3 class="font-display text-2xl font-black text-navy sm:text-3xl dark:text-white">Así lo vive tu cliente</h3>
+          <p class="mt-3 text-lg leading-relaxed text-ink/70 dark:text-white/70">Pide conversando, paga por transferencia o en efectivo y recibe un mensaje cuando su pedido se confirma, sale y llega. Tú solo apruebas el comprobante.</p>
+          <ul class="mt-5 space-y-2.5 text-ink/80 dark:text-white/80">
+            <li class="flex gap-2.5"><svg class="ic mt-0.5 shrink-0 text-success" aria-hidden="true"><use href="#i-check"/></svg>Canix arma el pedido y calcula el total.</li>
+            <li class="flex gap-2.5"><svg class="ic mt-0.5 shrink-0 text-success" aria-hidden="true"><use href="#i-check"/></svg>El comprobante se lee con IA y lo apruebas tú.</li>
+            <li class="flex gap-2.5"><svg class="ic mt-0.5 shrink-0 text-success" aria-hidden="true"><use href="#i-check"/></svg>Un aviso automático por cada cambio de estado.</li>
+          </ul>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="/#demo" data-track="ventas_free" class="brand-gradient inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 font-bold text-white shadow-[0_14px_30px_-12px_rgba(75,92,246,0.9)] transition hover:-translate-y-0.5 hover:brightness-110">Empezar gratis</a>
+            <a href="/#planes" data-track="ventas_planes" class="inline-flex items-center gap-2 rounded-2xl border border-gray-medium bg-white px-6 py-3.5 font-bold text-ink transition hover:-translate-y-0.5 hover:border-primary/40 dark:border-white/15 dark:bg-white/5 dark:text-white">Ver planes</a>
+          </div>
+        </div>
+      </div>
+    </div>

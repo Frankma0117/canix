@@ -168,7 +168,7 @@ export function ConnectedProjectsPage() {
                   <Card key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS[m.status].tone}`}>{STATUS[m.status].label}</span>
                     <span className="text-sm font-semibold text-ink dark:text-white">{m.client}</span>
-                    <span className="min-w-0 flex-1 truncate text-sm text-gray-dark">{m.kind === 'approval' ? '✋ ' : ''}{m.title || m.body}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-gray-dark">{m.kind === 'approval' ? 'Aprobación · ' : ''}{m.title || m.body}</span>
                     <span className="text-xs text-gray-dark">
                       {m.decidedVia === 'reaction' ? 'por reacción · ' : m.decidedVia === 'link' ? 'por enlace · ' : ''}
                       {m.kind === 'approval' && m.webhook === 'failed' ? 'webhook falló · ' : ''}

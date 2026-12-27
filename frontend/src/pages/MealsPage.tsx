@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../components/atoms/EmojiIcon.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Bell, Plus, Trash2 } from 'lucide-react';
 import { useApi, errMsg } from '../services/api.ts';
@@ -103,7 +104,7 @@ export function MealsPage() {
                 <div key={s.id} className="mb-2">
                   <div className="flex items-center justify-between text-xs font-medium text-gray-dark">
                     <span>
-                      {s.emoji} {s.label}
+                      <EmojiIcon emoji={s.emoji} size={14} className="mr-1" />{s.label}
                     </span>
                     <button className="rounded p-0.5 hover:text-primary" onClick={() => setDraft({ plan_date: d, meal_slot: s.id, title: '', notes: '', meal_time: '', prep_minutes: '' })} aria-label="Agregar">
                       <Plus size={14} />
@@ -119,7 +120,7 @@ export function MealsPage() {
                           </span>
                         )}
                         {p.notes && <span className="block text-xs text-gray-dark">{p.notes}</span>}
-                        {p.meal_time && p.prep_minutes && <span className="block text-xs text-gray-dark">👩‍🍳 aviso para preparar {p.prep_minutes} min antes</span>}
+                        {p.meal_time && p.prep_minutes && <span className="block text-xs text-gray-dark">Aviso para preparar {p.prep_minutes} min antes</span>}
                       </button>
                       <button
                         className="hidden text-gray-dark hover:text-error group-hover:block"

@@ -169,7 +169,7 @@ export function RemindersPage() {
                   <ul className="mt-2 space-y-1 border-l-2 border-gray-medium pl-3 text-sm text-ink dark:border-white/15 dark:text-white/90">
                     {p.responses.map((r) => (
                       <li key={r.id}>
-                        {r.answer === 'yes' ? '✅ Sí' : '❌ No'} · {formatWhen(r.created_at)}
+                        {r.answer === 'yes' ? 'Sí' : 'No'} · {formatWhen(r.created_at)}
                       </li>
                     ))}
                   </ul>

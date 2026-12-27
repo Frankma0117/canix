@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../atoms/EmojiIcon.tsx';
 import { useState, type ReactNode } from 'react';
 import { Trash2, Flame, Pencil, Check, X, History, Clock, Timer, CalendarDays, PauseCircle, ChevronDown } from 'lucide-react';
 import { useApi, errMsg } from '../../../services/api.ts';
@@ -79,7 +80,7 @@ export function RoutineCard({
 
         <div className="min-w-0 flex-1 basis-56">
           <h3 className="font-display text-base font-bold text-ink dark:text-white">
-            {routine.icon && !/\p{Extended_Pictographic}/u.test(routine.title) && <span aria-hidden>{routine.icon} </span>}
+            {routine.icon && !/\p{Extended_Pictographic}/u.test(routine.title) && <EmojiIcon emoji={routine.icon} size={16} fallback="none" className="mr-1.5 text-primary" />}
             {routine.title}
           </h3>
           <p className="sr-only">Aviso a las {clockText(routine.reminder_time)}</p>

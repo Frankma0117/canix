@@ -120,12 +120,12 @@ form?.addEventListener('submit', async (e) => {
   const name = String(data.get('name') ?? '').trim();
   errorBox!.classList.add('hidden');
   if (name.length < 2) {
-    errorBox!.textContent = 'Escribe tu nombre para crear la demo.';
+    errorBox!.textContent = 'Escribe tu nombre para crear tu cuenta.';
     errorBox!.classList.remove('hidden');
     return;
   }
   submit!.disabled = true;
-  submit!.textContent = 'Creando tu demo…';
+  submit!.textContent = 'Creando tu cuenta…';
   try {
     const res = await fetch('/api/public/demo', {
       method: 'POST',
@@ -133,7 +133,7 @@ form?.addEventListener('submit', async (e) => {
       body: JSON.stringify({ name, interest: data.get('interest') || undefined, website: data.get('website') || undefined }),
     });
     const body = (await res.json().catch(() => ({}))) as { code?: string; whatsappUrl?: string; botWhatsapp?: string; error?: string };
-    if (!res.ok || !body.code) throw new Error(body.error ?? 'No pudimos crear la demo. Intenta de nuevo.');
+    if (!res.ok || !body.code) throw new Error(body.error ?? 'No pudimos crear tu cuenta. Intenta de nuevo.');
     dialog!.querySelector('[data-demo-code]')!.textContent = body.code;
     dialog!.querySelector<HTMLAnchorElement>('[data-demo-whatsapp]')!.href = body.whatsappUrl!;
     dialog!.querySelector('[data-bot-number]')!.textContent = `+${body.botWhatsapp}`;
@@ -144,7 +144,7 @@ form?.addEventListener('submit', async (e) => {
     errorBox!.classList.remove('hidden');
   } finally {
     submit!.disabled = false;
-    submit!.textContent = 'Crear mi demo gratis';
+    submit!.textContent = 'Crear mi cuenta gratis';
   }
 });
 
@@ -155,6 +155,28 @@ dialog?.querySelector('[data-copy-code]')?.addEventListener('click', (e) => {
 });
 dialog?.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
 dialog?.addEventListener('click', (e) => e.target === dialog && dialog.close());
+
+// ---------- tabs ----------
+document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+  const tabs = Array.from(root.querySelectorAll<HTMLElement>('[data-tab]')).filter((t) => t.closest('[data-tabs]') === root);
+  const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-tab-panel]')).filter((p) => p.closest('[data-tabs]') === root);
+  const select = (id: string) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+    panels.forEach((p) => (p.hidden = p.dataset.tabPanel !== id));
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t.dataset.tab!));
+    t.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      const next = k === 'ArrowRight' || k === 'ArrowDown' ? i + 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? i - 1 : -1;
+      if (next < 0) return;
+      e.preventDefault();
+      const target = tabs[(next + tabs.length) % tabs.length];
+      target.focus();
+      select(target.dataset.tab!);
+    });
+  });
+});
 
 // ---------- footer year ----------
 document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));

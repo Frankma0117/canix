@@ -80,6 +80,8 @@ export function createServer(bot: BotManager): Express {
   // API for the administrator's other projects (Bearer key) and the confirmation link - see services/notify/.
   registerNotifyPublicRoutes(app);
   app.use(express.static(publicDir, { maxAge: '1h', index: 'index.html' }));
+  // Discreet entry for the administrator's first login (token); the portal reads the path (LoginPage).
+  app.get(['/manager', '/manger'], (_req, res) => res.sendFile('index.html', { root: publicDir }));
 
   // ---------- Portal authentication (number + password, see services/auth/web-auth.service.ts) ----------
   // Two limits on login: per IP (stops one source hammering many accounts) and per IP+number

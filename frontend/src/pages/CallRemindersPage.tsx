@@ -18,7 +18,7 @@ const STATUS_TONE: Record<CallReminderStatus, 'success' | 'warning' | 'error' | 
   cancelled: 'neutral',
 };
 
-const TYPE_LABEL: Record<CallReminderType, string> = { reminder: '📞 Recordatorio', alarm: '⏰ Alarma' };
+const TYPE_LABEL: Record<CallReminderType, string> = { reminder: 'Recordatorio', alarm: 'Alarma' };
 const RECURRENCE_LABEL: Record<RecurrenceFreq, string> = {
   none: 'única vez',
   daily: 'día(s)',
@@ -230,8 +230,8 @@ export function CallRemindersPage() {
             <div>
               <Label htmlFor="call-type">Tipo</Label>
               <Select id="call-type" value={callType} onChange={(e) => setCallType(e.target.value as CallReminderType)}>
-                <option value="reminder">📞 Recordatorio (dice un mensaje)</option>
-                <option value="alarm">⏰ Alarma (solo timbra y cuelga al contestar)</option>
+                <option value="reminder">Recordatorio (dice un mensaje)</option>
+                <option value="alarm">Alarma (solo timbra y cuelga al contestar)</option>
               </Select>
             </div>
             <div>

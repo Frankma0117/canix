@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../components/atoms/EmojiIcon.tsx';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { useApi, errMsg } from '../services/api.ts';
@@ -70,7 +71,7 @@ export function ListsPage() {
             <option value="auto">Tipo: según el nombre</option>
             {KINDS.map((k) => (
               <option key={k.id} value={k.id}>
-                {k.emoji} {k.label}
+                {k.label}
               </option>
             ))}
           </Select>
@@ -93,7 +94,7 @@ export function ListsPage() {
         <Tabs
           tabs={[
             { id: 'all' as ListKind | 'all', label: 'Todas', count: lists.length },
-            ...KINDS.filter((k) => lists.some((l) => l.kind === k.id)).map((k) => ({ id: k.id as ListKind | 'all', label: `${k.emoji} ${k.label}`, count: lists.filter((l) => l.kind === k.id).length })),
+            ...KINDS.filter((k) => lists.some((l) => l.kind === k.id)).map((k) => ({ id: k.id as ListKind | 'all', label: <><EmojiIcon emoji={k.emoji} size={14} /> {k.label}</>, count: lists.filter((l) => l.kind === k.id).length })),
           ]}
           active={filter}
           onChange={setFilter}

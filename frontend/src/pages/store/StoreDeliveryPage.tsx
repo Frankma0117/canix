@@ -113,7 +113,7 @@ function Batches({ store }: { store: Store }) {
       });
       if (r.queued) toast.success('No hay repartidores disponibles: el lote quedó en cola y se asignará solo.');
       else if (!r.notified) toast.success(`Asignado a ${r.courier?.name}, pero no pudimos escribirle por WhatsApp. Avísale.`);
-      else toast.success(`Lote enviado a ${r.courier?.name}. Espera su 👍.`);
+      else toast.success(`Lote enviado a ${r.courier?.name}. Espera su confirmación.`);
       await load();
     } catch (err) {
       setError(errMsg(err));
@@ -596,7 +596,7 @@ function Couriers({ store }: { store: Store }) {
                     {mine.map((p) => (
                       <li key={p.id} className="flex items-center justify-between gap-2 py-2">
                         <div className="min-w-0">
-                          <p className="text-sm text-ink dark:text-white">📌 {p.label}</p>
+                          <p className="text-sm text-ink dark:text-white">{p.label}</p>
                           {(p.address || p.note) && <p className="truncate text-xs text-gray-dark">{[p.address, p.note].filter(Boolean).join(' · ')}</p>}
                         </div>
                         <div className="flex shrink-0 items-center gap-2">

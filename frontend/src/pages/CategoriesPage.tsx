@@ -13,13 +13,13 @@ import { Badge } from '../components/atoms/Badge.tsx';
 function usageChips(c: Category): string[] {
   const u = c.usage;
   if (!u) return [];
-  const chip = (n: number, one: string, many: string, icon: string) => (n ? `${icon} ${n} ${n === 1 ? one : many}` : '');
+  const chip = (n: number, one: string, many: string) => (n ? `${n} ${n === 1 ? one : many}` : '');
   return [
-    chip(u.links, 'link', 'links', '🔗'),
-    chip(u.notes, 'nota', 'notas', '💡'),
-    chip(u.reminders, 'recordatorio', 'recordatorios', '⏰'),
-    chip(u.todos, 'tarea', 'tareas', '✅'),
-    chip(u.recipes, 'receta', 'recetas', '📖'),
+    chip(u.links, 'link', 'links'),
+    chip(u.notes, 'nota', 'notas'),
+    chip(u.reminders, 'recordatorio', 'recordatorios'),
+    chip(u.todos, 'tarea', 'tareas'),
+    chip(u.recipes, 'receta', 'recetas'),
   ].filter(Boolean);
 }
 

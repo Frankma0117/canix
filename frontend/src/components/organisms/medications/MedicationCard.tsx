@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../atoms/EmojiIcon.tsx';
 import { Check, Pause, Pencil, Play, Trash2 } from 'lucide-react';
 import type { Medication, MedicationsResponse } from '../../../types/index.ts';
 import { Card } from '../../atoms/Card.tsx';
@@ -29,7 +30,7 @@ export function MedicationCard({
   return (
     <Card className={`flex flex-col gap-3 p-4 ${med.active ? '' : 'opacity-60'}`}>
       <div className="flex items-start gap-3">
-        <span className="text-2xl leading-none">{kind.emoji}</span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary-dark dark:bg-primary/15 dark:text-white"><EmojiIcon emoji={kind.emoji} size={20} /></span>
         <div className="min-w-0 flex-1">
           <p className="font-display font-bold text-ink dark:text-white">{med.name}</p>
           {(med.dose || med.instructions) && <p className="text-sm text-gray-dark">{[med.dose, med.instructions].filter(Boolean).join(' · ')}</p>}
@@ -55,7 +56,7 @@ export function MedicationCard({
             <span>
               Hoy: {med.today.done} de {med.today.goal} vasos
             </span>
-            {med.today.done >= med.today.goal && med.today.goal > 0 && <span>¡Meta cumplida! 🎉</span>}
+            {med.today.done >= med.today.goal && med.today.goal > 0 && <span>¡Meta cumplida!</span>}
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-gray-medium/60 dark:bg-white/10">
             <div className="h-full rounded-full bg-sky-500 transition-all" style={{ width: `${pct}%` }} />
@@ -64,8 +65,8 @@ export function MedicationCard({
       )}
       {answered > 0 && !water && (
         <p className="text-xs font-semibold text-ink dark:text-white/80">
-          Últimos 7 días: ✅ {med.week.taken}
-          {med.week.missed > 0 && <> · ❌ {med.week.missed}</>}
+          Últimos 7 días: <span className="text-emerald-700 dark:text-emerald-300">{med.week.taken} tomadas</span>
+          {med.week.missed > 0 && <span className="text-red-700 dark:text-red-300"> · {med.week.missed} sin tomar</span>}
         </p>
       )}
 

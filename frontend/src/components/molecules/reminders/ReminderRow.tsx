@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../atoms/EmojiIcon.tsx';
 import { X, Repeat, CalendarHeart, Shuffle, PauseCircle } from 'lucide-react';
 import type { Reminder } from '../../../types/index.ts';
 import { formatDayLong } from '../../../utils/dates.ts';
@@ -17,7 +18,7 @@ export function ReminderRow({ r, categoryName, when, onCancel }: { r: Reminder; 
   return (
     <Card className="flex items-center gap-3 p-3.5 sm:gap-4 sm:p-4">
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-xl dark:bg-primary/15" aria-hidden>
-        {r.icon || '🔔'}
+        <EmojiIcon emoji={r.icon || '🔔'} size={22} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-display text-base font-bold text-ink dark:text-white">{cap(r.message)}</p>

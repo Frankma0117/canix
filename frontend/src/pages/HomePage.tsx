@@ -40,7 +40,7 @@ export function HomePage() {
             <h1 className="mt-1 font-display text-3xl font-black leading-tight sm:text-4xl">
               {greeting}
               {/* nombre y saludo juntos: el emoji nunca queda solo en otra línea */}
-              <span className="whitespace-nowrap">{firstName ? `, ${firstName}` : ''} 👋</span>
+              <span className="whitespace-nowrap">{firstName ? `, ${firstName}` : ''}</span>
             </h1>
             <p className="mt-2 max-w-xl text-white/85">
               {isAdmin ? 'Este es tu centro de control: quién usa el asistente, a qué tiene acceso y cuánto consume.' : 'Aquí tienes todo lo que tu asistente guarda para ti, ordenado y a un clic.'}

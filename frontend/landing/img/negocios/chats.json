@@ -1,0 +1,167 @@
+{
+  "ventas": {
+    "business": "Brasa Burger",
+    "conversations": [
+      {
+        "customer": "Sara",
+        "messages": [
+          {
+            "from": "cliente",
+            "text": "Hola, quiero pedir 3 Gaseosa 400 ml, 2 Combo Brasa."
+          },
+          {
+            "from": "negocio",
+            "text": "¡Hola, Sara! Listo, tu pedido #25 queda en $78.000. ¿Pagas por transferencia o en efectivo?"
+          },
+          {
+            "from": "cliente",
+            "text": "Por transferencia, ya te envío el comprobante."
+          }
+        ]
+      },
+      {
+        "customer": "Catalina",
+        "messages": [
+          {
+            "from": "cliente",
+            "text": "Hola, quiero pedir 1 Limonada de Coco, 1 Copa de Helado."
+          },
+          {
+            "from": "negocio",
+            "text": "¡Hola, Catalina! Listo, tu pedido #27 queda en $19.000. ¿Pagas por transferencia o en efectivo?"
+          },
+          {
+            "from": "cliente",
+            "text": "Por transferencia, ya te envío el comprobante."
+          },
+          {
+            "from": "negocio",
+            "text": "Recibimos tu comprobante y el pago quedó verificado. Tu pedido #27 fue confirmado."
+          }
+        ]
+      },
+      {
+        "customer": "Mariana",
+        "messages": [
+          {
+            "from": "cliente",
+            "text": "Hola, quiero pedir 3 Perro Caliente Especial."
+          },
+          {
+            "from": "negocio",
+            "text": "¡Hola, Mariana! Listo, tu pedido #26 queda en $47.000. ¿Pagas por transferencia o en efectivo?"
+          },
+          {
+            "from": "cliente",
+            "text": "Por transferencia, ya te envío el comprobante."
+          },
+          {
+            "from": "negocio",
+            "text": "Recibimos tu comprobante y el pago quedó verificado. Tu pedido #26 fue confirmado."
+          },
+          {
+            "from": "negocio",
+            "text": "Tu pedido #26 va en camino."
+          }
+        ]
+      },
+      {
+        "customer": "Felipe",
+        "messages": [
+          {
+            "from": "cliente",
+            "text": "Hola, quiero pedir 2 Papas Criollas, 3 Combo Brasa, 3 Copa de Helado."
+          },
+          {
+            "from": "negocio",
+            "text": "¡Hola, Felipe! Listo, tu pedido #29 queda en $138.000. ¿Pagas por transferencia o en efectivo?"
+          },
+          {
+            "from": "cliente",
+            "text": "Por transferencia, ya te envío el comprobante."
+          },
+          {
+            "from": "negocio",
+            "text": "Recibimos tu comprobante y el pago quedó verificado. Tu pedido #29 fue confirmado."
+          },
+          {
+            "from": "negocio",
+            "text": "Tu pedido #29 fue entregado. ¡Gracias por tu compra!"
+          }
+        ]
+      }
+    ]
+  },
+  "servicios": {
+    "business": "Barbería El Corte",
+    "conversations": [
+      {
+        "customer": "Catalina",
+        "messages": [
+          {
+            "from": "cliente",
+            "text": "Hola, quiero agendar Corte clásico."
+          },
+          {
+            "from": "negocio",
+            "text": "¡Hola, Catalina! Con Andrés Londoño tengo disponible el 2026-12-27 a las 09:00. ¿Te sirve?"
+          },
+          {
+            "from": "cliente",
+            "text": "Sí, perfecto."
+          },
+          {
+            "from": "negocio",
+            "text": "Tu cita de Corte clásico con Andrés Londoño quedó confirmada para el 2026-12-27 a las 09:00. Te recordaremos antes."
+          }
+        ]
+      },
+      {
+        "customer": "Felipe",
+        "messages": [
+          {
+            "from": "cliente",
+            "text": "Hola, quiero agendar Arreglo de barba."
+          },
+          {
+            "from": "negocio",
+            "text": "¡Hola, Felipe! Con Andrés Londoño tengo disponible el 2026-12-26 a las 16:50. ¿Te sirve?"
+          },
+          {
+            "from": "cliente",
+            "text": "Sí, perfecto."
+          },
+          {
+            "from": "negocio",
+            "text": "Tu cita de Arreglo de barba con Andrés Londoño quedó confirmada para el 2026-12-26 a las 16:50. Te recordaremos antes."
+          }
+        ]
+      },
+      {
+        "customer": "Cristian",
+        "messages": [
+          {
+            "from": "cliente",
+            "text": "Hola, quiero agendar Coloración."
+          },
+          {
+            "from": "negocio",
+            "text": "¡Hola, Cristian! Con Camila Restrepo tengo disponible el 2026-12-26 a las 16:25. ¿Te sirve?"
+          },
+          {
+            "from": "cliente",
+            "text": "Sí, perfecto."
+          },
+          {
+            "from": "cliente",
+            "text": "Mejor cancelemos la cita, no podré asistir."
+          },
+          {
+            "from": "negocio",
+            "text": "Listo, tu cita quedó cancelada. Cuando quieras agendamos otra."
+          }
+        ]
+      }
+    ]
+  }
+}

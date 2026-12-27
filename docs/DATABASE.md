@@ -29,7 +29,7 @@ foreign keys on - see `backend/src/database/connection.ts`).
 | Scheduling | `sched_professionals`, `sched_availability`, `sched_time_off`, `sched_groups`, `sched_group_members`, `sched_client_access`, `sched_appointments`, `sched_appointment_events`, `sched_reminders`, `uploaded_files` |
 | WhatsApp | `wa_send_log` (send governor), `wa_session_meta` (warm-up start) |
 | Usage | `ai_usage` (tokens, voice characters, calls per person) |
-| Public site | `demo_requests`, `web_events` |
+| Public site | `demo_requests` (free-account codes), `web_events` |
 | Stickers | `stickers` (global pack, uploaded by the admin) |
 
 ## Schema and migrations

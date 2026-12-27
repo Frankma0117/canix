@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../atoms/EmojiIcon.tsx';
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import type { Api } from '../../../services/api.ts';
@@ -14,14 +15,14 @@ const KINDS: { id: PromoKind; icon: string; label: string; hint: Record<PromoMed
   { id: 'feature', icon: '⭐', label: 'Una función', hint: { video: 'Una función con un chat de ejemplo (25–40 s).', image: 'Una función con su chat de ejemplo.' } },
 ];
 const FORMATS: Record<PromoMedia, { id: string; label: string }[]> = {
-  video: [{ id: 'vertical', label: '📱 Vertical (reels, TikTok, estados)' }, { id: 'landscape', label: '🖥️ Horizontal (YouTube, web)' }],
-  image: [{ id: 'square', label: '⬛ Cuadrado (publicaciones)' }, { id: 'story', label: '📱 Historia / estado' }, { id: 'landscape', label: '🖥️ Horizontal' }],
+  video: [{ id: 'vertical', label: 'Vertical (reels, TikTok, estados)' }, { id: 'landscape', label: 'Horizontal (YouTube, web)' }],
+  image: [{ id: 'square', label: 'Cuadrado (publicaciones)' }, { id: 'story', label: 'Historia / estado' }, { id: 'landscape', label: 'Horizontal' }],
 };
 const LAYOUTS = [
-  { id: 'auto', label: '✨ Variado' },
-  { id: 'chat', label: '💬 Con chat' },
-  { id: 'features', label: '✅ Con beneficios' },
-  { id: 'mascot', label: '🤖 Con la mascota' },
+  { id: 'auto', label: 'Variado' },
+  { id: 'chat', label: 'Con chat' },
+  { id: 'features', label: 'Con beneficios' },
+  { id: 'mascot', label: 'Con la mascota' },
 ];
 
 const chip = (on: boolean) =>
@@ -67,7 +68,7 @@ export function PromoCreator({ api, media, status, onCreated }: { api: Api; medi
             className={`rounded-2xl border-2 p-3.5 text-left transition-all ${kind === k.id ? 'border-primary bg-primary/5 shadow-[0_3px_0_var(--color-primary)]' : 'border-gray-medium hover:border-primary/40 dark:border-white/10'}`}
           >
             <p className="font-display font-extrabold text-ink dark:text-white">
-              {k.icon} {k.label}
+              <EmojiIcon emoji={k.icon} size={16} className="mr-1.5 text-primary" />{k.label}
             </p>
             <p className="mt-0.5 text-xs text-gray-dark">{k.hint[media]}</p>
           </button>

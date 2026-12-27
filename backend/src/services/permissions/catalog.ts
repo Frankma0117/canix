@@ -360,8 +360,8 @@ export const DEFAULT_PACKAGES: PackageDef[] = [
   },
   {
     key: 'demo',
-    name: 'Demo (prueba gratis)',
-    description: 'Cuentas de prueba creadas desde la página pública: todo lo personal, agenda y portal, sin extras de pago.',
+    name: 'Cuenta gratis (Free)',
+    description: 'Cuentas gratuitas creadas desde la página pública (plan Free, sin vencimiento): asistente personal, agenda y portal, sin extras de pago.',
     permissions: [...PERSONAL, 'scheduling.professional', 'portal.access'],
   },
   {

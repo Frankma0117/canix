@@ -110,7 +110,7 @@ Search Console's "Change of address".
 
 - Search Console → Performance: queries with many impressions and few clicks → improve that page's
   title and description.
-- Canix portal → Analytics: visits, sections read, demos requested by source.
+- Canix portal → Analytics: visits, sections read, free accounts requested by source.
 - Be realistic: Google takes **weeks to 3-6 months** to rank a new site; directory links, reviews
   and new content speed it up.
 
@@ -126,4 +126,4 @@ Search Console's "Change of address".
 - Full icon set (favicon.ico, SVG, apple-touch, manifest), PNG logo, optimized OG image.
 - `/conoce/*` → 301 to the canonical URL; trailing slashes → 301; `/app` and `/api` with
   `X-Robots-Tag: noindex`; a real branded 404.
-- Privacy policy (Ley 1581/2012) and terms, linked from the demo form.
+- Privacy policy (Ley 1581/2012) and terms, linked from the free-account form.

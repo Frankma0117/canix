@@ -52,7 +52,7 @@ export function AuthLayout({ subtitle, children }: { subtitle: string; children:
             </div>
           </div>
           <div className="rounded-3xl border border-gray-medium/60 bg-white p-7 shadow-lift sm:p-8 dark:border-white/10 dark:bg-[var(--surface)]">
-            <h1 className="font-display text-2xl font-black text-ink dark:text-white">¡Hola de nuevo! 👋</h1>
+            <h1 className="font-display text-2xl font-black text-ink dark:text-white">¡Hola de nuevo</h1>
             <p className="mb-6 mt-1 text-sm text-gray-dark">{subtitle}</p>
             {children}
           </div>

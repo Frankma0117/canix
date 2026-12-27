@@ -137,7 +137,7 @@ export function UsersPage() {
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {u.packages.map((p) => (
                   <Badge key={p.id} tone="brand">
-                    📦 {p.name}
+                    {p.name}
                   </Badge>
                 ))}
                 {u.role !== 'admin' &&
@@ -148,8 +148,8 @@ export function UsersPage() {
                   ))}
                 {u.role !== 'admin' && u.deny.length > 0 && <Badge tone="error">{u.deny.length} denegado(s)</Badge>}
                 {u.role !== 'admin' && !u.packages.length && !u.allow.length && <Badge tone="warning">Sin permisos</Badge>}
-                {u.is_professional && <Badge tone="cyan">📅 Profesional</Badge>}
-                {demoLabel(u) && <Badge tone={demoLabel(u)!.tone}>🧪 {demoLabel(u)!.label}</Badge>}
+                {u.is_professional && <Badge tone="cyan">Profesional</Badge>}
+                {demoLabel(u) && <Badge tone={demoLabel(u)!.tone}>{demoLabel(u)!.label}</Badge>}
               </div>
             </Card>
           );

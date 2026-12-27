@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, Link2, Shuffle } from 'lucide-react';
+import { Plus, Trash2, Link2, Shuffle, X } from 'lucide-react';
 import { useApi } from '../services/api.ts';
 import type { Category, Link } from '../types/index.ts';
 import { Card } from '../components/atoms/Card.tsx';
@@ -107,7 +107,7 @@ export function LinksPage() {
               {suggestion.title || suggestion.description || suggestion.url}
             </a>
           </div>
-          <button onClick={() => setSuggestion(null)} className="text-gray-dark hover:text-ink">✕</button>
+          <button onClick={() => setSuggestion(null)} aria-label="Cerrar" className="text-gray-dark hover:text-ink"><X size={16} /></button>
         </Card>
       )}
 

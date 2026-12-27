@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../atoms/EmojiIcon.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Sparkles, Trash2 } from 'lucide-react';
 import type { Api } from '../../../services/api.ts';
@@ -89,10 +90,10 @@ export function AssetGenerator({ api, onChanged, onPrepare }: { api: Api; onChan
       </p>
       <div className="mb-4 flex flex-wrap gap-2">
         <button type="button" className={chip(media === 'image')} onClick={() => setMedia('image')}>
-          🖼️ Imagen
+          Imagen
         </button>
         <button type="button" className={chip(media === 'video')} onClick={() => setMedia('video')}>
-          🎬 Video corto
+          Video corto
         </button>
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
@@ -127,7 +128,7 @@ export function AssetGenerator({ api, onChanged, onPrepare }: { api: Api; onChan
         <ul className="mt-5 space-y-2">
           {info.assets.slice(0, 8).map((a) => (
             <li key={a.id} className="flex items-center gap-3 rounded-xl border border-gray-medium p-2.5 dark:border-white/10">
-              {a.status === 'ready' && a.media === 'image' ? <img src={a.url} alt="" className="size-12 rounded-lg object-cover" /> : <span className="grid size-12 place-items-center rounded-lg bg-gray-light text-xl dark:bg-white/5">{a.media === 'video' ? '🎬' : '🖼️'}</span>}
+              {a.status === 'ready' && a.media === 'image' ? <img src={a.url} alt="" className="size-12 rounded-lg object-cover" /> : <span className="grid size-12 place-items-center rounded-lg bg-gray-light text-xl dark:bg-white/5"><EmojiIcon emoji={a.media === 'video' ? '🎬' : '🖼️'} size={20} /></span>}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-ink dark:text-white">{a.title}</p>
                 <p className="text-xs text-gray-dark">

@@ -9,8 +9,8 @@ import { useToast } from '../../molecules/Toast.tsx';
 
 type Media = 'video' | 'image';
 const KINDS = [
-  { id: 'ad', label: '📣 Anuncio' },
-  { id: 'howto', label: '🧭 Cómo funciona' },
+  { id: 'ad', label: 'Anuncio' },
+  { id: 'howto', label: 'Cómo funciona' },
 ] as const;
 
 const chip = (on: boolean) =>
@@ -54,10 +54,10 @@ export function MediaGenerator({ api, cap, used, textAi, onCreated }: { api: Api
       </p>
       <div className="mb-4 flex flex-wrap gap-2">
         <button type="button" className={chip(media === 'video')} onClick={() => setMedia('video')}>
-          🎬 Video
+          Video
         </button>
         <button type="button" className={chip(media === 'image')} onClick={() => setMedia('image')}>
-          🖼️ Imágenes
+          Imágenes
         </button>
         <span className="mx-1 w-px bg-gray-medium dark:bg-white/10" />
         {KINDS.map((k) => (

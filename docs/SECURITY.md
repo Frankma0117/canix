@@ -4,7 +4,7 @@
 
 - **WhatsApp access** is closed: an unknown number gets a generic reply and nothing else. The first
   sender becomes the administrator; everyone else is granted by the administrator (chat or portal)
-  or through a demo code they send themselves.
+  or through a free-account code (DEMO-XXXXX) they send themselves.
 - **Features are permissions** (`services/permissions/catalog.ts`). The agent is only offered the
   tools of the person's permissions, and tools re-check `ctx.isAdmin` for admin actions (defense in
   depth). HTTP routes are gated by `requirePermission(...)`; `/api/admin/*` and `/api/connection/*`

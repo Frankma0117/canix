@@ -148,6 +148,7 @@ export const env = {
     landingUrl: (process.env.LANDING_URL ?? '').replace(/\/$/, ''),
     // WhatsApp number (digits, with country code) behind every "Contáctanos" button.
     contactWhatsapp: (process.env.CONTACT_WHATSAPP ?? '573229457553').replace(/\D/g, ''),
+    // DEPRECATED: there is no 24 h trial any more (Free plan is permanent). Only kept so {{DEMO_HOURS}} in old pages still resolves.
     demoHours: parseInt(process.env.DEMO_HOURS ?? '24', 10),
     // Most demos alive at once - a brake on abuse (each demo is real AI usage).
     maxActiveDemos: parseInt(process.env.DEMO_MAX_ACTIVE ?? '25', 10),

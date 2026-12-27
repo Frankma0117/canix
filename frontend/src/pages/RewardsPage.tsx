@@ -92,7 +92,7 @@ export function RewardsPage() {
                 : 'text-gray-dark hover:bg-gray-light dark:hover:bg-white/5'
             }`}
           >
-            {f === 'all' ? 'Todos' : f === 'reward' ? '🏆 Premios' : '⚠️ Castigos'}
+            {f === 'all' ? 'Todos' : f === 'reward' ? 'Premios' : 'Castigos'}
           </button>
         ))}
       </div>
@@ -125,7 +125,7 @@ export function RewardsPage() {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <Badge tone={i.type === 'reward' ? 'success' : 'error'}>{i.type === 'reward' ? '🏆 Premio' : '⚠️ Castigo'}</Badge>
+                <Badge tone={i.type === 'reward' ? 'success' : 'error'}>{i.type === 'reward' ? 'Premio' : 'Castigo'}</Badge>
                 <button
                   onClick={() => handleDelete(i.id)}
                   className="rounded-lg p-2 text-gray-dark hover:bg-error/10 hover:text-error"
@@ -145,8 +145,8 @@ export function RewardsPage() {
             <div>
               <Label htmlFor="rp-type">Tipo</Label>
               <Select id="rp-type" value={type} onChange={(e) => setType(e.target.value as RewardPunishmentType)}>
-                <option value="reward">🏆 Premio</option>
-                <option value="punishment">⚠️ Castigo</option>
+                <option value="reward">Premio</option>
+                <option value="punishment">Castigo</option>
               </Select>
             </div>
             <div>

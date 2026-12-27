@@ -110,7 +110,7 @@ export function CalendarPage() {
       {events === null ? <Skeleton className="h-96" /> : <WeekCalendar days={days} events={visible} onSelect={setSelected} />}
 
       {selected && (
-        <Modal title={`${EVENT_KIND_STYLE[selected.kind].emoji} ${selected.title}`} onClose={() => setSelected(null)} size="sm">
+        <Modal title={selected.title} onClose={() => setSelected(null)} size="sm">
           <div className="space-y-2 text-sm">
             <p className="capitalize text-ink dark:text-white">{formatDayLong(selected.start.slice(0, 10))}</p>
             {!selected.allDay && (
