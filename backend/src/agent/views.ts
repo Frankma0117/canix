@@ -1,4 +1,5 @@
 import { withIcon } from '../shared/utils/icons.js';
+import { LINK_KIND_LABELS } from '../entities/link.entity.js';
 import { todayLocal, addDays, weekdayName } from '../shared/utils/datetime.js';
 import { jidToPhone } from '../shared/utils/jid.js';
 import { footnote, keycap, progressBar, timeChip } from '../shared/utils/wa-format.js';
@@ -91,7 +92,8 @@ export function linksView(links: Link[], categories: Category[], opts: { filter?
   const nameOf = (id: number | null) => categories.find((c) => c.id === id)?.name ?? 'Sin categoría';
   const line = (l: Link) => {
     const title = l.title || l.description || host(l.url);
-    return `${linkIcon(l.url)} *${title.replace(/\*/g, '')}* ${idChip(l.id)}\n${l.url}`;
+    const kind = l.kind ? ` · ${LINK_KIND_LABELS[l.kind]}` : '';
+    return `${linkIcon(l.url)} *${title.replace(/\*/g, '')}* ${idChip(l.id)}${kind}\n${l.url}`;
   };
   return [
     `🔗 *Tus links*${opts.filter ? ` · ${opts.filter}` : ''} · ${links.length}`,

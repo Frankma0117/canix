@@ -7,6 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { getAiClient } from '../../agent/llm-provider.js';
 import { analyzeVideo } from './video-analyzer.service.js';
+import { normalizeLinkKind, type LinkKind } from '../../entities/link.entity.js';
 
 export interface LinkAnalysis {
   title: string;
@@ -22,6 +23,7 @@ export interface LinkSummary {
   description: string;
   summary: string;
   keywords: string;
+  kind: LinkKind | null;
   suggestedCategory: string | null;
 }
 
@@ -288,6 +290,7 @@ export async function summarizeLink(
     description: analysis.description.slice(0, 300),
     summary: (analysis.description || analysis.text).slice(0, 600),
     keywords: '',
+    kind: isVideoLink(url) ? 'video' : analysis.title || analysis.text ? 'article' : null,
     suggestedCategory: null,
   };
   if (!analysis.title && !analysis.description && !analysis.text) return fallback;
@@ -296,6 +299,7 @@ export async function summarizeLink(
     const prompt =
       `Analiza este contenido de un link y responde SOLO un JSON con las claves: title (máx 80 caracteres), ` +
       `description (1-2 frases), summary (hasta 600 caracteres con lo importante), keywords (5 a 10 palabras separadas por coma), ` +
+      `kind (exactamente una de: video | article | product | other), ` +
       `suggestedCategory (exactamente una de [${categories.join(' | ')}] o null si ninguna encaja). Todo en español.\n\n` +
       `URL: ${url}\nTítulo: ${analysis.title}\nDescripción: ${analysis.description}\nTexto: ${analysis.text}`;
     const res = await client.chat.completions.create({
@@ -314,6 +318,7 @@ export async function summarizeLink(
       description: str(data.description, 300) || fallback.description,
       summary: str(data.summary, 600) || fallback.summary,
       keywords: str(data.keywords, 200),
+      kind: normalizeLinkKind(data.kind) ?? fallback.kind,
       suggestedCategory: match ?? null,
     };
   } catch {

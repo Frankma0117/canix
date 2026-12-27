@@ -36,6 +36,7 @@ function addMissingColumns(db: Database.Database): void {
     ['reminders', 'missed_confirmations', 'missed_confirmations INTEGER NOT NULL DEFAULT 0'],
     ['links', 'summary', 'summary TEXT'],
     ['links', 'keywords', 'keywords TEXT'],
+    ['links', 'kind', 'kind TEXT'],
     ['links', 'fetched_at', 'fetched_at TEXT'],
     ['todos', 'link_id','link_id INTEGER REFERENCES links(id) ON DELETE SET NULL'],
     ['todos', 'weekdays', 'weekdays TEXT'],

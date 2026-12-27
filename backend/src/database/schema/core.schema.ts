@@ -74,6 +74,7 @@ export function createCoreTables(db: Database.Database): void {
       description TEXT,
       summary TEXT,
       keywords TEXT,
+      kind TEXT,
       fetched_at TEXT,
       used_count INTEGER NOT NULL DEFAULT 0,
       last_used_at TEXT,

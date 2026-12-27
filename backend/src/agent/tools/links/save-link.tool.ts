@@ -3,6 +3,7 @@ import { linksModel } from '../../../models/links.model.js';
 import { categoriesModel } from '../../../models/categories.model.js';
 import { resolveActingUser } from '../shared/act-on-behalf.js';
 import { normalizeHttpUrl } from '../../../shared/utils/urls.js';
+import { LINK_KINDS, normalizeLinkKind } from '../../../entities/link.entity.js';
 
 export const saveLinkTool: Tool = {
   name: 'save_link',
@@ -22,6 +23,7 @@ export const saveLinkTool: Tool = {
       title: { type: 'string', description: 'Título corto opcional.' },
       summary: { type: 'string', description: 'Resumen del contenido (de analyze_links), para poder buscarlo después.' },
       keywords: { type: 'string', description: 'Palabras clave separadas por coma (de analyze_links).' },
+      kind: { type: 'string', enum: [...LINK_KINDS], description: 'Tipo de contenido (de analyze_links): video, article, product u other.' },
       target_user: {
         type: 'string',
         description: 'Solo administrador: nombre o número de otra persona con acceso, para guardárselo a ella en vez de a ti.',
@@ -55,6 +57,7 @@ export const saveLinkTool: Tool = {
       description: args.description ? String(args.description) : null,
       summary: args.summary ? String(args.summary).slice(0, 1000) : null,
       keywords: args.keywords ? String(args.keywords).slice(0, 300) : null,
+      kind: normalizeLinkKind(args.kind),
     });
     return `Listo, guardé el link (⟦${id}⟧) en la categoría "${category.name}" 🔗`;
   },

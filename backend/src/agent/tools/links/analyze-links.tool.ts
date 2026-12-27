@@ -4,6 +4,7 @@ import { resolveActingUser } from '../shared/act-on-behalf.js';
 import { normalizeHttpUrl } from '../../../shared/utils/urls.js';
 import { usersModel } from '../../../models/users.model.js';
 import { can } from '../../../services/permissions/permissions.service.js';
+import { LINK_KIND_LABELS } from '../../../entities/link.entity.js';
 import { analyzeLink, isVideoLink, summarizeLink } from '../../../services/links/link-analyzer.service.js';
 
 export const analyzeLinksTool: Tool = {
@@ -51,8 +52,9 @@ export const analyzeLinksTool: Tool = {
         const s = await summarizeLink(url, analysis, categories);
         blocks.push(
           `${i + 1}. ${s.title || '(sin título)'}\n   URL: ${url}\n   Categoría sugerida: ${s.suggestedCategory ?? 'ninguna encaja'}\n` +
+            `   Tipo: ${s.kind ? LINK_KIND_LABELS[s.kind] : 'sin definir'}\n` +
             `   Descripción: ${s.description || '-'}\n   Resumen: ${s.summary.slice(0, 300) || '-'}\n` +
-            `   [para save_link] summary: ${s.summary} | keywords: ${s.keywords}\n   (fuente: ${analysis.source})${videoNote}`,
+            `   [para save_link] summary: ${s.summary} | keywords: ${s.keywords} | kind: ${s.kind ?? 'other'}\n   (fuente: ${analysis.source})${videoNote}`,
         );
       } catch (err) {
         blocks.push(`${i + 1}. ${url}\n   No pude leer este link (${err instanceof Error ? err.message : 'error'}).`);
@@ -61,7 +63,7 @@ export const analyzeLinksTool: Tool = {
     return (
       `Categorías existentes: ${categories.join(', ') || '(ninguna)'}\n\n${blocks.join('\n\n')}\n\n` +
       'Muéstrale esto al usuario y pide confirmación con reacciones 👍/👎 (nunca encuestas) antes de llamar save_link; ' +
-      'si quiere otra categoría, usa la que diga (debe existir). Pasa summary y keywords a save_link. ' +
+      'si quiere otra categoría, usa la que diga (debe existir). Pasa summary, keywords y kind a save_link. ' +
       'Pregunta además si quiere guardar esta información en otro lado (nota o lista) y, si no, solo en Links.'
     );
   },

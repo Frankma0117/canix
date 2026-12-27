@@ -3,6 +3,7 @@ import { linksModel } from '../../../models/links.model.js';
 import { categoriesModel } from '../../../models/categories.model.js';
 import { resolveActingUser } from '../shared/act-on-behalf.js';
 import { normalizeHttpUrl } from '../../../shared/utils/urls.js';
+import { LINK_KINDS, normalizeLinkKind } from '../../../entities/link.entity.js';
 
 export const editLinkTool: Tool = {
   name: 'edit_link',
@@ -15,6 +16,7 @@ export const editLinkTool: Tool = {
       title: { type: 'string', description: 'Nuevo título (opcional).' },
       description: { type: 'string', description: 'Nueva descripción (opcional).' },
       category: { type: 'string', description: 'Nueva categoría EXISTENTE (opcional, ver list_categories).' },
+      kind: { type: 'string', enum: [...LINK_KINDS], description: 'Nuevo tipo: video, article, product u other (opcional).' },
       target_user: {
         type: 'string',
         description: 'Solo administrador: nombre o número de otra persona con acceso, para editar SU link en vez del tuyo.',
@@ -46,6 +48,7 @@ export const editLinkTool: Tool = {
       url,
       title: args.title !== undefined ? String(args.title) : undefined,
       description: args.description !== undefined ? String(args.description) : undefined,
+      kind: args.kind ? normalizeLinkKind(args.kind) ?? undefined : undefined,
       categoryId,
     });
 

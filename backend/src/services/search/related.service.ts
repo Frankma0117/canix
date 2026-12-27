@@ -2,7 +2,8 @@ import { linksModel } from '../../models/links.model.js';
 import { categoriesModel } from '../../models/categories.model.js';
 import { recipesModel } from '../../models/recipes.model.js';
 import { linkIcon } from '../../agent/views.js';
-import type { Link, Recipe } from '../../entities/index.js';
+import type { Link, LinkKind, Recipe } from '../../entities/index.js';
+import { LINK_KIND_LABELS } from '../../entities/link.entity.js';
 
 /**
  * "Sugiéreme de lo que tengo": finds what the person already saved (links, recipes) that has to do
@@ -42,11 +43,15 @@ function overlap(haystack: string, keywords: string[]): number {
 /** Food-ish link categories ("Comidas", "Recetas", "Cocina"...) - their links count for any meal topic. */
 export const FOOD_CATEGORY_RE = /comid|receta|cocin|aliment|desayun|almuerz|cena|onces|merienda|snack|postre|nutri|dieta/;
 
-export function relatedLinks(userId: number, topic: string, opts: { categoryHint?: RegExp; limit?: number } = {}): Link[] {
+export function relatedLinks(
+  userId: number,
+  topic: string,
+  opts: { categoryHint?: RegExp; limit?: number; kind?: LinkKind | null } = {},
+): Link[] {
   const keywords = keywordsOf(topic);
   const categories = new Map(categoriesModel.listAll(userId).map((c) => [c.id, c.name]));
   return linksModel
-    .listByCategory(userId)
+    .listByCategory(userId, undefined, opts.kind)
     .map((link) => {
       const category = link.category_id ? (categories.get(link.category_id) ?? '') : '';
       let score = overlap(`${link.title ?? ''} ${link.description ?? ''} ${link.summary ?? ''} ${link.keywords ?? ''} ${category}`, keywords);
@@ -81,7 +86,10 @@ export function savedSuggestionLines(links: Link[], recipes: Recipe[]): string[]
   }
   if (links.length) {
     lines.push('', '🔗 *De tus links guardados*');
-    for (const l of links) lines.push(`${linkIcon(l.url)} ${(l.title || l.description || 'Link').replace(/\*/g, '')}\n${l.url}`);
+    for (const l of links) {
+      const kind = l.kind ? ` (${LINK_KIND_LABELS[l.kind]})` : '';
+      lines.push(`${linkIcon(l.url)} ${(l.title || l.description || 'Link').replace(/\*/g, '')}${kind}\n${l.url}`);
+    }
   }
   return lines;
 }

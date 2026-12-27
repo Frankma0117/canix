@@ -1,5 +1,6 @@
 import type { Tool } from '../../tool-registry.js';
 import { resolveActingUser } from '../shared/act-on-behalf.js';
+import { LINK_KINDS, normalizeLinkKind } from '../../../entities/link.entity.js';
 import { FOOD_CATEGORY_RE, relatedLinks, relatedRecipes, savedSuggestionLines } from '../../../services/search/related.service.js';
 
 /**
@@ -18,6 +19,7 @@ export const findSavedTool: Tool = {
     properties: {
       topic: { type: 'string', description: 'El tema con sus palabras clave (ej. "rutina abdomen ejercicio", "cena pollo").' },
       food: { type: 'boolean', description: 'true si el tema es de comida (prioriza categorías de comidas/recetas).' },
+      kind: { type: 'string', enum: [...LINK_KINDS], description: 'Solo links de este tipo: video, article, product u other (opcional).' },
       target_user: {
         type: 'string',
         description: 'Solo administrador: nombre o número de otra persona con acceso, para buscar en lo de ella.',
@@ -33,7 +35,7 @@ export const findSavedTool: Tool = {
 
     const topic = String(args.topic ?? '').trim();
     if (!topic) return 'Me falta el tema.';
-    const links = relatedLinks(acting.userId, topic, { categoryHint: args.food ? FOOD_CATEGORY_RE : undefined, limit: 5 });
+    const links = relatedLinks(acting.userId, topic, { categoryHint: args.food ? FOOD_CATEGORY_RE : undefined, limit: 5, kind: normalizeLinkKind(args.kind) });
     const recipes = args.food ? relatedRecipes(acting.userId, topic, { limit: 5 }) : [];
     if (links.length + recipes.length === 0) return `No tienes nada guardado sobre "${topic}" (ni links ni recetas). Sugiere tú algo y ofrécele guardarlo.`;
     return [`🔎 *Lo que ya tienes sobre ${topic}*`, ...savedSuggestionLines(links, recipes)].join('\n');

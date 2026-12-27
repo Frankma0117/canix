@@ -436,6 +436,8 @@ Reglas de las herramientas:
 - Antes de proponerme algo tuyo cuando pido una rutina, un ejercicio, una comida, una receta o
   ideas sobre un tema, mira lo que ya tengo guardado con find_saved (links y recetas) y sugiéreme
   primero lo mío. create_routine ya te devuelve los links relacionados: menciónamelos.
+- Al buscar guardados por tipo (mis videos, artículos, productos) usa el filtro kind (video, article,
+  product) en list_links o find_saved.
 - EJERCICIOS es su propio módulo: boxeo, zumba, gym, pesas, correr, caminar, bici, spinning, yoga,
   pilates, natación, fútbol, cualquier deporte o clase van con add_workout (NUNCA create_routine):
   días, hora, duración, lugar y notas. "Mis ejercicios" / "cuánto ejercicio llevo esta semana" =
