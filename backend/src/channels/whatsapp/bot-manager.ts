@@ -1,3 +1,4 @@
+import { isAdminModeActive, parseAdminModeCommand, enterAdminMode, exitAdminMode, touchAdminMode } from '../../services/permissions/admin-mode.js';
 import { effectivePermissions, can, asBotUser, testModeOf, allowedToolsFor } from '../../services/permissions/permissions.service.js';
 import { agendaView, agendaDateAsked } from '../../services/agenda/agenda.service.js';
 import { handleTestModeCommand, testModeNotice } from '../../services/permissions/test-mode.service.js';
@@ -398,6 +399,20 @@ export class BotManager {
       // with a reduced set of permissions and to come back - raw commands, so getting out never
       // depends on what the set being tried allows.
       if (user.role === 'admin' && !stickerMessage) {
+        const adminCmd = parseAdminModeCommand(text);
+        if (adminCmd === 'enter') {
+          enterAdminMode(user.id);
+          const adminAccess = { fashionEnabled: env.fashion.enabled, callsEnabled: isTwilioConfigured(), isAdmin: true, canAdmin: true, permissions: effectivePermissions(user) };
+          const adminMenuId = await this.wa.sendTextWithId(jid, '🛠️ *Modo administrador activado*\nAquí gestionas la plataforma. Escribe *modo cliente* para volver a usar Canix como un cliente más.\n\n' + renderMainMenu(adminAccess));
+          registerChoices(user.id, adminMenuId, { options: menuChoices(adminAccess), binary: false });
+          return;
+        }
+        if (adminCmd === 'exit') {
+          exitAdminMode(user.id);
+          await this.wa.sendText(jid, '👤 Listo, volviste al modo cliente. Escribe */menu* para ver lo que tienes habilitado.');
+          return;
+        }
+        touchAdminMode(user.id);
         const testReply = handleTestModeCommand(user, text);
         if (testReply) {
           await this.wa.sendText(jid, testReply);
@@ -433,7 +448,7 @@ export class BotManager {
       // a sticker carries no meaningful text, and Fashion Mode/the mode router have nothing to do
       // with it either way.
       if (stickerMessage) {
-        if (user.role === 'admin') {
+        if (user.role === 'admin' && isAdminModeActive(user.id)) {
           try {
             const data = (await downloadMediaMessage(stickerMessage, 'buffer', {})) as Buffer;
             const mimetype = stickerMessage.message?.stickerMessage?.mimetype ?? 'image/webp';
@@ -483,7 +498,7 @@ export class BotManager {
       // If the admin sent a sticker and hasn't named it yet, their next plain-text message (not a
       // raw command like /menu) is that label - applied to the OLDEST pending one, so a burst of
       // stickers gets named in the order sent. Checked early for the same reason as above.
-      const pendingSticker = user.role === 'admin' ? stickersModel.getPendingFor(user.id) : undefined;
+      const pendingSticker = user.role === 'admin' && isAdminModeActive(user.id) ? stickersModel.getPendingFor(user.id) : undefined;
       if (pendingSticker && text.trim() && !command.startsWith('/')) {
         const raw = text.trim();
         const label = normalizeStickerLabel(raw);
@@ -628,13 +643,13 @@ export class BotManager {
       // token, same raw-command pattern as /reset/ayuda above. See agent/menu.ts for the single
       // source of truth also used by the show_menu AI tool, so both entry points stay in sync.
       if (command === '/menu') {
-        const access = { fashionEnabled: env.fashion.enabled, callsEnabled: isTwilioConfigured(), isAdmin: botUser.role === 'admin', permissions: effectivePermissions(botUser) };
+        const access = { fashionEnabled: env.fashion.enabled, callsEnabled: isTwilioConfigured(), isAdmin: botUser.role === 'admin', canAdmin: user.role === 'admin', permissions: effectivePermissions(botUser) };
         const menuId = await this.wa.sendTextWithId(jid, renderMainMenu(access) + (testMode ? `\n\n${testModeNotice(testMode)}` : ''));
         registerChoices(user.id, menuId, { options: menuChoices(access), binary: false });
         return;
       }
       if (command.startsWith('/menu ')) {
-        const access = { fashionEnabled: env.fashion.enabled, callsEnabled: isTwilioConfigured(), isAdmin: botUser.role === 'admin', permissions: effectivePermissions(botUser) };
+        const access = { fashionEnabled: env.fashion.enabled, callsEnabled: isTwilioConfigured(), isAdmin: botUser.role === 'admin', canAdmin: user.role === 'admin', permissions: effectivePermissions(botUser) };
         const category = resolveMenuCategory(command.slice('/menu '.length), access);
         await this.wa.sendText(jid, category ? renderCategoryDetail(category) : renderUnknownCategory(access));
         return;
@@ -736,7 +751,7 @@ export class BotManager {
       const reply = preferDesigned(split.text, turnTools);
       // The menu shown through the AI (show_menu) answers to its numbers like /menu does.
       const menuShown = !choicesFor(reply, asked) && turnTools.some((t) => t.name === 'show_menu');
-      const menuAccess = { fashionEnabled: env.fashion.enabled, callsEnabled: isTwilioConfigured(), isAdmin: botUser.role === 'admin', permissions: effectivePermissions(botUser) };
+      const menuAccess = { fashionEnabled: env.fashion.enabled, callsEnabled: isTwilioConfigured(), isAdmin: botUser.role === 'admin', canAdmin: user.role === 'admin', permissions: effectivePermissions(botUser) };
       // ...and only under a reply that really ends in a question (see choicesFor).
       const choices = choicesFor(reply, asked);
       const sendReplyText = async () => {

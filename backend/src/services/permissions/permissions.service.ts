@@ -3,6 +3,7 @@ import { usersModel } from '../../models/users.model.js';
 import { PERMISSION_KEYS, PERMISSIONS, ADMIN_ONLY_TOOLS, toolsForPermissions, permissionForTool } from './catalog.js';
 import { filterByLicense } from './licenses.js';
 import { filterByPlan } from './plan.service.js';
+import { isAdminModeActive } from './admin-mode.js';
 import type { User } from '../../entities/index.js';
 
 /** The administrator's "modo prueba": the reduced set of permissions they're trying the bot with. */
@@ -34,7 +35,9 @@ export function testModeOf(user: Pick<User, 'role' | 'test_mode'> | undefined): 
  * the test set (see effectivePermissions). The web portal never uses this - there the
  * administrator keeps full access, which is where they turn the mode on and off.
  */
-export function asBotUser<T extends Pick<User, 'role' | 'test_mode'>>(user: T): T {
+export function asBotUser<T extends Pick<User, 'id' | 'role' | 'test_mode'>>(user: T): T {
+  // The administrator is an ordinary client in the chat unless they opened "modo administrador".
+  if (user.role === 'admin' && !isAdminModeActive(user.id)) return { ...user, role: 'user' };
   return testModeOf(user) ? { ...user, role: 'user' } : user;
 }
 

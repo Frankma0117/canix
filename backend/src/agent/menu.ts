@@ -388,6 +388,8 @@ export interface MenuAccess {
   fashionEnabled: boolean;
   callsEnabled: boolean;
   isAdmin: boolean;
+  /** The person is the administrator (even while using the chat as an ordinary client). */
+  canAdmin?: boolean;
   /** Effective permissions of the person viewing the menu (see services/permissions/permissions.service.ts). */
   permissions: Set<string>;
 }
@@ -416,9 +418,11 @@ function allCategories(access: MenuAccess): MenuCategory[] {
 /** Visible sections grouped in display order, each with its continuous number. */
 function visibleGroups(access: MenuAccess): { title: string; items: MenuCategory[] }[] {
   const pool = allCategories(access);
+  // In administrator mode the menu is only the administration; everything else stays available by talking.
+  const groups = access.isAdmin ? MENU_GROUPS.filter((g) => g.keys.includes('admin')) : MENU_GROUPS;
   let n = 0;
   const out: { title: string; items: MenuCategory[] }[] = [];
-  for (const g of MENU_GROUPS) {
+  for (const g of groups) {
     const items = g.keys.map((k) => pool.find((c) => c.key === k)).filter((c): c is MenuCategory => !!c).map((c) => ({ ...c, number: ++n }));
     if (items.length) out.push({ title: g.title, items });
   }
@@ -446,6 +450,7 @@ export function renderMainMenu(access: MenuAccess): string {
     '',
     blocks.join('\n\n'),
     '',
+    ...(access.canAdmin ? [access.isAdmin ? '> *modo cliente* vuelve a tu menú de siempre' : '> *modo administrador* abre la gestión de la plataforma'] : []),
     '> También puedes pedirme las cosas hablando normal',
     '> *salir* vuelve al inicio · */ayuda* muestra los comandos',
   ].join('\n');
