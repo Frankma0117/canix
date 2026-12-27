@@ -114,7 +114,7 @@ async function analyzeVideoNow(url: string): Promise<VideoAnalysis> {
         ytdlp,
         [
           '-f', 'worst[ext=mp4]/worst', '--no-playlist', '--no-warnings', '--max-filesize', '50M',
-          '--match-filter', `duration<=${MAX_SECONDS}`, '-o', path.join(dir, 'video.%(ext)s'), url,
+          '--match-filter', `duration<=?${MAX_SECONDS}`, '-o', path.join(dir, 'video.%(ext)s'), url,
         ],
         { timeout: DOWNLOAD_TIMEOUT_MS, cwd: dir },
       );
