@@ -213,6 +213,17 @@ step "Recording browser (Videos y publicidad)"
 bash ./deploy/ubuntu-10-setup-promo.sh || echo "WARNING: the recording browser failed to install - 'Videos y publicidad' stays off."
 bash ./deploy/ubuntu-11-setup-video-studio.sh || echo "WARNING: video taller permissions not applied - Taller tab stays off."
 
+# --- 7.4 Video analysis tools (yt-dlp, ffmpeg) -----------------------------------
+# yt-dlp is refreshed when missing or older than 7 days (sites change often); ffmpeg only when
+# missing. A failure only leaves deep video analysis off; the bot is deployed anyway.
+step "Video tools (yt-dlp, ffmpeg)"
+if [ ! -x /opt/canix/tools/yt-dlp ] || [ -n "$(find /opt/canix/tools/yt-dlp -mtime +7 2>/dev/null)" ]; then
+  bash ./deploy/install-ytdlp.sh || echo "WARNING: yt-dlp install failed - link analysis falls back to page text."
+fi
+if [ ! -x /opt/canix/tools/ffmpeg ] || [ ! -x /opt/canix/tools/ffprobe ]; then
+  bash ./deploy/install-ffmpeg.sh || echo "WARNING: ffmpeg install failed - deep video analysis stays off."
+fi
+
 # --- 7.5 Ownership for the service user (systemd only) ----------------------------
 # Under systemd the bot runs as the dedicated "canix" user, but everything above ran as whoever
 # connected over SSH, so new files (data/canix.lock, data/*.db, node_modules) get ANOTHER owner and
