@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import {
-  Bike, Handshake, CalendarClock, CalendarDays, Clapperboard, CalendarSearch, ListTodo, ListChecks, Repeat, Link2, Tags, Users, Smartphone, Trophy, PhoneCall, StickyNote, UtensilsCrossed, BookOpen, Shirt, CalendarRange, CalendarCheck, ShieldCheck, Gauge, Package, ScrollText, Building2, UserCog, Home, Grid3x3, BarChart3, LineChart, FlaskConical, Smile, Pill, Megaphone, Send, Plug, Dumbbell, ShoppingBag, MessagesSquare, Bot, Store, LayoutDashboard, Tag, BadgePercent, SlidersHorizontal, Wallet, ReceiptText, MessageSquareText } from 'lucide-react';
+  Bike, Handshake, CalendarClock, CalendarDays, Clapperboard, CalendarSearch, ListTodo, ListChecks, Repeat, Link2, Tags, Users, Smartphone, Trophy, PhoneCall, StickyNote, UtensilsCrossed, BookOpen, Shirt, CalendarRange, CalendarCheck, ShieldCheck, Gauge, Package, ScrollText, BellRing, Building2, UserCog, Home, Grid3x3, BarChart3, LineChart, FlaskConical, Smile, Pill, Megaphone, Send, Plug, Dumbbell, ShoppingBag, MessagesSquare, Bot, Store, LayoutDashboard, Tag, BadgePercent, SlidersHorizontal, Wallet, ReceiptText, MessageSquareText } from 'lucide-react';
 import type { StickerName } from '../components/atoms/Sticker.tsx';
 import { HomePage } from '../pages/HomePage.tsx';
 import { AccessMatrixPage } from '../pages/admin/AccessMatrixPage.tsx';
@@ -34,6 +34,7 @@ import { UsersPage } from '../pages/admin/UsersPage.tsx';
 import { PackagesPage } from '../pages/admin/PackagesPage.tsx';
 import { PlansPage } from '../pages/admin/PlansPage.tsx';
 import { AuditPage } from '../pages/admin/AuditPage.tsx';
+import { AlertsPage } from '../pages/admin/AlertsPage.tsx';
 import { SchedulingAdminPage } from '../pages/admin/SchedulingAdminPage.tsx';
 import { TestModePage } from '../pages/admin/TestModePage.tsx';
 import { StickersPage } from '../pages/admin/StickersPage.tsx';
@@ -150,6 +151,7 @@ const SECTIONS: SectionDef[] = [
   { id: 'admin-scheduling', label: 'Agendas generales', module: 'platform', group: 'Sistema', icon: Building2, adminOnly: true, render: () => <SchedulingAdminPage /> },
   { id: 'admin-stores', label: 'Negocios', module: 'business', group: 'Todos los negocios', icon: Store, adminOnly: true, render: () => <StoresAdminPage /> },
   { id: 'admin-audit', label: 'Auditoría', module: 'platform', group: 'Sistema', icon: ScrollText, adminOnly: true, render: () => <AuditPage /> },
+  { id: 'admin-alerts', label: 'Alertas', module: 'platform', group: 'Sistema', icon: BellRing, adminOnly: true, render: () => <AlertsPage /> },
   { id: 'connection', label: 'Conexión WhatsApp', module: 'platform', group: 'Sistema', icon: Smartphone, adminOnly: true, render: () => <ConnectionPage /> },
   { id: 'account', label: 'Mi cuenta', module: 'personal', group: 'Cuenta', hidden: true, icon: UserCog, render: () => <AccountPage /> },
 ];
