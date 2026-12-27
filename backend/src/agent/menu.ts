@@ -394,17 +394,39 @@ export interface MenuAccess {
 
 /** Core categories this person may use, numbered 1..N in order - per-person numbering so a
  *  restricted user never sees gaps ("/menu 2" always means the 2nd line THEY see). */
-function visibleCore(access: MenuAccess): MenuCategory[] {
-  return CORE_CATEGORIES.filter((c) => categoryAllowed(c.key, access)).map((c, i) => ({ ...c, number: i + 1 }));
+/** Main-menu sections, in the order shown. Numbers are continuous across groups so "3" always means
+ *  the 3rd line the person sees; the group titles only break the list into readable blocks. */
+const MENU_GROUPS: { title: string; keys: string[] }[] = [
+  { title: '📅 *Tu día*', keys: ['recordatorios', 'tareas', 'rutinas', 'medicamentos', 'agenda'] },
+  { title: '🗂️ *Guardar y organizar*', keys: ['notas', 'links', 'contactos', 'categorias'] },
+  { title: '💪 *Bienestar*', keys: ['ejercicios', 'comidas', 'recetas', 'premios'] },
+  { title: '✨ *Más*', keys: ['resumenes', 'panel', 'llamadas', 'fashion'] },
+  { title: '🛠️ *Administrador*', keys: ['stickers', 'admin'] },
+];
+
+function allCategories(access: MenuAccess): MenuCategory[] {
+  const pool: MenuCategory[] = [...CORE_CATEGORIES];
+  if (!access.isAdmin && categoryAllowed('agenda', access)) pool.push(AGENDA_CATEGORY);
+  if (access.callsEnabled && categoryAllowed('llamadas', access)) pool.push(CALLS_CATEGORY);
+  if (access.fashionEnabled && categoryAllowed('fashion', access)) pool.push(FASHION_CATEGORY);
+  if (access.isAdmin) pool.push(STICKERS_CATEGORY, ADMIN_CATEGORY);
+  return pool.filter((c) => categoryAllowed(c.key, access));
+}
+
+/** Visible sections grouped in display order, each with its continuous number. */
+function visibleGroups(access: MenuAccess): { title: string; items: MenuCategory[] }[] {
+  const pool = allCategories(access);
+  let n = 0;
+  const out: { title: string; items: MenuCategory[] }[] = [];
+  for (const g of MENU_GROUPS) {
+    const items = g.keys.map((k) => pool.find((c) => c.key === k)).filter((c): c is MenuCategory => !!c).map((c) => ({ ...c, number: ++n }));
+    if (items.length) out.push({ title: g.title, items });
+  }
+  return out;
 }
 
 function visibleCategories(access: MenuAccess): MenuCategory[] {
-  const extra: MenuCategory[] = [];
-  if (!access.isAdmin && categoryAllowed('agenda', access)) extra.push(AGENDA_CATEGORY);
-  if (access.callsEnabled && categoryAllowed('llamadas', access)) extra.push(CALLS_CATEGORY);
-  if (access.fashionEnabled && categoryAllowed('fashion', access)) extra.push(FASHION_CATEGORY);
-  if (access.isAdmin) extra.push(STICKERS_CATEGORY, ADMIN_CATEGORY);
-  return [...visibleCore(access), ...extra];
+  return visibleGroups(access).flatMap((g) => g.items);
 }
 
 function isModeCategory(key: string): boolean {
@@ -417,12 +439,12 @@ function isModeCategory(key: string): boolean {
  * for the rest.
  */
 export function renderMainMenu(access: MenuAccess): string {
-  const rows = visibleCategories(access).map((cat, i) => `${keycap(i + 1)}  ${cat.emoji} *${cat.title}*`);
+  const blocks = visibleGroups(access).map((g) => [g.title, ...g.items.map((cat) => `${keycap(cat.number!)}  ${cat.emoji} ${cat.title}`)].join('\n'));
   return [
     '📋 *Menú de Canix*',
     'Escribe el *número* o el *nombre* de lo que quieras abrir.',
     '',
-    ...rows,
+    blocks.join('\n\n'),
     '',
     '> También puedes pedirme las cosas hablando normal',
     '> *salir* vuelve al inicio · */ayuda* muestra los comandos',
@@ -468,7 +490,7 @@ export function resolveMenuCategory(input: string, access: MenuAccess): MenuCate
 
   const asNumber = Number(text);
   if (Number.isInteger(asNumber)) {
-    const byNumber = visibleCore(access).find((c) => c.number === asNumber);
+    const byNumber = visibleCategories(access).find((c) => c.number === asNumber);
     if (byNumber) return byNumber;
   }
 
