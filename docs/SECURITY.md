@@ -26,6 +26,11 @@
   limits on `/api/auth/login`.
 - Passwords are never sent through the model: temporary passwords go straight to WhatsApp, and
   the portal forces a change on first use.
+- Administrator recovery by e-mail (`/manager` > "Recupérala por correo"): 6-digit code mailed to `ADMIN_EMAIL`
+  (stored only as salted SHA-256 in `admin_recovery_codes`, 10 min, 5 attempts, new request voids the old one) **plus**
+  the administrator's WhatsApp number as second factor. Generic error on any failure; success issues a temporary
+  password (change forced) and closes sessions. Rate limits: request 3/h per IP and 5/day global, verify 10/15 min per IP.
+  Audit: `auth.admin_recovery_requested|failed|used`. Off unless `ADMIN_EMAIL` and `SMTP_*` are set.
 - The legacy admin token (`ADMIN_TOKEN` / `auth_info/admin-token.txt`) only works until the
   administrator sets a password.
 

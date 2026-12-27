@@ -194,6 +194,20 @@ export const env = {
   // one and saves it to auth_info/admin-token.txt (see backend/src/api/middleware/auth.middleware.ts).
   adminToken: process.env.ADMIN_TOKEN ?? '',
 
+  // Password recovery of the administrator by e-mail (see services/auth/admin-recovery.service.ts).
+  // Disabled (silently) until ADMIN_EMAIL and the SMTP_* settings are all filled in.
+  adminRecovery: {
+    email: (process.env.ADMIN_EMAIL ?? '').trim(),
+    smtp: {
+      host: (process.env.SMTP_HOST ?? '').trim(),
+      port: parseInt(process.env.SMTP_PORT ?? '587', 10) || 587,
+      secure: (process.env.SMTP_SECURE ?? 'false').toLowerCase() === 'true',
+      user: process.env.SMTP_USER ?? '',
+      pass: process.env.SMTP_PASS ?? '',
+      from: (process.env.SMTP_FROM ?? '').trim(),
+    },
+  },
+
   // Public URL of the web panel, only used to build the link a newly-granted user gets over
   // WhatsApp (see grant-access.tool.ts) - purely cosmetic, the API works the same without it.
   panelUrl: process.env.PANEL_URL ?? '',

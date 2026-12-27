@@ -3,6 +3,7 @@ import { Phone, Lock, KeyRound, ArrowRight } from 'lucide-react';
 import { useAuth } from '../services/auth.tsx';
 import { Button } from '../components/atoms/Button.tsx';
 import { Input, Label, Hint } from '../components/atoms/Input.tsx';
+import { AdminRecoveryCard } from './AdminRecoveryCard.tsx';
 import { AuthLayout } from '../components/templates/AuthLayout.tsx';
 
 export function LoginPage() {
@@ -15,6 +16,25 @@ export function LoginPage() {
   const [token, setToken] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const [recovering, setRecovering] = useState(false);
+
+  if (recovering) {
+    return (
+      <AuthLayout subtitle="Recupera el acceso del administrador por correo.">
+        <AdminRecoveryCard
+          onBack={() => setRecovering(false)}
+          onGoLogin={(p) => {
+            setPhone(p);
+            setPassword('');
+            setMode('password');
+            setError(null);
+            setRecovering(false);
+          }}
+        />
+      </AuthLayout>
+    );
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -68,6 +88,18 @@ export function LoginPage() {
           Escríbele al bot por WhatsApp: <em>"cambia mi contraseña del portal"</em> y te envía una temporal.
         </p>
       </div>
+      {isManagerPath && (
+        <button
+          type="button"
+          onClick={() => {
+            setRecovering(true);
+            setError(null);
+          }}
+          className="mt-4 w-full text-center text-xs font-medium text-gray-dark underline-offset-2 hover:text-primary hover:underline"
+        >
+          ¿No tienes la contraseña? Recupérala por correo
+        </button>
+      )}
       {mode === 'token' && (
         <button
           type="button"

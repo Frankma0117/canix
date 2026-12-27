@@ -62,6 +62,10 @@ limited. The code enforces most of the precautions; the rest are operating habit
 Logs are tagged by area: `[BOT] [WA] [LLM] [TOOL] [SCHEDULER] [FASHION] [PROMPT] [CHOICES] [AUTH]
 [ACCESS] [CALLS] [TTS] [STT] [DEDUP] [SEO] [DEMO] [API]`.
 
+## Administrator password recovery
+- Set in `.env`: `ADMIN_EMAIL`, `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_SECURE` (false), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`. Without them the feature is off (logs `[AUTH]` only).
+- Test: `DB_PATH=<temp>/test-x.db npx tsx backend/scripts/admin-recovery-test.ts`.
+
 ## Backups and health check (install once on the server)
 - `scripts/backup.sh`: daily SQLite copy + `auth_info` into `data/backups/` (7 days). Cron line in the script header.
 - `scripts/healthcheck.sh`: every 5 minutes; set `HEALTHCHECK_PING_URL` in `.env` to a free healthchecks.io check so

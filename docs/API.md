@@ -15,7 +15,7 @@ update that file and run `npm run docs:api` (both files are committed).
 
 - **Auth**: `POST /api/auth/login` with `{ phone, password }` returns a session token; send it as
   `Authorization: Bearer <token>` on every other `/api` call. `GET /api/auth/me` returns the person,
-  their permissions and modules. Public endpoints: `/api/public/*`, the login itself and the Twilio
+  their permissions and modules. Admin recovery (public): `POST /api/auth/admin-recovery/request` (always `{ok:true,message}`, plus `maskedEmail` when configured) and `POST /api/auth/admin-recovery/verify` with `{ code, phone }` returning `{ok:true,temporaryPassword}`; 400 `Código o número incorrectos.` otherwise. Public endpoints: `/api/public/*`, the login itself and the Twilio
   webhook.
 - **Scoping**: every row belongs to the signed-in person. Ids of other people's rows behave as if
   they didn't exist (404).

@@ -5,6 +5,7 @@ import { registerCallAudioRoute } from '../services/calls/call-audio.service.js'
 import { registerTwilioWebhook } from './routes/twilio-webhook.routes.js';
 import { jidToPhone } from '../shared/utils/jid.js';
 import { resolvePanelUser, requirePermission, extractToken } from './middleware/auth.middleware.js';
+import { requestRecovery, verifyRecovery, RecoveryError } from '../services/auth/admin-recovery.service.js';
 import { login, logout, changePassword, setPassword, createSession, AuthError } from '../services/auth/web-auth.service.js';
 import { effectivePermissions, testModeOf } from '../services/permissions/permissions.service.js';
 import { PERMISSIONS } from '../services/permissions/catalog.js';
@@ -96,6 +97,33 @@ export function createServer(bot: BotManager): Express {
         userAgent: req.header('user-agent'),
       });
       res.json({ token: result.token, user: sessionView(result.user), mustChangePassword: result.mustChangePassword });
+    }),
+  );
+
+  // Administrator password recovery by e-mail (see services/auth/admin-recovery.service.ts). Public on purpose.
+  app.post(
+    '/api/auth/admin-recovery/request',
+    rateLimit({ capacity: 3, windowMs: 60 * 60_000, message: 'Demasiadas solicitudes. Intenta más tarde.' }),
+    rateLimit({ capacity: 5, windowMs: 24 * 60 * 60_000, keyFn: () => 'admin-recovery-global', message: 'Demasiadas solicitudes. Intenta más tarde.' }),
+    h(async (_req, res) => {
+      const { maskedEmail } = await requestRecovery();
+      res.json({ ok: true, message: 'Si el correo del administrador está configurado, recibirás un código.', ...(maskedEmail ? { maskedEmail } : {}) });
+    }),
+  );
+  app.post(
+    '/api/auth/admin-recovery/verify',
+    rateLimit({ capacity: 10, windowMs: 15 * 60_000, message: 'Demasiados intentos. Espera unos minutos.' }),
+    h(async (req, res) => {
+      try {
+        const temporaryPassword = await verifyRecovery({ code: String(req.body?.code ?? ''), phone: String(req.body?.phone ?? '') }, { ip: req.ip });
+        res.json({ ok: true, temporaryPassword });
+      } catch (err) {
+        if (err instanceof RecoveryError) {
+          res.status(400).json({ error: err.message });
+          return;
+        }
+        throw err;
+      }
     }),
   );
 

@@ -37,6 +37,17 @@ export function initGrowthSchema(db: Database.Database): void {
     );
     CREATE INDEX IF NOT EXISTS idx_web_events_ts ON web_events(ts);
     CREATE INDEX IF NOT EXISTS idx_web_events_type_ts ON web_events(type, ts);
+
+    -- Administrator password recovery (services/auth/admin-recovery.service.ts): only a salted hash of the code.
+    CREATE TABLE IF NOT EXISTS admin_recovery_codes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code_hash TEXT NOT NULL,
+      salt TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      used_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   ensureColumn(db, 'users', 'demo_expires_at', 'demo_expires_at TEXT');
