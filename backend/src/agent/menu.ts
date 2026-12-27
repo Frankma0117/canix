@@ -400,7 +400,7 @@ function visibleCore(access: MenuAccess): MenuCategory[] {
 
 function visibleCategories(access: MenuAccess): MenuCategory[] {
   const extra: MenuCategory[] = [];
-  if (categoryAllowed('agenda', access)) extra.push(AGENDA_CATEGORY);
+  if (!access.isAdmin && categoryAllowed('agenda', access)) extra.push(AGENDA_CATEGORY);
   if (access.callsEnabled && categoryAllowed('llamadas', access)) extra.push(CALLS_CATEGORY);
   if (access.fashionEnabled && categoryAllowed('fashion', access)) extra.push(FASHION_CATEGORY);
   if (access.isAdmin) extra.push(STICKERS_CATEGORY, ADMIN_CATEGORY);
